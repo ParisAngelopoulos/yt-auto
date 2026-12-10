@@ -94,8 +94,8 @@ def story_schema(short: bool = False) -> dict:
             "description": {"type": "string"},
             "tags": {"type": "array", "items": {"type": "string"}},
             "tradition": {"type": "string"},
-            "scenes": {"type": "array", "items": scene},
-            "beats": {"type": "array", "items": beat},
+            "scenes": {"type": "array", "items": scene, "minItems": 1},
+            "beats": {"type": "array", "items": beat, "minItems": 1},
         },
         "required": ["idea", "title", "description", "tags", "tradition",
                      "scenes", "beats"],
@@ -580,7 +580,15 @@ def _ask(cfg: Config, system: str, user: str, schema: dict) -> tuple[dict, str, 
     text = next((b.text for b in response.content if b.type == "text"), "")
     if not text:
         raise BlueprintError("Claude gaf geen tekst terug.")
-    return json.loads(text), model, response.usage
+    data = json.loads(text)
+    if isinstance(data, dict) and "beats" in schema.get("properties", {}) and not data.get("beats"):
+        # Zonder dit zie je alleen "geen beats" en niet waarom.
+        raise BlueprintError(
+            f"Claude gaf een script zonder beats (stop: {response.stop_reason}, "
+            f"{response.usage.output_tokens} tokens uit, velden: {sorted(data)}, "
+            f"scenes: {len(data.get('scenes') or [])}). Begin: {text[:400]!r}"
+        )
+    return data, model, response.usage
 
 
 def _report(model: str, usage, blueprint: Blueprint) -> None:
