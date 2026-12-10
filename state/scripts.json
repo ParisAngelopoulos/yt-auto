@@ -1,5 +1,981 @@
 [
   {
+    "idea": "The Russian tale of Snegurochka, the Snow Maiden: an old childless couple build a girl out of snow, she comes alive and lives with them through the winter, and she cannot survive the summer.",
+    "title": "The Snow Maiden — a folk tale from Russia",
+    "description": "An old man and his wife, childless for forty years, build a girl out of snow in their yard one deep winter. She steps out of the drift alive, and for one season they have a daughter. Then the roof begins to drip. A quiet retelling of Snegurochka, a Russian folk tale known from Afanasyev's nineteenth-century collections and from Ostrovsky's play and Rimsky-Korsakov's opera.",
+    "tags": [
+      "snegurochka",
+      "snow maiden",
+      "russian folklore",
+      "slavic folk tale",
+      "afanasyev",
+      "folklore retold",
+      "bedtime story",
+      "winter tale",
+      "myth and legend"
+    ],
+    "lesson_kind": "russian",
+    "backdrop_top": "#0B1026",
+    "backdrop_bottom": "#2A2B52",
+    "items": [],
+    "beats": [
+      {
+        "mode": "title",
+        "narration": "The Snow Maiden. A folk tale from Russia.",
+        "item": null,
+        "title": "The Snow Maiden",
+        "subtitle": "A folk tale from Russia",
+        "scene": 0
+      },
+      {
+        "mode": "open",
+        "narration": "At the edge of a forest there was a village, and at the edge of the village a cottage.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "open",
+        "narration": "An old man lived there with his wife. Ivan and Marya.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "open",
+        "narration": "They had a goat, a good roof, and no children.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "tell",
+        "narration": "They had wanted children for forty years. After forty years you stop saying it out loud.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "tell",
+        "narration": "That winter came early and stayed. The snow rose to the top of the fences.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "tell",
+        "narration": "From their window they watched the village children playing in the drifts.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "tell",
+        "narration": "The children rolled the snow into bodies and pressed stones in for the eyes.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "tell",
+        "narration": "Ivan stood at the window a long time.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "speech",
+        "narration": "\"We could make one too,\" he said.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "speech",
+        "narration": "\"We are too old for games,\" said Marya. Then she went to look for her mittens.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "tell",
+        "narration": "They worked in the yard until the light went blue.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "tell",
+        "narration": "They did not make a snowman. They made a girl.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "tell",
+        "narration": "Small hands. A small chin. Two blue beads out of Marya's box for the eyes.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "tell",
+        "narration": "Ivan cut the mouth with the edge of his thumbnail.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "tell",
+        "narration": "When they stepped back, the yard went quiet.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "tell",
+        "narration": "The lips of the snow girl turned pink.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "tell",
+        "narration": "Her eyelids moved. Warm breath came out of her and hung in the cold.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "tell",
+        "narration": "She shook the snow off her shoulders the way you shake off rain.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "tell",
+        "narration": "Then she stepped out of the drift and stood in front of them. A living girl, white as paper.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "speech",
+        "narration": "\"Here I am,\" she said.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "tell",
+        "narration": "Marya could not speak. Ivan took off his coat and put it round the girl's shoulders.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "speech",
+        "narration": "She handed it straight back. \"I'm not cold,\" she said.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "tell",
+        "narration": "They called her Snegurochka. The snow girl.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "tell",
+        "narration": "She slept by the door, where the draught came in under the boards.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "tell",
+        "narration": "If the stove was lit, she moved to the other side of the room.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "tell",
+        "narration": "She ate very little. She drank melted snow out of a tin cup.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "tell",
+        "narration": "She was quick and clever, and she sang while she worked.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "tell",
+        "narration": "The neighbours came to look at her and went home saying she was the prettiest child in the district.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "tell",
+        "narration": "Nobody asked where she had come from. In a hard winter people are glad of good news.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "tell",
+        "narration": "Marya combed her hair every morning. It was white, and it never tangled.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "tell",
+        "narration": "She grew that winter the way other children grow in a year.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "tell",
+        "narration": "By February she was tall enough to carry the water yoke.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "tell",
+        "narration": "She was never ill. She was never warm.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "tell",
+        "narration": "The old couple were happy. There is not much more to say about those months.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "tell",
+        "narration": "She liked the forest best.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "She went out in weather that kept the dogs indoors.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "The deer did not run from her. Foxes sat down in the snow and watched her pass.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "She came home with frost in her eyelashes, laughing at nothing they could see.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "Once Ivan followed her tracks to find out where she went.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "They led to the middle of a clearing and stopped, as though she had stood there a long while.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "He turned round and went home and said nothing.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "Then the roof began to drip.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4
+      },
+      {
+        "mode": "tell",
+        "narration": "The road opened. The river broke up and carried its ice away in the night.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4
+      },
+      {
+        "mode": "tell",
+        "narration": "The village was glad. The girl was not.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4
+      },
+      {
+        "mode": "tell",
+        "narration": "She stopped singing.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4
+      },
+      {
+        "mode": "tell",
+        "narration": "She kept to the north side of the cottage, where the shade lay all day.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4
+      },
+      {
+        "mode": "tell",
+        "narration": "When the sun came round, she moved.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4
+      },
+      {
+        "mode": "tell",
+        "narration": "Marya asked her what was wrong. She said nothing was wrong.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4
+      },
+      {
+        "mode": "tell",
+        "narration": "In the evenings she sat by the well with her hands down in the cold water.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4
+      },
+      {
+        "mode": "tell",
+        "narration": "Ivan carried the water himself now. He said his back wanted the work.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4
+      },
+      {
+        "mode": "tell",
+        "narration": "In May she grew thin. In June you could see the daylight in her face.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4
+      },
+      {
+        "mode": "speech",
+        "narration": "\"Stay inside, child,\" said Marya. \"Stay in the dark room.\"",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4
+      },
+      {
+        "mode": "tell",
+        "narration": "She stayed inside. She watched the other girls go past the window with flowers in their hair.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4
+      },
+      {
+        "mode": "tell",
+        "narration": "They called to her over the fence. They had always liked her.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4
+      },
+      {
+        "mode": "tell",
+        "narration": "In the end it was Marya who told her to go. A girl should not spend the summer in a dark room.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4
+      },
+      {
+        "mode": "turn",
+        "narration": "On the shortest night of the year the young people went up to the hill above the village.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 5
+      },
+      {
+        "mode": "tell",
+        "narration": "They carried wood up with them and built the fire while the light was still in the sky.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 5
+      },
+      {
+        "mode": "tell",
+        "narration": "They wove wreaths and threw them in the stream. They sang the songs you sing on that night.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 5
+      },
+      {
+        "mode": "tell",
+        "narration": "Snegurochka came last, in a white shift, with her hair loose.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 5
+      },
+      {
+        "mode": "tell",
+        "narration": "She sat a little way back from the flames, where the grass was still damp.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 5
+      },
+      {
+        "mode": "tell",
+        "narration": "The fire burned up. The sky went from gold to grey to nothing at all.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 5
+      },
+      {
+        "mode": "tell",
+        "narration": "Then they began to jump.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 5
+      },
+      {
+        "mode": "tell",
+        "narration": "That is the custom. One after another, over the fire, for luck in the coming year.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 5
+      },
+      {
+        "mode": "tell",
+        "narration": "The boys went first and the girls after them, holding their skirts.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 5
+      },
+      {
+        "mode": "tell",
+        "narration": "They landed laughing on the far side and were pulled out of the smoke by the arms.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 5
+      },
+      {
+        "mode": "tell",
+        "narration": "Then they called her name.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 5
+      },
+      {
+        "mode": "speech",
+        "narration": "\"Snegurochka! You have to jump. Everybody jumps.\"",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 5
+      },
+      {
+        "mode": "tell",
+        "narration": "She stood up slowly.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 5
+      },
+      {
+        "mode": "tell",
+        "narration": "She looked at the fire a long time, and then at the dark line of the forest behind it.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 5
+      },
+      {
+        "mode": "tell",
+        "narration": "Nobody who was there could say afterwards what her face had been doing.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 5
+      },
+      {
+        "mode": "tell",
+        "narration": "She ran at the fire the way the others had.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 6
+      },
+      {
+        "mode": "tell",
+        "narration": "She went up into the light.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 6
+      },
+      {
+        "mode": "tell",
+        "narration": "There was a small sound, like water meeting a hot stone.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 6
+      },
+      {
+        "mode": "tell",
+        "narration": "Nobody landed on the other side.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 6
+      },
+      {
+        "mode": "tell",
+        "narration": "Above the fire a thin white mist rose, finer than smoke.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 6
+      },
+      {
+        "mode": "tell",
+        "narration": "It went up past the heads of the people standing there.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 6
+      },
+      {
+        "mode": "tell",
+        "narration": "It went over the hill, and over the trees, and into the sky, and it was gone.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 6
+      },
+      {
+        "mode": "tell",
+        "narration": "The fire burned on, lower now.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 6
+      },
+      {
+        "mode": "tell",
+        "narration": "Someone said her name once. After that the hill was quiet.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 6
+      },
+      {
+        "mode": "tell",
+        "narration": "They searched the grass. They searched it until it was light.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 6
+      },
+      {
+        "mode": "tell",
+        "narration": "There was nothing to find. Not a ribbon. Not a mark on the ground.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 6
+      },
+      {
+        "mode": "close",
+        "narration": "Ivan and Marya were standing at the gate when the young people came down off the hill.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 7
+      },
+      {
+        "mode": "close",
+        "narration": "Nobody wanted to be the one to speak, so it took a while.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 7
+      },
+      {
+        "mode": "close",
+        "narration": "Marya went into the house, took the tin cup off the shelf, washed it, and put it back.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 7
+      },
+      {
+        "mode": "close",
+        "narration": "The old man stayed in the yard until the sun was properly up.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 7
+      },
+      {
+        "mode": "close",
+        "narration": "They lived a long time after that. People said they were kind to children.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 7
+      },
+      {
+        "mode": "close",
+        "narration": "Every year the first snow came down on the village, and every year the two of them went out into it.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 7
+      },
+      {
+        "mode": "close",
+        "narration": "Marya said she could hear singing in it. Ivan never said whether he could.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 7
+      },
+      {
+        "mode": "moral",
+        "narration": "They were given exactly what they had asked for, for exactly as long as the weather allowed.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 7
+      },
+      {
+        "mode": "moral",
+        "narration": "Nobody in this story does anything wrong. That is the part that is hard to tell.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 7
+      },
+      {
+        "mode": "source",
+        "narration": "Snegurochka, the Snow Maiden, is Russian. A version appears in Alexander Afanasyev's folk tale collections of the 1860s, where the girl is led away into the forest instead. The midsummer fire is the ending that took hold, carried by Alexander Ostrovsky's play of 1873 and the opera Rimsky-Korsakov made from it.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 7
+      }
+    ],
+    "source": "claude",
+    "key": "the-snow-maiden-a-folk-tale-from-russia",
+    "format": "folklore",
+    "shorts": false,
+    "scenes": [
+      {
+        "setting": "village",
+        "time": "winter",
+        "weather": "snow",
+        "caption": "A village at the edge of the forest",
+        "subjects": [
+          {
+            "draw": "cottage",
+            "x": 0.28,
+            "scale": 0.18,
+            "depth": 0.72
+          },
+          {
+            "draw": "man",
+            "x": 0.58,
+            "scale": 0.13,
+            "depth": 0.82
+          },
+          {
+            "draw": "woman",
+            "x": 0.66,
+            "scale": 0.13,
+            "depth": 0.82
+          }
+        ]
+      },
+      {
+        "setting": "village",
+        "time": "winter",
+        "weather": "snow",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "cottage",
+            "x": 0.24,
+            "scale": 0.17,
+            "depth": 0.68
+          },
+          {
+            "draw": "child",
+            "x": 0.52,
+            "scale": 0.14,
+            "depth": 0.86
+          }
+        ]
+      },
+      {
+        "setting": "village",
+        "time": "dawn",
+        "weather": "snow",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "cottage",
+            "x": 0.3,
+            "scale": 0.17,
+            "depth": 0.7
+          },
+          {
+            "draw": "woman",
+            "x": 0.64,
+            "scale": 0.14,
+            "depth": 0.8
+          },
+          {
+            "draw": "child",
+            "x": 0.72,
+            "scale": 0.13,
+            "depth": 0.84
+          }
+        ]
+      },
+      {
+        "setting": "forest",
+        "time": "winter",
+        "weather": "mist",
+        "caption": "The woods beyond the fence",
+        "subjects": [
+          {
+            "draw": "child",
+            "x": 0.36,
+            "scale": 0.13,
+            "depth": 0.78
+          },
+          {
+            "draw": "deer",
+            "x": 0.72,
+            "scale": 0.11,
+            "depth": 0.55
+          },
+          {
+            "draw": "fox",
+            "x": 0.56,
+            "scale": 0.07,
+            "depth": 0.66
+          }
+        ]
+      },
+      {
+        "setting": "village",
+        "time": "day",
+        "weather": "none",
+        "caption": "Spring",
+        "subjects": [
+          {
+            "draw": "cottage",
+            "x": 0.27,
+            "scale": 0.18,
+            "depth": 0.72
+          },
+          {
+            "draw": "well",
+            "x": 0.62,
+            "scale": 0.1,
+            "depth": 0.78
+          },
+          {
+            "draw": "child",
+            "x": 0.74,
+            "scale": 0.12,
+            "depth": 0.86
+          }
+        ]
+      },
+      {
+        "setting": "hills",
+        "time": "dusk",
+        "weather": "none",
+        "caption": "The shortest night of the year",
+        "subjects": [
+          {
+            "draw": "campfire",
+            "x": 0.52,
+            "scale": 0.12,
+            "depth": 0.8
+          },
+          {
+            "draw": "woman",
+            "x": 0.32,
+            "scale": 0.11,
+            "depth": 0.7
+          },
+          {
+            "draw": "man",
+            "x": 0.7,
+            "scale": 0.11,
+            "depth": 0.7
+          },
+          {
+            "draw": "child",
+            "x": 0.41,
+            "scale": 0.1,
+            "depth": 0.62
+          }
+        ]
+      },
+      {
+        "setting": "hills",
+        "time": "night",
+        "weather": "mist",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "campfire",
+            "x": 0.54,
+            "scale": 0.1,
+            "depth": 0.78
+          },
+          {
+            "draw": "dead_tree",
+            "x": 0.2,
+            "scale": 0.16,
+            "depth": 0.6
+          }
+        ]
+      },
+      {
+        "setting": "village",
+        "time": "dawn",
+        "weather": "mist",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "cottage",
+            "x": 0.3,
+            "scale": 0.18,
+            "depth": 0.72
+          },
+          {
+            "draw": "gate",
+            "x": 0.58,
+            "scale": 0.1,
+            "depth": 0.82
+          },
+          {
+            "draw": "man",
+            "x": 0.66,
+            "scale": 0.12,
+            "depth": 0.84
+          },
+          {
+            "draw": "woman",
+            "x": 0.73,
+            "scale": 0.12,
+            "depth": 0.84
+          }
+        ]
+      }
+    ],
+    "status": "produced",
+    "video_id": null,
+    "created_at": "2026-12-10T11:00:53+00:00",
+    "published_at": null
+  },
+  {
     "idea": "Iemand krijgt hulp van een wezen bij het water en belooft er iets voor terug (Ireland)",
     "title": "The Boatman and the Woman In Green",
     "description": "A boatman at Dooagh is helped out of a bad season by something that speaks to him from the grey sea, and pays for the help with a promise made too quickly. Versions of it are told across Ireland. This is a retelling in our own words, not a translation of any single version.",
@@ -647,6 +1623,7 @@
     "source": "local",
     "key": "the-boatman-and-the-woman-in-green",
     "format": "folklore",
+    "shorts": false,
     "scenes": [
       {
         "setting": "village",
@@ -1338,6 +2315,7 @@
     "source": "local",
     "key": "what-solveig-was-told-not-to-do",
     "format": "folklore",
+    "shorts": false,
     "scenes": [
       {
         "setting": "mountains",
@@ -1912,6 +2890,7 @@
     "source": "local",
     "key": "the-night-the-water-came-to-storfjord",
     "format": "folklore",
+    "shorts": false,
     "scenes": [
       {
         "setting": "lake",
@@ -2524,6 +3503,7 @@
     "source": "local",
     "key": "the-piper-who-went-inside",
     "format": "folklore",
+    "shorts": false,
     "scenes": [
       {
         "setting": "village",
@@ -3140,6 +4120,7 @@
     "source": "local",
     "key": "cormac-and-the-late-road",
     "format": "folklore",
+    "shorts": false,
     "scenes": [
       {
         "setting": "village",
@@ -3790,6 +4771,7 @@
     "source": "local",
     "key": "hana-and-the-late-road",
     "format": "folklore",
+    "shorts": false,
     "scenes": [
       {
         "setting": "village",
@@ -4117,6 +5099,7 @@
     "source": "template",
     "key": "east-of-the-sun",
     "format": "folklore",
+    "shorts": false,
     "scenes": [
       {
         "setting": "forest",
@@ -4394,6 +5377,7 @@
     "source": "template",
     "key": "peach-boy",
     "format": "folklore",
+    "shorts": false,
     "scenes": [
       {
         "setting": "valley",
@@ -4774,6 +5758,7 @@
     "source": "template",
     "key": "fisherman-and-his-wife",
     "format": "folklore",
+    "shorts": false,
     "scenes": [
       {
         "setting": "coast",
