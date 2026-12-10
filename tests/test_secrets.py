@@ -156,3 +156,14 @@ def test_alleen_ingevulde_sleutels_worden_getest(monkeypatch):
 
     uitslag = test_all_keys(cfg)
     assert set(uitslag) == {"anthropic"}
+
+
+def test_zichtbaarheid_kan_per_run_overschreven_worden(monkeypatch):
+    from ytauto.youtube.upload import privacy_status
+
+    cfg = load_config()
+    cfg.raw["publish"]["privacy_status"] = "public"
+    monkeypatch.setenv("YTAUTO_PRIVACY", "private")
+    assert privacy_status(cfg) == "private"
+    monkeypatch.setenv("YTAUTO_PRIVACY", "standaard")
+    assert privacy_status(cfg) == "public"
