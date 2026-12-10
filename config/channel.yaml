@@ -78,8 +78,8 @@ tts:
 # ------------------------------------------------------------
 script:
   provider: auto                # auto | local | ollama | claude | template
-  model: claude-opus-5          # alleen voor claude
-                                # goedkoper alternatief: claude-sonnet-5
+  model: claude-opus-5-5        # alleen voor claude
+                                # goedkoper alternatief: claude-sonnet-5-5 (ongeveer de helft)
   ollama_model: qwen2.5:14b     # alleen voor ollama; eerst: ollama pull ...
   ollama_host: http://127.0.0.1:11434
 
