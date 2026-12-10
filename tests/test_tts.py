@@ -110,3 +110,118 @@ def test_tweede_keer_komt_uit_de_cache(tmp_path):
 
     assert eerste == pytest.approx(tweede, abs=0.02)
     assert len(list((tmp_path / "cache").glob("*.mp3"))) == len(bestanden) == 1
+
+
+# ---------------------------------------------------------------------------
+#  Uitspraak: de tekst die naar de stem gaat
+# ---------------------------------------------------------------------------
+
+from ytauto.tts import text as spraaktekst  # noqa: E402
+from ytauto.tts.text import prepare_for_speech, year_words  # noqa: E402
+
+
+@pytest.mark.parametrize("jaar, gesproken", [
+    (1847, "eighteen forty-seven"),
+    (1905, "nineteen oh five"),
+    (1900, "nineteen hundred"),
+    (1166, "eleven sixty-six"),
+    (2000, "two thousand"),
+    (2003, "two thousand and three"),
+    (2024, "twenty twenty-four"),
+])
+def test_jaartallen_klinken_als_jaartallen(jaar, gesproken):
+    assert year_words(jaar) == gesproken
+
+
+def test_afkortingen_breken_de_zin_niet():
+    """De punt in 'Mr.' liet het model een nieuwe zin beginnen."""
+    zin = prepare_for_speech("Mr. Price and Dr. Jones sailed to St. Kilda and Mt. Brandon.", {})
+    assert zin == "Mister Price and Doctor Jones sailed to Saint Kilda and Mount Brandon."
+
+
+def test_getallen_die_geen_jaartal_zijn_blijven_staan():
+    zin = prepare_for_speech("He paid £1847 for 1,500 sheep, 12.5% of 1999.5 acres.", {})
+    assert "£1847" in zin and "1,500" in zin and "1999.5" in zin
+
+
+def test_beletselteken_wordt_een_pauze_en_geen_stilte():
+    assert prepare_for_speech("She waited... and waited…", {}) == "She waited, and waited."
+
+
+def test_rare_tekens_worden_gewone_leestekens():
+    zin = prepare_for_speech("“Go,” she said -- and Tom & Mary went.", {})
+    assert zin == '"Go," she said — and Tom and Mary went.'
+
+
+def test_namen_krijgen_hun_uitspraak_maar_alleen_als_heel_woord():
+    lijst = {"Aoife": "Eefa", "Tir na nOg": "Teer na Nogue"}
+    zin = prepare_for_speech("Aoife went to Tir na nOg. Aoifeson did not.", lijst)
+    assert zin == "Eefa went to Teer na Nogue. Aoifeson did not."
+
+
+def test_eigen_uitspraaklijst_gaat_voor_de_ingebouwde(tmp_path):
+    bestand = tmp_path / "pronunciation.yaml"
+    bestand.write_text("Aoife: Eeffa\nSiobhan: Shivawn\n", encoding="utf-8")
+    lijst = spraaktekst.load_lexicon(bestand)
+    assert lijst["Aoife"] == "Eeffa"
+    assert lijst["Siobhan"] == "Shivawn"
+    assert lijst["Padraig"] == "Pawdrig"
+
+
+def test_het_meegeleverde_uitspraakbestand_is_geldig():
+    assert isinstance(spraaktekst.load_lexicon(), dict)
+
+
+def test_de_stem_krijgt_de_uitspraak_en_de_cache_hangt_eraan(tmp_path, monkeypatch, zonder_piper):
+    """Wat de stem hoort is de voorbereide tekst; dezelfde uitspraak = dezelfde cache."""
+    from ytauto.tts import offline
+
+    gehoord = []
+
+    def nep_speak(cfg, tekst, out_path):
+        gehoord.append(tekst)
+        out_path.write_bytes(b"\0" * 2048)
+
+    monkeypatch.setattr(offline, "speak", nep_speak)
+    monkeypatch.setattr("ytauto.tts.audio_duration", lambda pad: 1.0)
+    cfg = load_config()
+    cfg.raw["tts"]["provider"] = "offline"
+
+    synthesize(cfg, "In 1847, Mr. Price.", tmp_path / "a.mp3", cache_dir=tmp_path / "c")
+    synthesize(cfg, "In 1847, Mister Price.", tmp_path / "b.mp3", cache_dir=tmp_path / "c")
+    assert gehoord == ["In eighteen forty-seven, Mister Price."]
+
+
+def test_de_nabewerking_valt_terug_op_een_kale_stem(tmp_path, monkeypatch):
+    """Een ffmpeg zonder de filters mag geen aflevering zonder stem opleveren."""
+    from types import SimpleNamespace
+
+    from ytauto.tts import piper
+
+    aanroepen = []
+
+    def nep_ffmpeg(args, check=False):
+        aanroepen.append(args)
+        if "-af" in args:
+            return SimpleNamespace(returncode=1)
+        (tmp_path / "uit.mp3").write_bytes(b"\0" * 2048)
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(piper, "ffmpeg", nep_ffmpeg)
+    piper.encode(tmp_path / "in.wav", tmp_path / "uit.mp3", enhance=True)
+    assert len(aanroepen) == 2 and "-af" not in aanroepen[1]
+    assert (tmp_path / "uit.mp3").exists()
+
+
+def test_de_nabewerkingsketen_draait_op_deze_ffmpeg(tmp_path):
+    """De echte keten op een seconde toon: elke filter moet bestaan."""
+    from ytauto.media import run
+    from ytauto.tts import piper
+
+    bron = tmp_path / "toon.wav"
+    run(["-y", "-f", "lavfi", "-i", "sine=frequency=220:duration=1:sample_rate=22050",
+         str(bron)], check=True)
+    resultaat = run(["-y", "-i", str(bron), "-af", piper.ENHANCE_CHAIN, "-f", "null", "-"])
+    if resultaat.returncode != 0 and b"No such filter" in resultaat.stderr:
+        pytest.skip("deze ffmpeg-build mist een filter; encode() valt dan terug")
+    assert resultaat.returncode == 0, resultaat.stderr.decode()[-400:]
