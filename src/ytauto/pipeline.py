@@ -17,10 +17,10 @@ from typing import Callable
 from .config import ROOT, Config
 from .planner import NothingToDo, check_rate_limit, pick_next
 from .render.thumbnail import build_thumbnail
-from .safety import SafetyReport, check_blueprint, check_frames
+from .safety import SafetyReport, check_blueprint
 from .scripting.blueprint import Blueprint
 from .db import Store
-from .video.assemble import assemble, probe_duration
+from .video.assemble import THUMBNAIL_SOURCE, assemble, probe_duration
 
 OUT_DIR = ROOT / "out"
 CURRENT = OUT_DIR / "current.json"
@@ -377,14 +377,13 @@ def make_video(cfg: Config, episode: Episode, progress: Progress = _noop) -> Epi
         # shorts_config is herhaalbaar: twee keer toepassen geeft hetzelfde.
         cfg = shorts_config(cfg)
     seed = episode_seed(episode.blueprint.key)
+    # assemble keurt het beeld zelf af (flitscontrole) voordat hij rendert.
     video, planned = assemble(cfg, episode.blueprint, episode.workdir,
                               seed=seed, progress=progress)
 
-    frame_report = check_frames(cfg, episode.workdir / "frames")
-    if not frame_report.ok:
-        raise ValueError("Beeld afgekeurd:\n" + frame_report.summary())
-
-    build_thumbnail(episode.blueprint, episode.thumbnail_path)
+    omslag = episode.workdir / THUMBNAIL_SOURCE
+    build_thumbnail(episode.blueprint, episode.thumbnail_path,
+                    background=omslag if omslag.exists() else None)
 
     Store().mark_produced(episode.blueprint.key, probe_duration(video))
     return episode

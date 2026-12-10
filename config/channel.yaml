@@ -70,9 +70,12 @@ illustrations:
   provider: fal                 # fal | none
   model: fal-ai/flux/schnell
   # Komt achter elke beschrijving, zodat alle beelden bij elkaar passen.
+  # Geen "cinematic": daar tekent FLUX zwarte filmbalken bij.
   style: >-
     painterly storybook illustration, muted earthy colours, soft light,
-    textured gouache brushwork, cinematic composition, no text, no letters
+    textured gouache brushwork, balanced wide composition, full-bleed artwork
+    filling the whole frame, no borders, no text, no letters, no signature,
+    no watermark
   max_per_video: 60             # bovengrens per lange video (~$0,18)
   max_per_short: 14             # bovengrens per Short (~$0,04)
 

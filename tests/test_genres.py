@@ -58,7 +58,7 @@ def test_de_soort_zit_in_de_prompt():
 
 
 def test_soort_en_cijfers_worden_bewaard(tmp_path):
-    from tests.test_claude_writer import short_van_claude
+    from test_claude_writer import short_van_claude
 
     store = Store(tmp_path / "db.sqlite")
     data = short_van_claude()

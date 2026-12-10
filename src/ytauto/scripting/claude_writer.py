@@ -87,7 +87,7 @@ def story_schema(short: bool = False) -> dict:
                      "shot", "focus", "pace", "pause", "picture"],
         "additionalProperties": False,
     }
-    return {
+    schema = {
         "type": "object",
         "properties": {
             "idea": {"type": "string"},
@@ -102,6 +102,13 @@ def story_schema(short: bool = False) -> dict:
                      "scenes", "beats"],
         "additionalProperties": False,
     }
+    if not short:
+        # Een Short krijgt geen eigen thumbnail (YouTube kiest zelf een
+        # beeld); een lange video leeft of sterft bij die ene afbeelding.
+        schema["properties"]["thumbnail_text"] = {"type": "string"}
+        schema["properties"]["thumbnail_picture"] = {"type": "string"}
+        schema["required"] += ["thumbnail_text", "thumbnail_picture"]
+    return schema
 
 
 def kids_schema() -> dict:
@@ -166,9 +173,17 @@ def build_system_prompt(cfg: Config, genre: str = "folklore") -> str:
     return build_kids_prompt(cfg)
 
 
+# Hoeveel woorden de verteller per minuut video haalt, pauzes en titelkaart
+# meegerekend. Gemeten: 1034 woorden werden 8:09 (127 per minuut).
+WORDS_PER_MINUTE = 125
+
+
 def build_story_prompt(cfg: Config) -> str:
     brief = BRIEF_PATH.read_text(encoding="utf-8") if BRIEF_PATH.exists() else ""
     minuten = cfg.video["target_duration_minutes"]
+    # Zonder getal schat Claude de lengte te kort: elf minuten werd acht.
+    woorden = int(round(float(minuten) * WORDS_PER_MINUTE, -1))
+    minimum = int(round(woorden * 0.85, -1))
 
     return f"""Je hertelt volksverhalen, mythen en sagen voor een YouTube-kanaal.
 
@@ -176,7 +191,9 @@ def build_story_prompt(cfg: Config) -> str:
 Naam: {cfg.channel['name']}
 Taal van de video: {cfg.channel['language']} — schrijf ALLE narration in die taal.
 Publiek: {cfg.channel['audience']}
-Streeflengte: ongeveer {minuten} minuten gesproken tekst.
+Streeflengte: ongeveer {minuten} minuten gesproken tekst. Dat is ongeveer
+{woorden} woorden narration in totaal (de verteller spreekt rustig, zo'n
+{WORDS_PER_MINUTE} woorden per minuut). Minder dan {minimum} woorden is te kort.
 
 # Briefing van de eigenaar
 {brief}
@@ -253,14 +270,33 @@ vanzelf achter; beschrijf alleen wat er te zien is.
     mountains behind him, a faint church on the shore".
   - Een beat mag `picture` hebben: een nieuw beeld vanaf die zin, als er
     iets anders te zien moet zijn dan op het vorige beeld. Anders null; dan
-    blijft het vorige beeld staan. Geef ongeveer elke twee of drie beats een nieuw beeld.
+    blijft het vorige beeld staan. Geef ongeveer om de twee beats een nieuw
+    beeld, en laat nooit meer dan drie beats achter elkaar hetzelfde beeld
+    staan, ook niet aan het slot: na tien seconden zonder nieuw beeld haakt
+    een kijker af.
   - Beschrijf de hoofdpersoon elke keer met precies dezelfde woorden
     ("Gudrun, a young woman with long dark braids and a grey wool cloak"),
-    zodat hij of zij in elk beeld herkenbaar is.
+    zodat hij of zij in elk beeld herkenbaar is. Dat geldt ook voor een
+    schip, huis of voorwerp dat vaker terugkomt: elke keer dezelfde
+    beschrijving, met de details die het herkenbaar maken.
   - Geen tekst, letters, logo's of bestaande merken en figuren in het beeld.
     Niets bloederigs: dreiging mag, geweld laat je buiten beeld.
   - Laat zien waar de zin over gaat. Spreekt iemand, laat die persoon zien;
     gaat het om een voorwerp, laat dat voorwerp zien.
+
+# Thumbnail
+
+De thumbnail bepaalt of iemand klikt. Je geeft er twee dingen voor:
+
+  - `thumbnail_picture`: in het Engels, het ene beeld uit het verhaal dat
+    nieuwsgierig maakt. Eén duidelijk onderwerp, groot in beeld, aan de
+    rechterkant (links komt de tekst), met sterk licht-donkercontrast.
+    Bijvoorbeeld: "an empty rust-streaked steamer drifting alone in moonlit
+    pack ice, no one on deck, a single lamp glowing in a porthole".
+  - `thumbnail_text`: twee tot vier woorden, in de taal van de video, die
+    samen met de titel een vraag oproepen ("SEEN FOR 38 YEARS",
+    "SHE NEVER CAME BACK"). Niet de titel herhalen. Het moet waar zijn:
+    geen belofte die de video niet waarmaakt.
 
 # Hoe je vertelt
 
@@ -575,7 +611,9 @@ def _ask(cfg: Config, system: str, user: str, schema: dict) -> tuple[dict, str, 
     # zonder streaming loopt zo'n aanroep tegen de HTTP-timeout aan.
     with client.messages.stream(
         model=model,
-        max_tokens=32000,
+        # Een lang script met beelden is al gauw 25.000 tokens; met ruimte
+        # voor het denkwerk erbij. Alleen wat er echt uitkomt wordt betaald.
+        max_tokens=64000,
         thinking={"type": "adaptive"},
         system=system,
         messages=[{"role": "user", "content": user}],

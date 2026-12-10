@@ -149,10 +149,14 @@ LIGHT_X = 0.72
 
 def load_illustration(path: str, size: tuple[int, int]) -> Image.Image | None:
     """Een geschilderd beeld, passend gemaakt (bijgesneden, niet vervormd)."""
+    from .grading import trim_borders
+
     try:
         bron = Image.open(path).convert("RGB")
     except (OSError, ValueError):
         return None
+    # Zwarte filmbalken van FLUX eraf, anders schuift de camera ze in beeld.
+    bron = trim_borders(bron)
     w, h = size
     schaal = max(w / bron.width, h / bron.height)
     nieuw = (max(w, round(bron.width * schaal)), max(h, round(bron.height * schaal)))

@@ -42,6 +42,10 @@ def _noop(message: str, fraction: float) -> None:
     pass
 
 
+# Het geschilderde beeld waar de thumbnail op gebouwd wordt (in de werkmap).
+THUMBNAIL_SOURCE = "thumbnail-source.jpg"
+
+
 @dataclass
 class Timeline:
     scenes: list[Scene]
@@ -120,6 +124,8 @@ def attach_illustrations(cfg: Config, blueprint: Blueprint, scenes: list[Scene],
     """
     from ..render import illustrate
 
+    # Een thumbnailbeeld van een vorige keer mag nooit blijven hangen.
+    (workdir / THUMBNAIL_SOURCE).unlink(missing_ok=True)
     prompts = [scene.visual.get("picture") for scene in scenes]
     if not any(prompts) or not illustrate.available(cfg):
         for scene in scenes:
@@ -128,8 +134,12 @@ def attach_illustrations(cfg: Config, blueprint: Blueprint, scenes: list[Scene],
 
     instelling = illustrate.settings(cfg)
     grens = int(instelling["max_per_short" if blueprint.shorts else "max_per_video"])
+    # Het beeld voor de thumbnail gaat in dezelfde ronde mee, als laatste:
+    # komt het boven de grens uit, dan valt alleen dat beeld weg.
+    duim = "" if blueprint.shorts else (getattr(blueprint, "thumbnail_picture", "") or "").strip()
+    lijst = [p for p in prompts if p] + ([duim] if duim else [])
     progress("illustraties maken", 0.02)
-    beelden = illustrate.illustrate_all(cfg, [p for p in prompts if p], cfg.resolution, seed,
+    beelden = illustrate.illustrate_all(cfg, lijst, cfg.resolution, seed,
                                        workdir.parent / "image-cache", grens)
     vorige: str | None = None
     for scene in scenes:
@@ -146,6 +156,23 @@ def attach_illustrations(cfg: Config, blueprint: Blueprint, scenes: list[Scene],
     if eerste:
         for scene in scenes:
             scene.visual.setdefault("image", eerste)
+
+    # Zwarte filmbalken eraf en de belichting gelijk trekken, nu het nog
+    # niets kost: na het renderen keurde de flitscontrole anders de hele
+    # video af.
+    from ..render.grading import balance_paintings, pick_cover, prepared_copy
+
+    balance_paintings(scenes, workdir.parent / "image-cache",
+                      float(cfg.safety.get("max_luminance_delta", 0.35)))
+
+    # Waar de thumbnail op komt: het eigen beeld, anders het sterkste uit de video.
+    omslag = workdir / THUMBNAIL_SOURCE
+    if not blueprint.shorts:
+        bron = beelden.get(duim) if duim else None
+        bron = prepared_copy(bron, None, workdir.parent / "image-cache") if bron else pick_cover(scenes)
+        if bron:
+            omslag.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(bron, omslag)
     return len(beelden)
 
 
@@ -495,6 +522,15 @@ def assemble(
             scene.caption = None
 
     timeline = prepare_assets(cfg, blueprint, workdir, seed=seed, progress=progress)
+
+    # De flitscontrole kijkt naar de stilstaande beelden, en die zijn er nu
+    # al. Afkeuren kan dus voordat er een half uur gerenderd is.
+    from ..safety import check_frames
+
+    rapport = check_frames(cfg, workdir / "frames")
+    if not rapport.ok:
+        raise ValueError("Beeld afgekeurd:\n" + rapport.summary())
+
     audio = build_audio_track(cfg, timeline, workdir / "mix.wav", seed=seed, progress=progress)
     if cfg.video.get("motion", True):
         # Bewegend beeld: parallax, camera, sfeer en geanimeerde tekst.
