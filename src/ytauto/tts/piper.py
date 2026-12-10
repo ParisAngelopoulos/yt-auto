@@ -234,14 +234,14 @@ def enhance_enabled(cfg: Config) -> bool:
     return bool(cfg.tts.get("enhance", True))
 
 
-def encode(wav_pad: Path, out_path: Path, enhance: bool = True) -> None:
+def encode(wav_pad: Path, out_path: Path, enhance: bool = True, chain: str = ENHANCE_CHAIN) -> None:
     """Zet de ruwe wav om naar mp3, met nabewerking als dat kan.
 
     Niet elke ffmpeg-build heeft alle filters (de meegeleverde van
     imageio-ffmpeg soms niet). Dan liever een kale stem dan geen stem.
     """
     if enhance:
-        resultaat = ffmpeg(["-y", "-i", str(wav_pad), "-af", ENHANCE_CHAIN,
+        resultaat = ffmpeg(["-y", "-i", str(wav_pad), "-af", chain,
                             *ENCODE, str(out_path)], check=False)
         if resultaat.returncode == 0 and out_path.exists() and out_path.stat().st_size > 512:
             return

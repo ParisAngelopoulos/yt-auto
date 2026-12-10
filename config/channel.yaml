@@ -52,15 +52,16 @@ shorts:
 #  Andere stemmen beluisteren: rhasspy.github.io/piper-samples
 # ------------------------------------------------------------
 tts:
-  provider: piper               # piper | elevenlabs | offline
-  voice_model: en_GB-alan-medium     # alleen voor piper
+  provider: kokoro              # kokoro | piper | elevenlabs | offline
+  kokoro_voice: af_heart        # alleen voor kokoro; 'ytauto voice' toont de keuzes
+  voice_model: en_GB-alan-medium     # alleen voor piper (reserve)
   voice_id: "onwK4e9ZLuTAKqWW03F9"   # alleen voor elevenlabs ('Daniel')
   model_id: "eleven_multilingual_v2"
   stability: 0.60               # hoger: een verteller hoort niet te schommelen
   similarity_boost: 0.80
   style: 0.20                   # laag: ingehouden, niet theatraal
   speed: 0.94                   # rustig voorleestempo (geldt voor beide stemmen)
-  enhance: true                 # nabewerking van de Piper-stem: warmer, helderder, gelijkmatiger
+  enhance: true                 # nabewerking van de stem: gelijkmatiger, zonder scherpe s-klanken
                                 # uitspraak van namen: config/pronunciation.yaml
 
 # ------------------------------------------------------------
@@ -77,8 +78,8 @@ tts:
 # ------------------------------------------------------------
 script:
   provider: auto                # auto | local | ollama | claude | template
-  model: claude-opus-5          # alleen voor claude
-                                # goedkoper alternatief: claude-sonnet-5
+  model: claude-opus-5-5        # alleen voor claude
+                                # goedkoper alternatief: claude-sonnet-5-5 (ongeveer de helft)
   ollama_model: qwen2.5:14b     # alleen voor ollama; eerst: ollama pull ...
   ollama_host: http://127.0.0.1:11434
 

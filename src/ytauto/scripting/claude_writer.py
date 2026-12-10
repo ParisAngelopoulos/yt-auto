@@ -365,7 +365,7 @@ def write_blueprint(
         )
 
     client = anthropic.Anthropic(api_key=api_key)
-    model = cfg.script.get("model", "claude-opus-5")
+    model = cfg.script.get("model", "claude-opus-5-5")
     vorm = cfg.channel.get("format", "kids")
 
     # Streamen omdat een compleet script makkelijk 6000 tokens uitvoer is;
@@ -432,7 +432,7 @@ def check_credentials(cfg: Config) -> dict:
     except ImportError:
         return {"ok": False, "reason": "De package 'anthropic' is niet geïnstalleerd"}
 
-    gewenst = cfg.script.get("model", "claude-opus-5")
+    gewenst = cfg.script.get("model", "claude-opus-5-5")
     try:
         modellen = [m.id for m in anthropic.Anthropic(api_key=api_key).models.list()]
     except Exception as exc:                                    # noqa: BLE001

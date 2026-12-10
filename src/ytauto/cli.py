@@ -341,39 +341,50 @@ PROEFZIN = ("There was once a ferryman who knew the river better than he "
             "knew his own hands.")
 
 
-def _compare_voices(cfg, tekst: str | None) -> int:
-    """Dezelfde zin in elke voorgestelde Engelse stem, om naast elkaar te horen."""
-    from .pipeline import OUT_DIR
-    from .tts import piper, synthesize
+def _voice_module(provider: str):
+    from .tts import kokoro, piper
 
-    if not piper.is_installed():
-        print("  Vergelijken werkt alleen met de gratis stem (pip install piper-tts).")
+    return {"kokoro": kokoro, "piper": piper}.get(provider)
+
+
+def _compare_voices(cfg, provider: str, tekst: str | None) -> int:
+    """Dezelfde zin in elke voorgestelde stem, om naast elkaar te horen."""
+    from .pipeline import OUT_DIR
+    from .tts import synthesize
+
+    module = _voice_module(provider)
+    if module is None:
+        print("  Vergelijken werkt alleen met de gratis stemmen (kokoro of piper).")
         return 1
+    sleutel = "kokoro_voice" if provider == "kokoro" else "voice_model"
     map_ = OUT_DIR / "stemmen"
     zin = tekst or PROEFZIN
-    print(f"\n  Dezelfde zin in elke Engelse stem, in {map_}:")
-    for naam in piper.SUGGESTED:
-        if not naam.startswith("en_"):
+    print(f"\n  Dezelfde zin in elke voorgestelde stem, in {map_}:")
+    for naam, omschrijving in module.SUGGESTED.items():
+        if provider == "piper" and not naam.startswith("en_"):
             continue
-        cfg.raw["tts"] = {**cfg.tts, "provider": "piper", "voice_model": naam}
+        cfg.raw["tts"] = {**cfg.tts, "provider": provider, sleutel: naam}
         try:
-            piper.ensure_model(naam)
-            seconden = synthesize(cfg, zin, map_ / f"{naam}.mp3",
+            if provider == "piper":
+                module.ensure_model(naam)
+            seconden = synthesize(cfg, zin, map_ / f"{provider}-{naam}.mp3",
                                   cache_dir=OUT_DIR / "voice-cache")
-        except piper.PiperUnavailable as exc:
+        except RuntimeError as exc:
             print(f"   - {naam:38} overgeslagen: {exc}")
             continue
-        print(f"   - {naam:38} {seconden:4.1f} s  {piper.SUGGESTED[naam]}")
-    print("\n  Kies er een en zet de naam bij tts.voice_model in channel.yaml.\n")
+        print(f"   - {naam:38} {seconden:4.1f} s  {omschrijving}")
+    print(f"\n  Kies er een en zet de naam bij tts.{sleutel} in channel.yaml.\n")
     return 0
 
 
 def cmd_voice(args) -> int:
     """De gratis stem: staat hij klaar, en hoe klinkt hij."""
-    from .tts import piper, voice_status
+    from .tts import voice_status
 
     cfg = load_config()
     stem = voice_status(cfg)
+    provider = stem["provider"]
+    module = _voice_module(provider)
     print(f"\n  Stem in gebruik: {stem['label']}")
     if stem.get("detail"):
         print(f"  {stem['detail']}")
@@ -383,23 +394,24 @@ def cmd_voice(args) -> int:
     if args.text:
         args.test = True
     if args.compare:
-        return _compare_voices(cfg, args.text)
+        return _compare_voices(cfg, provider, args.text)
 
     if args.download or args.test:
-        if stem["provider"] != "piper":
-            print("  Dit werkt alleen met de gratis stem (tts.provider: piper).")
+        if module is None:
+            print("  Dit werkt alleen met de gratis stemmen (tts.provider: kokoro of piper).")
             return 1
-        naam = piper.model_name(cfg)
         try:
-            piper.ensure_model(naam)
-        except piper.PiperUnavailable as exc:
+            if provider == "kokoro":
+                module.ensure_model()
+            else:
+                module.ensure_model(module.model_name(cfg))
+        except RuntimeError as exc:
             print(f"  {exc}")
             return 1
 
     if args.test:
         from .pipeline import OUT_DIR
         from .tts import synthesize
-
         from .tts.text import prepare_for_speech
 
         doel = OUT_DIR / "stemtest.mp3"
@@ -411,11 +423,19 @@ def cmd_voice(args) -> int:
         print(f"  Proefzin ingesproken: {doel} ({seconden:.1f} seconden)")
         return 0
 
-    print("\n  Andere stemmen (zet de naam bij tts.voice_model in channel.yaml):")
-    for naam, omschrijving in piper.SUGGESTED.items():
-        merk = "*" if naam == piper.model_name(cfg) else " "
+    if module is None:
+        return 0
+    if provider == "kokoro":
+        huidig, sleutel = module.voice_name(cfg), "kokoro_voice"
+        bron = "Allemaal naast elkaar horen: ytauto voice --compare"
+    else:
+        huidig, sleutel = module.model_name(cfg), "voice_model"
+        bron = "Alles beluisteren: https://rhasspy.github.io/piper-samples"
+    print(f"\n  Andere stemmen (zet de naam bij tts.{sleutel} in channel.yaml):")
+    for naam, omschrijving in module.SUGGESTED.items():
+        merk = "*" if naam == huidig else " "
         print(f"   {merk} {naam:38} {omschrijving}")
-    print("\n  Alles beluisteren: https://rhasspy.github.io/piper-samples\n")
+    print(f"\n  {bron}\n")
     return 0
 
 

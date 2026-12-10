@@ -13,6 +13,11 @@ on:
   #   - cron: "0 6 * * 1,3,5,0"
   workflow_dispatch:
     inputs:
+      soort:
+        description: "Wat maken: een lange video, of een Short om te testen (een Short wordt nog niet geupload)"
+        type: choice
+        options: [video, short]
+        default: video
       publish:
         description: "Ook echt uploaden naar YouTube"
         type: boolean
@@ -47,13 +52,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[voice]"
 
-      # Het stemmodel is zo'n 60 MB en verandert alleen als je in
+      # De stemmodellen (Kokoro ~350 MB) veranderen alleen als je in
       # channel.yaml een andere stem kiest. Eén keer ophalen is genoeg.
       - name: Stemmodel uit de cache
         uses: actions/cache@v4
         with:
           path: assets/voices
-          key: piper-${{ hashFiles('config/channel.yaml') }}
+          key: voices-${{ hashFiles('config/channel.yaml') }}
 
       # Zonder YouTube-sleutels wordt er wel gemaakt en niet geupload. Dan
       # staat de video onder de downloads van deze run.
@@ -74,7 +79,9 @@ jobs:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: |
-          if [ "${{ inputs.publish }}" = "false" ] || \
+          if [ "${{ inputs.soort }}" = "short" ]; then
+            ytauto short
+          elif [ "${{ inputs.publish }}" = "false" ] || \
              [ "${{ steps.kan_uploaden.outputs.ja }}" != "true" ]; then
             ytauto run --no-publish
           else

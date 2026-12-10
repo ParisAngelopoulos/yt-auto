@@ -5,10 +5,12 @@ stem dat doet staat in channel.yaml. Elke zin wordt gecachet op een hash
 van tekst en steminstellingen, zodat opnieuw renderen van dezelfde
 aflevering niets extra kost.
 
-Er zijn drie stemmen:
+Er zijn vier stemmen:
 
-    piper       gratis, draait op je eigen computer, goed genoeg om te
-                publiceren. Dit is de standaard.
+    kokoro      gratis, draait op je eigen computer en klinkt natuurlijk.
+                Dit is de standaard.
+    piper       gratis en lokaal, klinkt vlakker. Reserve als Kokoro er
+                niet is.
     elevenlabs  betaald, klinkt nog natuurlijker. Alleen met een sleutel.
     offline     espeak: een robotstem, puur om de timing te controleren
                 als Piper er niet is.
@@ -23,9 +25,10 @@ from pathlib import Path
 from ..config import Config
 from ..media import duration as media_duration
 
-PROVIDERS = ("piper", "elevenlabs", "offline")
+PROVIDERS = ("kokoro", "piper", "elevenlabs", "offline")
 
 LABELS = {
+    "kokoro": "Kokoro (gratis, lokaal)",
     "piper": "Piper (gratis, lokaal)",
     "elevenlabs": "ElevenLabs (betaald)",
     "offline": "teststem (espeak, robotachtig)",
@@ -33,7 +36,7 @@ LABELS = {
 
 # Welke stemmen niets kosten. De bedieningspagina en 'ytauto check' gebruiken
 # dit om te laten zien dat er niets afgeschreven wordt.
-FREE = {"piper", "offline"}
+FREE = {"kokoro", "piper", "offline"}
 
 # Ophogen als de manier van inspreken verandert (nabewerking, uitspraak),
 # zodat oude zinnen in de cache opnieuw ingesproken worden.
@@ -58,17 +61,20 @@ def effective_provider(cfg: Config) -> str:
     """Welke stem er werkelijk gebruikt wordt.
 
     Staat ElevenLabs ingesteld maar ontbreekt de sleutel, dan wordt het
-    Piper: gratis en goed genoeg om mee te publiceren. Ontbreekt Piper ook,
-    dan de teststem. Een knop die niets doet is erger dan een knop die een
-    robotstem oplevert met de melding erbij.
+    Kokoro: gratis en goed genoeg om mee te publiceren. Ontbreekt Kokoro,
+    dan Piper, en ontbreekt die ook, dan de teststem. Een knop die niets
+    doet is erger dan een knop die een robotstem oplevert met de melding
+    erbij.
     """
-    from . import piper
+    from . import kokoro, piper
 
-    provider = str(cfg.tts.get("provider", "piper"))
+    provider = str(cfg.tts.get("provider", "kokoro"))
 
     if provider == "elevenlabs" and not cfg.secrets.elevenlabs_api_key:
-        provider = "piper"
-    if provider in ("piper", "auto"):
+        provider = "kokoro"
+    if provider in ("kokoro", "auto") and kokoro.is_installed():
+        return "kokoro"
+    if provider in ("kokoro", "piper", "auto"):
         return "piper" if piper.is_installed() else "offline"
     if provider not in PROVIDERS:
         raise TTSError(f"Onbekende tts.provider: {provider!r}")
@@ -81,7 +87,7 @@ def provider_label(provider: str) -> str:
 
 def voice_status(cfg: Config) -> dict:
     """Korte samenvatting voor 'ytauto check' en de bedieningspagina."""
-    from . import piper
+    from . import kokoro, piper
 
     provider = effective_provider(cfg)
     info: dict = {
@@ -90,11 +96,13 @@ def voice_status(cfg: Config) -> dict:
         "free": provider in FREE,
         "publishable": provider != "offline",
     }
-    if provider == "piper":
+    if provider == "kokoro":
+        info.update(kokoro.check_voice(cfg))
+    elif provider == "piper":
         info.update(piper.check_voice(cfg))
     elif provider == "offline":
         info["reason"] = (
-            "piper-tts ontbreekt, dus de video krijgt de robotstem. "
+            "kokoro-onnx en piper-tts ontbreken, dus de video krijgt de robotstem. "
             "Herstellen met: pip install -r requirements.txt"
         )
     return info
@@ -128,6 +136,8 @@ def synthesize(cfg: Config, text: str, out_path: Path, cache_dir: Path | None = 
 
     if provider == "elevenlabs":
         from .elevenlabs import speak
+    elif provider == "kokoro":
+        from .kokoro import speak
     elif provider == "piper":
         from .piper import speak
     elif provider == "offline":

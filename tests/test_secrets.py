@@ -88,7 +88,7 @@ def test_zonder_sleutel_geen_netwerkaanroep():
 def test_werkende_sleutel(monkeypatch):
     cfg = load_config()
     cfg.secrets.anthropic_api_key = "sk-test"
-    _nep_client(monkeypatch, modellen=[cfg.script["model"], "claude-sonnet-5"])
+    _nep_client(monkeypatch, modellen=[cfg.script["model"], "claude-sonnet-5-5"])
     info = claude_writer.check_credentials(cfg)
     assert info["ok"] and "warning" not in info
 
