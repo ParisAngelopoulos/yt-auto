@@ -443,11 +443,14 @@ def test_een_short_wordt_geupload_zonder_thumbnail(monkeypatch, story_cfg, tmp_p
 
 def test_short_wacht_op_de_weeklimiet(monkeypatch, story_cfg, tmp_path):
     from ytauto import pipeline
-    from ytauto.db import Store
+    from ytauto.db import Store, connect
 
+    # Net een Short online: de volgende Short wacht, en schrijft dus nog niets.
     store = Store(tmp_path / "db.sqlite")
     store.mark_planned("k", "norse", "t", "T")
     store.mark_uploaded("k", "vid")
+    with connect(store.db_path) as conn:
+        conn.execute("UPDATE episodes SET shorts = 1 WHERE key = 'k'")
     monkeypatch.setattr(pipeline, "Store", lambda: store)
     monkeypatch.setattr(pipeline, "make_short",
                         lambda *a, **k: (_ for _ in ()).throw(AssertionError("niet schrijven")))

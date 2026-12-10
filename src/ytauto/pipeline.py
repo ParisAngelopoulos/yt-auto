@@ -398,7 +398,7 @@ def publish(cfg: Config, episode: Episode, store: Store | None = None) -> str:
     from .youtube.upload import upload_video
 
     store = store or Store()
-    check_rate_limit(cfg, store)
+    check_rate_limit(cfg, store, shorts=bool(episode.blueprint.shorts))
 
     if not episode.has_video:
         raise ValueError("Er is nog geen video om te publiceren.")
@@ -465,7 +465,7 @@ def run_once(cfg: Config, progress: Progress = _noop, do_publish: bool = True) -
     # moet altijd een video opleveren.
     if do_publish:
         try:
-            check_rate_limit(cfg, store)
+            check_rate_limit(cfg, store, shorts=False)
         except NothingToDo as exc:
             return {"status": "skipped", "reason": str(exc)}
 
@@ -496,7 +496,7 @@ def run_short(cfg: Config, progress: Progress = _noop, do_publish: bool = True,
     store = Store()
     if do_publish:
         try:
-            check_rate_limit(cfg, store)
+            check_rate_limit(cfg, store, shorts=True)
         except NothingToDo as exc:
             return {"status": "skipped", "reason": str(exc)}
 

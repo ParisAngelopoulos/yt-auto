@@ -4,7 +4,7 @@ import pytest
 
 from ytauto.config import load_config
 from ytauto.planner import NothingToDo, check_rate_limit, pick_next
-from ytauto.db import Store
+from ytauto.db import Store, connect
 
 
 @pytest.fixture
@@ -39,6 +39,24 @@ def test_minimale_tussentijd_blokkeert(store):
     store.mark_planned("k", "colors", "t", "T")
     store.mark_uploaded("k", "vid")
     with pytest.raises(NothingToDo, match="uur"):
+        check_rate_limit(cfg, store)
+
+
+def test_tussentijd_geldt_per_soort(store):
+    """Een Short en een lange video vlak na elkaar mag; twee Shorts niet."""
+    cfg = load_config()
+    cfg.raw["publish"]["max_per_week"] = 99
+    cfg.raw["publish"]["min_hours_between"] = 3
+    store.mark_planned("s", "colors", "t", "T")
+    store.mark_uploaded("s", "vid")
+    with connect(store.db_path) as conn:
+        conn.execute("UPDATE episodes SET shorts = 1 WHERE key = 's'")
+
+    check_rate_limit(cfg, store, shorts=False)
+    with pytest.raises(NothingToDo, match="vorige Short"):
+        check_rate_limit(cfg, store, shorts=True)
+    # Zonder soort telt elke upload, zoals voorheen.
+    with pytest.raises(NothingToDo, match="vorige upload"):
         check_rate_limit(cfg, store)
 
 

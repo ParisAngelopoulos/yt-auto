@@ -153,4 +153,7 @@ jobs:
           git config user.email "actions@github.com"
           git add -f state/episodes.db state/scripts.json
           git diff --staged --quiet || git commit -m "scripts bijgewerkt [skip ci]"
+          # Is main tijdens het renderen bijgewerkt, zet de boekhouding er dan
+          # bovenop; anders weigert git de push en raakt de upload zoek.
+          git pull --rebase origin "${GITHUB_REF_NAME}"
           git push
