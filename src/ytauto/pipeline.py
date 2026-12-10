@@ -468,6 +468,7 @@ def run_once(cfg: Config, progress: Progress = _noop, do_publish: bool = True) -
             check_rate_limit(cfg, store, shorts=False)
         except NothingToDo as exc:
             return {"status": "skipped", "reason": str(exc)}
+        store.record_attempt(shorts=False)
 
     episode = make_script(cfg, store=store)
     progress("script klaar", 0.05)
@@ -499,6 +500,7 @@ def run_short(cfg: Config, progress: Progress = _noop, do_publish: bool = True,
             check_rate_limit(cfg, store, shorts=True)
         except NothingToDo as exc:
             return {"status": "skipped", "reason": str(exc)}
+        store.record_attempt(shorts=True)
 
     staand, episode = make_short(cfg, hint=hint, store=store)
     progress("script klaar", 0.05)

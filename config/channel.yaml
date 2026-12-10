@@ -145,6 +145,15 @@ publish:
   max_per_week: 21              # 1 video + 2 Shorts per dag; rem tegen spam-detectie
                                 # van YouTube. Verlaag als het kanaal nog nieuw is.
   min_hours_between: 3          # tussen twee Shorts of twee video's; een Short en een video mogen vlak na elkaar
+  # Vaste dagplanning, in UTC (Nederlandse wintertijd = UTC+1, zomertijd UTC+2).
+  # De workflow kijkt elk uur of er een upload van vandaag gemist is en haalt
+  # die dan in. GitHub start een geplande run namelijk vaak laat of slaat hem
+  # over; met één vaste run per upload valt er dan een weg.
+  daily:
+    - {at: "07:00", soort: short}
+    - {at: "12:00", soort: video}
+    - {at: "18:00", soort: short}
+  max_failed_per_day: 2         # mislukte pogingen per soort per dag; daarna pas morgen weer
 
 # ------------------------------------------------------------
 #  VEILIGHEID (niet uitzetten - dit beschermt je kanaal)

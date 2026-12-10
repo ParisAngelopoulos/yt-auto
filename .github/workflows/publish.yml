@@ -1,17 +1,20 @@
 name: Nieuwe video publiceren
+run-name: "${{ github.event_name == 'schedule' && 'Uurcontrole dagplanning' || format('Met de hand: {0}', inputs.soort) }}"
 
-# Elke dag automatisch: een Short om 08:00, de lange video om 13:00 en
-# nog een Short om 19:00 Nederlandse wintertijd. GitHub rekent in UTC, dus
-# in de zomertijd wordt dat 09:00, 14:00 en 20:00. Een geplande run kan een
-# kwartier of meer later starten als GitHub het druk heeft.
+# Elke dag automatisch 1 lange video en 2 Shorts, volgens publish.daily in
+# config/channel.yaml (UTC: Short 07:00, video 12:00, Short 18:00; dat is
+# 08:00, 13:00 en 19:00 Nederlandse wintertijd).
+#
+# GitHub start een geplande run op het hele uur vaak laat en slaat er soms
+# een over. Daarom kijkt deze workflow elk uur (op :17) of er een upload van
+# vandaag gemist is, en haalt die dan in. Meestal is het antwoord "niets" en
+# is de run na een halve minuut klaar.
 #
 # Met de hand starten kan altijd: Actions -> Nieuwe video publiceren ->
-# Run workflow. Uitzetten: zet een # voor de drie cron-regels.
+# Run workflow. Uitzetten: zet een # voor de cron-regel.
 on:
   schedule:
-    - cron: "0 7 * * *"      # Short
-    - cron: "0 12 * * *"     # lange video
-    - cron: "0 18 * * *"     # Short
+    - cron: "17 7-23 * * *"  # elk uur van 07:17 tot 23:17 UTC
   workflow_dispatch:
     inputs:
       soort:
@@ -34,14 +37,47 @@ on:
         options: [standaard, private, unlisted, public]
         default: standaard
 
-concurrency:
-  group: publiceren
-  cancel-in-progress: false
-
 jobs:
+  # Licht: alleen de database en channel.yaml lezen. Bij het schema beslist
+  # de dagplanning, met de hand de keuze in het formulier.
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      soort: ${{ steps.kies.outputs.soort }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        if: github.event_name == 'schedule'
+        with:
+          python-version: "3.11"
+
+      - name: Moet er nu iets online?
+        id: kies
+        env:
+          GEKOZEN: ${{ inputs.soort }}
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            pip install -q pyyaml
+            soort=$(PYTHONPATH=src python -m ytauto.dagplanning)
+          else
+            soort="$GEKOZEN"
+          fi
+          echo "soort=$soort" >> "$GITHUB_OUTPUT"
+
   produce:
+    needs: plan
+    if: needs.plan.outputs.soort == 'short' || needs.plan.outputs.soort == 'video'
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    # Eén video tegelijk. Op deze job en niet op de hele workflow, zodat een
+    # uurcontrole nooit een met de hand gestarte run uit de wachtrij duwt.
+    concurrency:
+      group: publiceren
+      cancel-in-progress: false
     permissions:
       contents: write        # nodig om de boekhouding terug te schrijven
 
@@ -102,8 +138,7 @@ jobs:
           FAL_KEY: ${{ secrets.FAL_KEY }}
           YTAUTO_PRIVACY: ${{ inputs.zichtbaarheid }}
           YTAUTO_GENRE: ${{ inputs.genre }}
-          # Met de hand gekozen, of bij het schema: de middag is de lange video.
-          SOORT: ${{ inputs.soort || (github.event.schedule == '0 12 * * *' && 'video' || 'short') }}
+          SOORT: ${{ needs.plan.outputs.soort }}
           PUBLICEREN: ${{ github.event_name == 'schedule' && 'true' || inputs.publish }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
