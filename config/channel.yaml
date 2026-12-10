@@ -60,6 +60,8 @@ tts:
   similarity_boost: 0.80
   style: 0.20                   # laag: ingehouden, niet theatraal
   speed: 0.94                   # rustig voorleestempo (geldt voor beide stemmen)
+  enhance: true                 # nabewerking van de Piper-stem: warmer, helderder, gelijkmatiger
+                                # uitspraak van namen: config/pronunciation.yaml
 
 # ------------------------------------------------------------
 #  SCRIPT

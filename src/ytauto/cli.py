@@ -337,6 +337,37 @@ def cmd_check(args) -> int:
     return 0
 
 
+PROEFZIN = ("There was once a ferryman who knew the river better than he "
+            "knew his own hands.")
+
+
+def _compare_voices(cfg, tekst: str | None) -> int:
+    """Dezelfde zin in elke voorgestelde Engelse stem, om naast elkaar te horen."""
+    from .pipeline import OUT_DIR
+    from .tts import piper, synthesize
+
+    if not piper.is_installed():
+        print("  Vergelijken werkt alleen met de gratis stem (pip install piper-tts).")
+        return 1
+    map_ = OUT_DIR / "stemmen"
+    zin = tekst or PROEFZIN
+    print(f"\n  Dezelfde zin in elke Engelse stem, in {map_}:")
+    for naam in piper.SUGGESTED:
+        if not naam.startswith("en_"):
+            continue
+        cfg.raw["tts"] = {**cfg.tts, "provider": "piper", "voice_model": naam}
+        try:
+            piper.ensure_model(naam)
+            seconden = synthesize(cfg, zin, map_ / f"{naam}.mp3",
+                                  cache_dir=OUT_DIR / "voice-cache")
+        except piper.PiperUnavailable as exc:
+            print(f"   - {naam:38} overgeslagen: {exc}")
+            continue
+        print(f"   - {naam:38} {seconden:4.1f} s  {piper.SUGGESTED[naam]}")
+    print("\n  Kies er een en zet de naam bij tts.voice_model in channel.yaml.\n")
+    return 0
+
+
 def cmd_voice(args) -> int:
     """De gratis stem: staat hij klaar, en hoe klinkt hij."""
     from .tts import piper, voice_status
@@ -348,6 +379,11 @@ def cmd_voice(args) -> int:
         print(f"  {stem['detail']}")
     if stem.get("reason"):
         print(f"  {stem['reason']}")
+
+    if args.text:
+        args.test = True
+    if args.compare:
+        return _compare_voices(cfg, args.text)
 
     if args.download or args.test:
         if stem["provider"] != "piper":
@@ -364,9 +400,13 @@ def cmd_voice(args) -> int:
         from .pipeline import OUT_DIR
         from .tts import synthesize
 
+        from .tts.text import prepare_for_speech
+
         doel = OUT_DIR / "stemtest.mp3"
-        zin = ("There was once a ferryman who knew the river better than he "
-               "knew his own hands.")
+        zin = args.text or PROEFZIN
+        uitgesproken = prepare_for_speech(zin)
+        if uitgesproken != zin:
+            print(f"  Uitgesproken als: {uitgesproken}")
         seconden = synthesize(cfg, zin, doel, cache_dir=OUT_DIR / "voice-cache")
         print(f"  Proefzin ingesproken: {doel} ({seconden:.1f} seconden)")
         return 0
@@ -439,6 +479,9 @@ def main() -> int:
     voice = subparsers.add_parser("voice", help="de gratis stem bekijken en testen")
     voice.add_argument("--download", action="store_true", help="stemmodel nu ophalen")
     voice.add_argument("--test", action="store_true", help="een proefzin inspreken")
+    voice.add_argument("--compare", action="store_true",
+                       help="dezelfde zin in elke voorgestelde Engelse stem inspreken")
+    voice.add_argument("text", nargs="?", help="eigen zin om in te spreken")
     voice.set_defaults(func=cmd_voice)
 
     subparsers.add_parser("status", help="wat is er gemaakt").set_defaults(func=cmd_status)

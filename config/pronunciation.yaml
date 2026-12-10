@@ -1,0 +1,14 @@
+# Uitspraak van namen en woorden die de stem verkeerd zegt.
+#
+# Links het woord zoals het in het verhaal staat, rechts hoe het moet
+# klinken, in gewone Engelse spelling. Hoofdletters tellen mee. Een
+# streepje tussen lettergrepen helpt als de klemtoon verkeerd valt.
+#
+# Er staat al een ingebouwde lijst in src/ytauto/tts/text.py (Aoife, Padraig,
+# Dafydd, ...). Wat je hier zet gaat daar voor.
+#
+# Uitproberen zonder video te maken:
+#   ytauto voice "Siobhan walked to the well."
+#
+# Siobhan: Shivawn
+# Llewelyn: Hlewellin

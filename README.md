@@ -141,11 +141,29 @@ opgehaald (ongeveer 60 MB) en werkt daarna zonder internet.
 ytauto voice              # welke stem staat ingesteld, en welke er nog meer zijn
 ytauto voice --download   # het model nu alvast ophalen
 ytauto voice --test       # een proefzin inspreken en beluisteren
+ytauto voice "In 1847, Aoife walked to St. Kilda."   # je eigen zin inspreken
+ytauto voice --compare    # dezelfde zin in elke Engelse stem, in out/stemmen/
 ```
 
 Een andere stem kiezen: zet de naam bij `tts.voice_model` in `channel.yaml`.
 Alle stemmen zijn eerst te beluisteren op
 [rhasspy.github.io/piper-samples](https://rhasspy.github.io/piper-samples).
+
+Twee dingen maken de gratis stem beter dan het kale model:
+
+- **Uitspraak.** Voordat een zin naar de stem gaat, worden jaartallen
+  uitgeschreven zoals je ze zegt ("eighteen forty-seven"), lopen afkortingen
+  als `Mr.` en `St.` niet meer uit op een pauze midden in een naam, en krijgen
+  namen uit de verhalen hun juiste klank (Aoife, Padraig, Dafydd, Eithne, ...).
+  Zegt de stem een naam verkeerd, zet hem dan in `config/pronunciation.yaml`
+  met hoe hij moet klinken. Wat er werkelijk uitgesproken wordt, laat
+  `ytauto voice "jouw zin"` zien. De ondertitels houden de tekst zoals hij er
+  staat.
+- **Nabewerking.** Elke zin gaat door een keten zoals een geluidstechnicus die
+  op een voice-over zet: rommel eruit, wat warmte en presentie erbij, scherpe
+  s-klanken getemd, zachte compressie en een begrenzer. Uitzetten met
+  `enhance: false` onder `tts`. Een ffmpeg zonder die filters valt vanzelf
+  terug op de kale stem.
 
 ### Wat kost dan nog wel iets
 
@@ -397,6 +415,7 @@ shorts:
 tts:
   provider: piper               # piper (gratis) | elevenlabs | offline
   voice_model: en_GB-alan-medium
+  enhance: true                 # nabewerking van de stem
 publish:
   privacy_status: public        # zet op 'unlisted' zolang je nog meekijkt
   max_per_week: 3               # rem tegen spamdetectie

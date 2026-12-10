@@ -35,6 +35,10 @@ LABELS = {
 # dit om te laten zien dat er niets afgeschreven wordt.
 FREE = {"piper", "offline"}
 
+# Ophogen als de manier van inspreken verandert (nabewerking, uitspraak),
+# zodat oude zinnen in de cache opnieuw ingesproken worden.
+VOICE_VERSION = 2
+
 
 class TTSError(RuntimeError):
     pass
@@ -99,17 +103,24 @@ def voice_status(cfg: Config) -> dict:
 def synthesize(cfg: Config, text: str, out_path: Path, cache_dir: Path | None = None) -> float:
     """Spreekt één zin in en geeft de duur terug.
 
+    De tekst gaat eerst door text.prepare_for_speech (jaartallen, afkortingen,
+    uitspraak van namen); de ondertitels houden de tekst zoals hij er staat.
     Bestaat het bestand al met dezelfde tekst en instellingen, dan wordt de
     cache gebruikt en gebeurt er geen enkele aanroep.
     """
+    from .text import load_lexicon, prepare_for_speech
+
     provider = effective_provider(cfg)
+    lexicon = load_lexicon()
+    spoken = prepare_for_speech(text, lexicon)
     settings = dict(cfg.tts)
     settings["_provider"] = provider          # cache per stem gescheiden houden
+    settings["_voice_version"] = VOICE_VERSION
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     cache_dir = cache_dir or out_path.parent.parent / "voice-cache"
     cache_dir.mkdir(parents=True, exist_ok=True)
-    cached = cache_dir / f"{_cache_key(text, settings)}.mp3"
+    cached = cache_dir / f"{_cache_key(spoken, settings)}.mp3"
 
     if cached.exists() and cached.stat().st_size > 512:
         out_path.write_bytes(cached.read_bytes())
@@ -124,6 +135,6 @@ def synthesize(cfg: Config, text: str, out_path: Path, cache_dir: Path | None = 
     else:
         raise TTSError(f"Onbekende tts.provider: {provider!r}")
 
-    speak(cfg, text, out_path)
+    speak(cfg, spoken, out_path)
     cached.write_bytes(out_path.read_bytes())
     return audio_duration(out_path)
