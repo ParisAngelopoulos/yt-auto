@@ -15,7 +15,7 @@ from ..config import ROOT, Config
 from ..render.objects import available_shapes
 from ..render.silhouettes import available_silhouettes
 from ..render.story_scene import available_settings, available_times, available_weather
-from .blueprint import (LESSON_KINDS, MODES, SHORT_MODES, STORY_MODES, Blueprint,
+from .blueprint import (LESSON_KINDS, MODES, PACES, SHORT_MODES, SHOTS, STORY_MODES, Blueprint,
                         BlueprintError, validate)
 
 BRIEF_PATH = ROOT / "config" / "brief.md"
@@ -75,8 +75,13 @@ def story_schema(short: bool = False) -> dict:
             "scene": {"type": "integer"},
             "title": {"type": ["string", "null"]},
             "subtitle": {"type": ["string", "null"]},
+            "shot": {"type": "string", "enum": list(SHOTS)},
+            "focus": {"type": ["integer", "null"]},
+            "pace": {"type": "string", "enum": list(PACES)},
+            "pause": {"type": "string", "enum": ["normal", "long"]},
         },
-        "required": ["mode", "narration", "scene", "title", "subtitle"],
+        "required": ["mode", "narration", "scene", "title", "subtitle",
+                     "shot", "focus", "pace", "pause"],
         "additionalProperties": False,
     }
     return {
@@ -191,8 +196,10 @@ blijven staan terwijl er verteld wordt. Elke scene heeft:
                 {", ".join(available_silhouettes())}
       `x`     — 0 is links, 1 is rechts. Zet niets precies in het midden
                 tenzij het het onderwerp van de scene is.
-      `scale` — hoogte als deel van het beeld. Een mens in de verte is 0.08,
-                dichtbij 0.20. Een burcht 0.15, een boom 0.25, een draak 0.22.
+      `scale` — hoogte als deel van het beeld. De hoofdpersoon staat op
+                0.16 tot 0.26: groot genoeg om te zien wie het is. Een mens
+                in de verte 0.08, een burcht 0.15 tot 0.3, een boom 0.25,
+                een draak 0.25 of meer.
       `depth` — 0 is ver weg, 1 is vlakbij. Bepaalt hoe donker het figuur is
                 en hoe laag het staat. Gebruik 0.5 voor iets aan de horizon,
                 0.9 voor iets op de voorgrond.
@@ -211,6 +218,25 @@ tekst, en `scene`: de index (0-gebaseerd) van de plek waar hij speelt.
   - `source` één beat aan het eind over de herkomst van het verhaal
 
 Begin met precies één `title` en eindig met `close`, dan `moral`, dan `source`.
+
+# Camera en tempo, per zin
+
+De kijker moet bij elke zin zien waar die zin over gaat. Daarom kies je per
+beat hoe de camera kijkt en hoe de verteller spreekt:
+
+  - `shot`: `wide` toont de hele plek: bij aankomst, reizen, tijd die
+    verstrijkt, iets groots dat gebeurt. `medium` gaat naar het figuur waar
+    de zin over gaat, met wat omgeving. `close` gaat er dichtbij: bij een
+    beslissing, angst, iemand die spreekt, het moment waar het om draait.
+    Begin een nieuwe scene meestal `wide` en ga dan dichterbij. Wissel af;
+    zes keer `close` achter elkaar is geen regie meer.
+  - `focus`: de index (0-gebaseerd) in `subjects` van die scene van het
+    figuur waar de zin over gaat, of null bij `wide`. Zorg dat het figuur
+    waar het verhaal over gaat ook echt in de scene staat.
+  - `pace`: `slow` bij spanning, een wending, iets dat moet landen; `fast`
+    bij haast, een achtervolging, paniek; anders `normal`.
+  - `pause`: `long` na een zin die even moet nagalmen (een onthulling, een
+    dood, de laatste woorden); anders `normal`. Spaarzaam gebruiken.
 
 # Hoe je vertelt
 
@@ -320,6 +346,25 @@ Een blueprint met `scenes` en `beats`, net als bij een lang verhaal, maar kleine
 
 Eén zin per beat, hooguit twee, en kort: de kijker leest mee op een telefoon.
 `scene` is de index (0-gebaseerd) in `scenes`. `title` en `subtitle` zijn null.
+
+# Camera en tempo, per zin
+
+De kijker moet bij elke zin zien waar die zin over gaat. Daarom kies je per
+beat hoe de camera kijkt en hoe de verteller spreekt:
+
+  - `shot`: `wide` toont de hele plek: bij aankomst, reizen, tijd die
+    verstrijkt, iets groots dat gebeurt. `medium` gaat naar het figuur waar
+    de zin over gaat, met wat omgeving. `close` gaat er dichtbij: bij een
+    beslissing, angst, iemand die spreekt, het moment waar het om draait.
+    Begin een nieuwe scene meestal `wide` en ga dan dichterbij. Wissel af;
+    zes keer `close` achter elkaar is geen regie meer.
+  - `focus`: de index (0-gebaseerd) in `subjects` van die scene van het
+    figuur waar de zin over gaat, of null bij `wide`. Zorg dat het figuur
+    waar het verhaal over gaat ook echt in de scene staat.
+  - `pace`: `slow` bij spanning, een wending, iets dat moet landen; `fast`
+    bij haast, een achtervolging, paniek; anders `normal`.
+  - `pause`: `long` na een zin die even moet nagalmen (een onthulling, een
+    dood, de laatste woorden); anders `normal`. Spaarzaam gebruiken.
 
 # Lengte
 Samen 130 tot 160 woorden. De verteller spreekt 140 woorden per minuut.

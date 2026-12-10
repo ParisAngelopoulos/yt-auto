@@ -334,3 +334,22 @@ def test_de_kokoro_nabewerking_draait_op_deze_ffmpeg(tmp_path):
     if resultaat.returncode != 0 and b"No such filter" in resultaat.stderr:
         pytest.skip("deze ffmpeg-build mist een filter; encode() valt dan terug")
     assert resultaat.returncode == 0, resultaat.stderr.decode()[-400:]
+
+
+def test_tempo_per_zin_gaat_via_de_snelheid(tmp_path, monkeypatch):
+    """Een langzame zin wordt langzamer ingesproken, en apart gecachet."""
+    from ytauto.tts import offline
+
+    gezien = []
+    monkeypatch.setattr(offline, "speak",
+                        lambda cfg, text, out: (gezien.append(cfg.tts["speed"]),
+                                                out.write_bytes(b"0" * 600)))
+    monkeypatch.setattr("ytauto.tts.audio_duration", lambda path: 1.0)
+    cfg = load_config()
+    cfg.raw["tts"]["provider"] = "offline"
+    cfg.raw["tts"]["speed"] = 1.0
+
+    synthesize(cfg, "He waited.", tmp_path / "s" / "a.mp3", cache_dir=tmp_path / "c")
+    synthesize(cfg, "He waited.", tmp_path / "s" / "b.mp3", cache_dir=tmp_path / "c", pace=0.9)
+    assert gezien == [1.0, 0.9]
+    assert cfg.tts["speed"] == 1.0          # de instelling zelf blijft staan

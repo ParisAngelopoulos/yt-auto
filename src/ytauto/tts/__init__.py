@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from dataclasses import replace
 from pathlib import Path
 
 from ..config import Config
@@ -108,7 +109,8 @@ def voice_status(cfg: Config) -> dict:
     return info
 
 
-def synthesize(cfg: Config, text: str, out_path: Path, cache_dir: Path | None = None) -> float:
+def synthesize(cfg: Config, text: str, out_path: Path, cache_dir: Path | None = None,
+               pace: float = 1.0) -> float:
     """Spreekt één zin in en geeft de duur terug.
 
     De tekst gaat eerst door text.prepare_for_speech (jaartallen, afkortingen,
@@ -117,6 +119,12 @@ def synthesize(cfg: Config, text: str, out_path: Path, cache_dir: Path | None = 
     cache gebruikt en gebeurt er geen enkele aanroep.
     """
     from .text import load_lexicon, prepare_for_speech
+
+    if abs(pace - 1.0) > 1e-3:
+        # Tempo per zin: een wending langzamer, een achtervolging sneller.
+        # Werkt via tts.speed, dus elke stem die snelheid kent doet mee.
+        basis = float(cfg.tts.get("speed") or 1.0)
+        cfg = replace(cfg, raw={**cfg.raw, "tts": {**cfg.tts, "speed": round(basis * pace, 3)}})
 
     provider = effective_provider(cfg)
     lexicon = load_lexicon()

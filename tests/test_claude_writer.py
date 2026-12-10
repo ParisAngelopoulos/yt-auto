@@ -367,3 +367,26 @@ def test_een_afgekeurde_claude_short_gaat_naar_de_verteller(monkeypatch, story_c
 
     _, episode = pipeline.make_short(story_cfg, store=Store(tmp_path / "db.sqlite"))
     assert episode.blueprint.source == "local"
+
+
+def test_claude_kiest_camera_en_tempo_per_zin():
+    from ytauto.scripting.blueprint import Blueprint, to_scenes, validate
+
+    schema = claude_writer.story_schema(short=True)
+    beat = schema["properties"]["beats"]["items"]
+    assert {"shot", "focus", "pace", "pause"} <= set(beat["required"])
+
+    data = short_van_claude()
+    data["beats"][1].update(shot="close", focus=0, pace="slow", pause="long")
+    data["beats"][2].update(shot="medium", focus=7, pace="hurry", pause=None)
+    bp = Blueprint.from_dict({**data, "lesson_kind": "folklore", "backdrop_top": "#000000",
+                              "backdrop_bottom": "#000000", "items": [], "format": "folklore",
+                              "shorts": True, "source": "claude"})
+    validate(bp)
+    assert bp.beats[2].focus is None and bp.beats[2].pace is None   # onzin wordt standaard
+
+    scenes = to_scenes(bp)
+    assert scenes[1].visual["shot"] == {"size": "close", "focus": 0}
+    assert scenes[1].pace < 1.0
+    assert scenes[1].pause_after > scenes[0].pause_after
+    assert scenes[2].visual["shot"]["size"] == "medium"   # focus valt terug op het grootste figuur

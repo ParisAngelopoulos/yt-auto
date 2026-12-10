@@ -55,6 +55,23 @@ STORY_MODES = {
     "source":  {"pause": 0.6, "min": 4.0},   # waar het vandaan komt
 }
 
+# Hoe snel de verteller per soort zin spreekt, als factor op tts.speed. Een
+# wending en een moraal krijgen tijd; een verteller die alles in hetzelfde
+# tempo leest klinkt als iemand die een lijst afwerkt.
+STORY_PACE = {"title": 0.96, "open": 0.97, "turn": 0.93, "close": 0.95,
+              "moral": 0.91, "source": 0.98}
+SHORT_PACE = {"hook": 1.0, "turn": 0.96, "close": 0.97, "moral": 0.94}
+
+# Wat het script per zin over het tempo kan zeggen, bovenop de soort zin.
+PACES = {"slow": 0.90, "normal": 1.0, "fast": 1.07}
+
+# Extra stilte na een zin die het script `pause: long` geeft.
+LONG_PAUSE = {"story": 0.9, "short": 0.35}
+
+# Hoe de camera een zin laat zien. `wide` is het hele landschap; `medium` en
+# `close` gaan naar het figuur waar de zin over gaat.
+SHOTS = ("wide", "medium", "close")
+
 
 # Dezelfde beats, maar strakker. Een Short van een minuut heeft geen ruimte
 # voor de stiltes die een verhaal van tien minuten juist dragen: daar is de
@@ -107,6 +124,10 @@ class Beat:
     title: str | None = None
     subtitle: str | None = None
     scene: int | None = None         # verhaal: op welke plek
+    shot: str | None = None          # verhaal: wide | medium | close
+    focus: int | None = None         # verhaal: welk figuur van de scene
+    pace: str | None = None          # verhaal: slow | normal | fast
+    pause: str | None = None         # verhaal: normal | long
 
 
 @dataclass
@@ -291,6 +312,19 @@ def _validate_story(bp: Blueprint) -> Blueprint:
         if not (0 <= beat.scene < len(bp.scenes)):
             raise BlueprintError(f"beat {i} verwijst naar scene {beat.scene}, die bestaat niet")
 
+        # Camera en tempo zijn regie, geen inhoud. Een onbekende waarde of
+        # een figuur dat er niet is maakt het verhaal niet onbruikbaar:
+        # dan valt de zin terug op het standaardbeeld en -tempo.
+        if beat.shot not in (None, *SHOTS):
+            beat.shot = None
+        if beat.pace not in (None, *PACES):
+            beat.pace = None
+        if beat.pause not in (None, "normal", "long"):
+            beat.pause = None
+        figuren = len(bp.scenes[beat.scene].subjects)
+        if beat.focus is not None and not (0 <= beat.focus < figuren):
+            beat.focus = None
+
     return bp
 
 
@@ -344,15 +378,51 @@ def _story_scenes(bp: Blueprint, seed: int = 0) -> list[Scene]:
             # Een plaatsnaam hoort één keer in beeld, bij aankomst.
             visual["caption"] = plek.caption
 
+        shot = _shot_for(beat, plek)
+        if shot:
+            visual["shot"] = shot
+
         mode = tabel[beat.mode]
+        tempo = (SHORT_PACE if bp.shorts else STORY_PACE).get(beat.mode, 1.0)
+        tempo *= PACES.get(beat.pace or "normal", 1.0)
+        pauze = mode["pause"]
+        if beat.pause == "long":
+            pauze += LONG_PAUSE["short" if bp.shorts else "story"]
         scenes.append(Scene(
             id=f"{index:03d}-{beat.mode}",
             narration=beat.narration,
             visual=visual,
-            pause_after=mode["pause"],
+            pause_after=pauze,
             min_duration=mode["min"],
+            pace=round(tempo, 3),
         ))
     return scenes
+
+
+def _shot_for(beat: Beat, plek: StoryScene) -> dict[str, Any] | None:
+    """Waar de camera bij deze zin naar kijkt.
+
+    Alleen als het script een shot kiest. Zonder focus gaat een medium of
+    close shot naar het grootste figuur: dat is bijna altijd de hoofdpersoon.
+    """
+    if beat.shot not in SHOTS or beat.mode == "title":
+        return None
+    if beat.shot == "wide" or not plek.subjects:
+        return {"size": "wide"}
+    focus = beat.focus
+    if focus is None or not (0 <= focus < len(plek.subjects)):
+        focus = max(range(len(plek.subjects)),
+                    key=lambda i: float(plek.subjects[i].get("scale", 0.18)))
+    return {"size": beat.shot, "focus": focus}
+
+
+def visual_stamp(visual: dict[str, Any]) -> str:
+    """Wat een beeld uniek maakt, zonder de camera.
+
+    Twee zinnen op dezelfde plek met een ander shot delen één getekend
+    landschap; alleen de camera kijkt er anders naar.
+    """
+    return json.dumps({k: v for k, v in visual.items() if k != "shot"}, sort_keys=True)
 
 
 def _first_beat_of_scene(bp: Blueprint, index: int) -> bool:

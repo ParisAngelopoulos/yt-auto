@@ -10,6 +10,8 @@ Wat hier bewaakt wordt:
   * dat de ondertiteling woord voor woord precies de spreektijd vult.
 """
 
+import math
+
 import numpy as np
 import pytest
 from PIL import Image, ImageDraw
@@ -265,3 +267,57 @@ def test_shorts_config_twee_keer_is_hetzelfde(story_cfg):
     een = shorts_config(story_cfg)
     twee = shorts_config(een)
     assert een.raw == twee.raw
+
+
+# ---------------------------------------------------------------------------
+#  Shots: de camera kijkt naar waar de zin over gaat
+# ---------------------------------------------------------------------------
+
+
+def _met_shot(size, focus=0):
+    visual = _story()
+    visual["subjects"] = [{"draw": "traveller", "depth": 0.9, "x": 0.3, "scale": 0.2},
+                          {"draw": "wolf", "depth": 0.9, "x": 0.75, "scale": 0.12}]
+    visual["shot"] = {"size": size, "focus": focus} if size != "wide" else {"size": "wide"}
+    return visual
+
+
+def test_een_ander_shot_is_geen_nieuw_beeld():
+    """Zelfde plek, ander shot: één groep, de camera beweegt binnen het beeld."""
+    visuals = [_met_shot("wide"), _met_shot("medium", 0), _met_shot("close", 1)]
+    vensters = motion.windows_for([4.0, 4.0, 4.0], 0.6)
+    groepen = motion.group_scenes(visuals, vensters)
+    assert len(groepen) == 1
+    assert [s["size"] for _, s in groepen[0].shots] == ["wide", "medium", "close"]
+    assert groepen[0].shots[1][0] == pytest.approx(4.0, abs=0.7)
+
+
+def test_close_shot_kijkt_naar_het_figuur():
+    visual = _met_shot("close", 1)
+    zoom, cx, cy = motion.shot_target(visual["shot"], visual["subjects"], "forest")
+    assert zoom > 1.4
+    assert cx == pytest.approx(0.75)
+    medium = motion.shot_target({"size": "medium", "focus": 1}, visual["subjects"], "forest")
+    assert 1.0 < medium[0] < zoom
+    assert motion.shot_target({"size": "wide"}, visual["subjects"], "forest") == (1.0, 0.5, 0.5)
+
+
+def test_de_camera_glijdt_naar_het_nieuwe_shot_zonder_sprong():
+    visuals = [_met_shot("wide"), _met_shot("close", 0)]
+    groep = motion.group_scenes(visuals, motion.windows_for([4.0, 4.0], 0.6))[0]
+    pad = motion.shot_path(groep, visuals[0]["subjects"], "forest")
+    stappen = [pad(t / 25) for t in range(int(groep.end * 25))]
+    for (z0, x0, y0), (z1, x1, y1) in zip(stappen, stappen[1:]):
+        # Hooguit een paar procent zoom per beeldje: een duw, geen sprong.
+        assert abs(math.log(z1 / z0)) < 0.045 and abs(x1 - x0) < 0.02 and abs(y1 - y0) < 0.02
+    assert stappen[0][0] < 1.1
+    assert stappen[-1][0] > 1.4 and stappen[-1][1] == pytest.approx(0.3)
+
+
+def test_een_shotbeeld_rendert_scherp_en_op_maat():
+    visuals = [_met_shot("wide"), _met_shot("close", 0)]
+    groep = motion.group_scenes(visuals, motion.windows_for([2.0, 2.0], 0.6))[0]
+    look = motion.Look(groep, (90, 160), seed=1)
+    assert look.layers["mid"].size[1] > 160 * motion.MARGIN   # groter getekend
+    for t in (0.1, 2.5, groep.end - 0.05):
+        assert look.frame(t).size == (90, 160)
