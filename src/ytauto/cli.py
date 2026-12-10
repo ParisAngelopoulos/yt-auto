@@ -69,11 +69,13 @@ def cmd_short(args) -> int:
             print("  Geen YouTube-sleutels: de Short wordt alleen gemaakt.")
             args.publish = False
         else:
+            store = Store()
             try:
-                check_rate_limit(cfg, Store(), shorts=True)
+                check_rate_limit(cfg, store, shorts=True)
             except NothingToDo as exc:
                 print(f"  Overgeslagen: {exc}")
                 return 0
+            store.record_attempt(shorts=True)
     staand, episode = make_short(cfg, hint=args.hint)
     bp = episode.blueprint
     print(f"\n  {bp.title}")

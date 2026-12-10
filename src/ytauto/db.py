@@ -144,6 +144,16 @@ MIGRATIONS: list[str] = [
     CREATE INDEX idx_episodes_genre ON episodes(genre);
     UPDATE episodes SET shorts = 1 WHERE key LIKE '%-short' OR key LIKE '%-short-%';
     """,
+    # 5 — elke poging om te publiceren, ook een mislukte: de dagplanning haalt
+    #     een gemiste upload in, maar probeert het niet eindeloos
+    """
+    CREATE TABLE publish_attempts (
+        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        shorts      INTEGER NOT NULL,
+        started_at  TEXT NOT NULL
+    );
+    CREATE INDEX idx_attempts_started ON publish_attempts(started_at);
+    """,
 ]
 
 
@@ -433,6 +443,19 @@ class Store:
                 "UPDATE episodes SET status='produced', duration_s=?, produced_at=? WHERE key=?",
                 (duration_s, _now(), key),
             )
+
+    def record_attempt(self, shorts: bool) -> None:
+        """Een run gaat iets maken om te publiceren; telt mee als hij mislukt."""
+        with connect(self.db_path) as conn:
+            conn.execute("INSERT INTO publish_attempts (shorts, started_at) VALUES (?, ?)",
+                         (int(shorts), _now()))
+
+    def attempts_since(self, since: datetime, shorts: bool) -> int:
+        with connect(self.db_path) as conn:
+            return int(conn.execute(
+                "SELECT COUNT(*) FROM publish_attempts WHERE shorts = ? AND started_at >= ?",
+                (int(shorts), since.isoformat(timespec="seconds")),
+            ).fetchone()[0])
 
     def mark_uploaded(self, key: str, video_id: str) -> None:
         with connect(self.db_path) as conn:
