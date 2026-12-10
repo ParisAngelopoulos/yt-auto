@@ -19,9 +19,9 @@ on:
   workflow_dispatch:
     inputs:
       soort:
-        description: "Wat maken: een lange video of een Short"
+        description: "Wat maken: een lange video, een Short, of wat de dagplanning nu nodig heeft"
         type: choice
-        options: [video, short]
+        options: [video, short, dagplanning]
         default: video
       publish:
         description: "Ook echt uploaden naar YouTube"
@@ -53,7 +53,7 @@ jobs:
           ref: ${{ github.ref_name }}
 
       - uses: actions/setup-python@v5
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || inputs.soort == 'dagplanning'
         with:
           python-version: "3.11"
 
@@ -63,7 +63,9 @@ jobs:
           GEKOZEN: ${{ inputs.soort }}
         run: |
           slot=""
-          if [ "${{ github.event_name }}" = "schedule" ]; then
+          # Ook met de hand of van buitenaf te starten als "dagplanning", voor
+          # als GitHub een geplande run overslaat.
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "$GEKOZEN" = "dagplanning" ]; then
             pip install -q pyyaml
             keuze=$(PYTHONPATH=src python -m ytauto.dagplanning)
             read -r soort slot <<< "$keuze"
