@@ -1,5 +1,217 @@
 [
   {
+    "idea": "The Welsh legend of the Lady of Llyn y Fan Fach: a farmer wins a wife from a lake with bread, on condition he never strikes her three times without cause. The blows are small, and she still goes home.",
+    "title": "The Lady of Llyn y Fan Fach",
+    "description": "A young farmer below the Black Mountain wins a wife from the lake with a loaf of half-baked bread, on one condition. A legend from Myddfai in Carmarthenshire, Wales, recorded in the nineteenth century. #Shorts",
+    "tags": [
+      "shorts",
+      "welsh folklore",
+      "lady of the lake",
+      "llyn y fan fach",
+      "myddfai",
+      "folk tale",
+      "fairy bride",
+      "celtic legend",
+      "storytelling"
+    ],
+    "lesson_kind": "welsh",
+    "backdrop_top": "#0B1026",
+    "backdrop_bottom": "#2A2B52",
+    "items": [],
+    "beats": [
+      {
+        "mode": "hook",
+        "narration": "A Welsh farmer married a woman from a lake, on one condition.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "open",
+        "narration": "He farmed below the Black Mountain, by the lake called Llyn y Fan Fach.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "tell",
+        "narration": "One day a woman rose from the water, and he offered her bread.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "speech",
+        "narration": "\"Your bread is too hard,\" said the woman, and sank.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "tell",
+        "narration": "Next day he brought raw dough. The third day's bread was barely baked, and she took it.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "speech",
+        "narration": "\"I will marry you,\" she said. \"But strike me three times without cause, and I go home.\"",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "tell",
+        "narration": "They farmed for years with cattle from the lake, and had three sons.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "turn",
+        "narration": "He tapped her once to hurry her, once when she wept at a wedding, once when she laughed at a funeral.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "close",
+        "narration": "She walked back into the lake, calling her cattle, and they all followed her under.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "moral",
+        "narration": "None of the blows had been hard.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "source",
+        "narration": "A tale from Myddfai, in Wales.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      }
+    ],
+    "source": "claude",
+    "key": "the-lady-of-llyn-y-fan-fach-short",
+    "format": "folklore",
+    "shorts": true,
+    "scenes": [
+      {
+        "setting": "lake",
+        "time": "dusk",
+        "weather": "mist",
+        "caption": "Llyn y Fan Fach",
+        "subjects": [
+          {
+            "draw": "woman",
+            "x": 0.55,
+            "scale": 0.22,
+            "depth": 0.85
+          },
+          {
+            "draw": "man",
+            "x": 0.3,
+            "scale": 0.2,
+            "depth": 0.9
+          }
+        ]
+      },
+      {
+        "setting": "village",
+        "time": "day",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "cottage",
+            "x": 0.6,
+            "scale": 0.3,
+            "depth": 0.85
+          },
+          {
+            "draw": "woman",
+            "x": 0.4,
+            "scale": 0.2,
+            "depth": 0.9
+          },
+          {
+            "draw": "man",
+            "x": 0.28,
+            "scale": 0.2,
+            "depth": 0.9
+          }
+        ]
+      },
+      {
+        "setting": "village",
+        "time": "overcast",
+        "weather": "rain",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "church",
+            "x": 0.65,
+            "scale": 0.32,
+            "depth": 0.82
+          },
+          {
+            "draw": "woman",
+            "x": 0.45,
+            "scale": 0.21,
+            "depth": 0.9
+          },
+          {
+            "draw": "man",
+            "x": 0.3,
+            "scale": 0.2,
+            "depth": 0.9
+          }
+        ]
+      },
+      {
+        "setting": "lake",
+        "time": "night",
+        "weather": "mist",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "woman",
+            "x": 0.55,
+            "scale": 0.22,
+            "depth": 0.85
+          },
+          {
+            "draw": "man",
+            "x": 0.22,
+            "scale": 0.17,
+            "depth": 0.92
+          }
+        ]
+      }
+    ],
+    "status": "produced",
+    "video_id": null,
+    "created_at": "2026-12-10T12:16:24+00:00",
+    "published_at": null
+  },
+  {
     "idea": "The Deacon of Myrká, an Icelandic ghost tale. A drowned deacon keeps his promise and rides to fetch his beloved Gudrun for Christmas. She sees the truth by moonlight and saves herself at the churchyard by ringing the church bell.",
     "title": "The Deacon of Myrká",
     "description": "A deacon in north Iceland promises to fetch the woman he loves for Christmas, and drowns before he can. He comes for her anyway. A folk tale from Iceland, collected by Jón Árnason in the nineteenth century. #Shorts",
