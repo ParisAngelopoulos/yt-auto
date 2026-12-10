@@ -1,5 +1,302 @@
 [
   {
+    "idea": "Audun of the Westfjords: a poor Icelander buys a white bear in Greenland to give to the king of Denmark. The king of Norway, at war with Denmark, could take it but lets him pass, and Audun later repays that restraint with the finest thing he owns.",
+    "title": "Audun and the White Bear",
+    "description": "A poor man from Iceland spends everything on a white bear, meant as a gift for the king of Denmark. On the way, the king of Norway could take it from him and doesn't. A retelling of Auðunar þáttr vestfirska, a short Icelandic tale preserved in the medieval kings' saga Morkinskinna. #Shorts",
+    "tags": [
+      "shorts",
+      "icelandic folklore",
+      "audun",
+      "polar bear",
+      "norse kings",
+      "harald hardrada",
+      "morkinskinna",
+      "saga",
+      "folk tale",
+      "short story"
+    ],
+    "lesson_kind": "icelandic",
+    "backdrop_top": "#0B1026",
+    "backdrop_bottom": "#2A2B52",
+    "items": [],
+    "beats": [
+      {
+        "mode": "hook",
+        "narration": "A poor Icelander once spent everything he owned on one bear.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "open",
+        "narration": "Audun, a poor man from the Westfjords of Iceland, traded all he had in Greenland for a white bear.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "tell",
+        "narration": "He meant it as a gift for King Sweyn of Denmark.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "close",
+        "focus": 1,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "close view of a great white bear on a rope in falling snow, Audun's hand on its thick fur, his patched brown wool cloak at the edge of the frame"
+      },
+      {
+        "mode": "tell",
+        "narration": "Sailing south, he landed in Norway, whose king, Harald, was at war with Sweyn.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "speech",
+        "narration": "\"Sell me the bear,\" said King Harald. Audun said it was not for sale.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "close",
+        "focus": 2,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "King Harald, a tall stern king in a long dark cloak with a gold circlet, looking down with a hard face, grey sea and longships behind him"
+      },
+      {
+        "mode": "turn",
+        "narration": "Harald could have taken the bear. He let Audun go, if he promised to come back.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "slow",
+        "pause": "long",
+        "picture": "Audun, a lean young man with a short fair beard and a patched brown wool cloak, leading the white bear down to his small ship while King Harald watches from the shore under a grey sky"
+      },
+      {
+        "mode": "tell",
+        "narration": "Audun reached Denmark penniless and gave Sweyn the bear.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "tell",
+        "narration": "Sweyn kept him a year, then sent him off with a ship, silver, and the gold ring from his own arm.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "inside a firelit wooden hall, a broad grey-bearded Danish king sliding a gold ring from his arm into the hand of Audun, a lean young man with a short fair beard and a patched brown wool cloak"
+      },
+      {
+        "mode": "close",
+        "narration": "Audun sailed back to Norway and put that ring in Harald's hand.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "wide",
+        "focus": null,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "speech",
+        "narration": "\"You could have taken my bear,\" said Audun. \"You let me give it.\"",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "close",
+        "focus": 0,
+        "pace": "slow",
+        "pause": "long",
+        "picture": "close view of Audun, a lean young man with a short fair beard and a patched brown wool cloak, holding out a gold ring in the misty dusk light, speaking quietly"
+      },
+      {
+        "mode": "moral",
+        "narration": "The ring went to the king who took nothing.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "medium",
+        "focus": 1,
+        "pace": "slow",
+        "pause": "long",
+        "picture": "King Harald, a tall stern king in a long dark cloak with a gold circlet, looking at a gold ring in his open palm on a misty shore at dusk"
+      },
+      {
+        "mode": "source",
+        "narration": "From Audun's tale, an Icelandic þáttr in Morkinskinna.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      }
+    ],
+    "source": "claude",
+    "key": "audun-and-the-white-bear-short",
+    "format": "folklore",
+    "shorts": true,
+    "scenes": [
+      {
+        "setting": "coast",
+        "time": "winter",
+        "weather": "snow",
+        "caption": "Greenland",
+        "subjects": [
+          {
+            "draw": "man",
+            "x": 0.42,
+            "scale": 0.2,
+            "depth": 0.88
+          },
+          {
+            "draw": "bear",
+            "x": 0.64,
+            "scale": 0.24,
+            "depth": 0.9
+          },
+          {
+            "draw": "ship",
+            "x": 0.18,
+            "scale": 0.2,
+            "depth": 0.7
+          }
+        ],
+        "illustration": "Audun, a lean young man with a short fair beard and a patched brown wool cloak, standing on a snowy shore in Greenland beside a great white bear on a rope, a small trading ship moored in grey icy water behind them, pale winter light"
+      },
+      {
+        "setting": "coast",
+        "time": "overcast",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "man",
+            "x": 0.3,
+            "scale": 0.2,
+            "depth": 0.88
+          },
+          {
+            "draw": "bear",
+            "x": 0.5,
+            "scale": 0.22,
+            "depth": 0.85
+          },
+          {
+            "draw": "man",
+            "x": 0.7,
+            "scale": 0.22,
+            "depth": 0.9
+          }
+        ],
+        "illustration": "a rocky Norwegian harbour under a heavy grey sky, Audun, a lean young man with a short fair beard and a patched brown wool cloak, holding a white bear on a rope, facing King Harald, a tall stern king in a long dark cloak with a gold circlet, armed men and longships in the background"
+      },
+      {
+        "setting": "plain",
+        "time": "day",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "castle",
+            "x": 0.55,
+            "scale": 0.32,
+            "depth": 0.75
+          },
+          {
+            "draw": "man",
+            "x": 0.32,
+            "scale": 0.2,
+            "depth": 0.9
+          },
+          {
+            "draw": "bear",
+            "x": 0.5,
+            "scale": 0.22,
+            "depth": 0.88
+          }
+        ],
+        "illustration": "a wooden royal hall on flat green Danish land in clear daylight, Audun, a lean young man with a short fair beard and a patched brown wool cloak, thin and tired, leading a white bear on a rope toward the open gate"
+      },
+      {
+        "setting": "coast",
+        "time": "dusk",
+        "weather": "mist",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "man",
+            "x": 0.4,
+            "scale": 0.2,
+            "depth": 0.9
+          },
+          {
+            "draw": "man",
+            "x": 0.63,
+            "scale": 0.22,
+            "depth": 0.9
+          },
+          {
+            "draw": "ship",
+            "x": 0.18,
+            "scale": 0.22,
+            "depth": 0.7
+          }
+        ],
+        "illustration": "a misty Norwegian shore at dusk, a fine ship drawn up behind, Audun, a lean young man with a short fair beard and a patched brown wool cloak, standing before King Harald, a tall stern king in a long dark cloak with a gold circlet, soft fading light"
+      }
+    ],
+    "status": "produced",
+    "video_id": null,
+    "created_at": "2026-12-10T13:00:25+00:00",
+    "published_at": null
+  },
+  {
     "idea": "Iemand loopt na donker over een weg waar gewaarschuwd voor is (Wales) — Short",
     "title": "The Night Road to Trefriw",
     "description": "Everybody at Trefriw knows which road not to take after dark, and Eluned takes it anyway, for the usual reason: it is shorter. Versions of it are told across Wales. This retelling is our own. #Shorts",
