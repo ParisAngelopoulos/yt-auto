@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 from .config import load_config, write_secrets
@@ -58,10 +59,17 @@ def cmd_script(args) -> int:
     return 0
 
 
+SLOT_HELP = "vaste tijd uit de dagplanning (ISO, UTC); YouTube zet hem dan op die tijd online"
+
+
+def _slot(waarde: str) -> datetime:
+    moment = datetime.fromisoformat(waarde)
+    return moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
+
+
 def cmd_short(args) -> int:
     """Schrijft en maakt een Short in één keer: staand, rond de minuut."""
-    from .pipeline import make_short, publish
-    from .planner import NothingToDo, check_rate_limit
+    from .pipeline import make_short, publish, start_publishing
 
     cfg = load_config()
     if args.publish:
@@ -69,13 +77,10 @@ def cmd_short(args) -> int:
             print("  Geen YouTube-sleutels: de Short wordt alleen gemaakt.")
             args.publish = False
         else:
-            store = Store()
-            try:
-                check_rate_limit(cfg, store, shorts=True)
-            except NothingToDo as exc:
-                print(f"  Overgeslagen: {exc}")
+            reden = start_publishing(cfg, Store(), shorts=True, slot=args.slot)
+            if reden:
+                print(f"  Overgeslagen: {reden}")
                 return 0
-            store.record_attempt(shorts=True)
     staand, episode = make_short(cfg, hint=args.hint)
     bp = episode.blueprint
     print(f"\n  {bp.title}")
@@ -91,7 +96,7 @@ def cmd_short(args) -> int:
     make_video(staand, episode, progress=_progress)
     print(f"  Klaar: {episode.video_path}")
     if args.publish:
-        publish(staand, episode)
+        publish(staand, episode, slot=args.slot)
     return 0
 
 
@@ -161,7 +166,7 @@ def cmd_publish(args) -> int:
 
 def cmd_run(args) -> int:
     cfg = load_config()
-    result = run_once(cfg, progress=_progress, do_publish=not args.no_publish)
+    result = run_once(cfg, progress=_progress, do_publish=not args.no_publish, slot=args.slot)
     print(f"\n  {result['status']}: {result.get('title', '')}")
     if result.get("reason"):
         print(f"  {result['reason']}")
@@ -499,6 +504,7 @@ def main() -> int:
                        help="alleen schrijven, nog niet renderen")
     short.add_argument("--publish", action="store_true",
                        help="na het maken meteen op YouTube zetten")
+    short.add_argument("--slot", type=_slot, help=SLOT_HELP)
     short.set_defaults(func=cmd_short)
 
     stats = subparsers.add_parser("stats", help="YouTube-cijfers ophalen en tonen")
@@ -517,6 +523,7 @@ def main() -> int:
 
     run = subparsers.add_parser("run", help="alles achter elkaar")
     run.add_argument("--no-publish", action="store_true", help="wel maken, niet uploaden")
+    run.add_argument("--slot", type=_slot, help=SLOT_HELP)
     run.set_defaults(func=cmd_run)
 
     subparsers.add_parser("setup", help="sleutels invoeren en testen").set_defaults(func=cmd_setup)

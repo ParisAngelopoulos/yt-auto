@@ -187,7 +187,7 @@ def test_volledige_aanroep_met_een_nagebootste_api(monkeypatch, kids_cfg):
             return Stream()
 
     class NepClient:
-        def __init__(self, api_key=None):
+        def __init__(self, api_key=None, **_):
             self.messages = Messages()
 
     monkeypatch.setattr("anthropic.Anthropic", NepClient)
@@ -224,7 +224,7 @@ def test_weigering_geeft_een_leesbare_fout(monkeypatch, kids_cfg):
         def stream(self, **kwargs): return Stream()
 
     class NepClient:
-        def __init__(self, api_key=None): self.messages = Messages()
+        def __init__(self, api_key=None, **_): self.messages = Messages()
 
     monkeypatch.setattr("anthropic.Anthropic", NepClient)
     cfg = kids_cfg
@@ -292,7 +292,7 @@ def _nep_claude(monkeypatch, antwoord: dict, gebruikt: dict):
             return Stream()
 
     class NepClient:
-        def __init__(self, api_key=None): self.messages = Messages()
+        def __init__(self, api_key=None, **_): self.messages = Messages()
 
     monkeypatch.setattr("anthropic.Anthropic", NepClient)
 
@@ -431,7 +431,7 @@ def test_een_short_wordt_geupload_zonder_thumbnail(monkeypatch, story_cfg, tmp_p
     monkeypatch.setattr(pipeline.Episode, "has_video", property(lambda self: True))
     geupload = []
     monkeypatch.setattr(upload, "upload_video",
-                        lambda cfg, bp, video, thumb: geupload.append((bp, thumb)) or "vid123")
+                        lambda cfg, bp, video, thumb, publish_at=None: geupload.append((bp, thumb)) or "vid123")
     story_cfg.secrets.anthropic_api_key = "test-sleutel"
 
     uitkomst = pipeline.run_short(story_cfg)

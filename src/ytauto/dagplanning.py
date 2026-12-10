@@ -1,17 +1,19 @@
-"""Wat moet er nu online? De workflow kijkt elk uur.
+"""Wat moet er nu gemaakt worden? De workflow vraagt het elk uur.
 
-GitHub start een geplande run op het hele uur vaak laat en slaat er soms
-een over. Daarom is er geen vaste run per upload, maar elk uur een korte
-blik: welke uploads van vandaag zijn er al, welke hadden er volgens de
-dagplanning al moeten zijn, en is er een gemist? Dan wordt die nu gemaakt.
+Elke upload heeft een vaste plek in de dagplanning (publish.daily). Die plek
+wordt ruim van tevoren gemaakt, vanaf lead_hours voor zijn tijd, en als
+ingeplande video geüpload: YouTube zet hem zelf op de vaste tijd online.
+Mislukt het maken, dan probeert het volgende uur het opnieuw, tot
+max_failed_per_slot keer. Zo valt er geen upload weg als GitHub een
+geplande run laat start of overslaat, of als een stap een keer hapert.
 
-Na een paar mislukte pogingen voor een soort stopt het voor die dag, zodat
-een kapotte stap niet elk uur geld kost. Morgen begint de telling opnieuw.
+Is een plek toch voorbij zonder upload, dan wordt hij tot late_hours later
+nog ingehaald en meteen gepubliceerd.
 
 Leest alleen channel.yaml en de database, met niets dan PyYAML erbij: de
 planningsstap in de workflow is zo binnen een halve minuut klaar.
 
-    python -m ytauto.dagplanning            # print short, video of niets
+    python -m ytauto.dagplanning      # print "short 2026-12-11T07:00:00+00:00" of "niets"
     python -m ytauto.dagplanning --nu 2026-12-10T19:17:00+00:00
 """
 
@@ -33,20 +35,13 @@ STANDAARD = [{"at": "07:00", "soort": "short"},
              {"at": "12:00", "soort": "video"},
              {"at": "18:00", "soort": "short"}]
 
+Plek = tuple[datetime, str]           # (tijdstip in UTC, soort)
+
 
 @dataclass(frozen=True)
 class Slot:
     at: time
     soort: str
-
-
-@dataclass
-class Stand:
-    """Wat er vandaag (UTC) al gebeurd is, per soort."""
-    gepubliceerd: dict[str, int]
-    pogingen: dict[str, int]
-    laatste: dict[str, datetime]
-    deze_week: int
 
 
 def parse_slots(raw) -> list[Slot]:
@@ -60,37 +55,28 @@ def parse_slots(raw) -> list[Slot]:
     return sorted(slots, key=lambda s: s.at)
 
 
-def decide(slots: list[Slot], nu: datetime, stand: Stand, *, min_hours: float,
-           max_failed: int, max_per_week: int) -> tuple[str, str]:
-    """Kiest wat er nu gemaakt wordt: (soort of niets, en waarom)."""
-    if stand.deze_week >= max_per_week:
-        return NIETS, f"weeklimiet bereikt ({stand.deze_week}/{max_per_week})"
+def _plekken(slots: list[Slot], rond: datetime) -> list[Plek]:
+    """Alle plekken van de dag ervoor, die dag en de dag erna."""
+    return sorted((datetime.combine(rond.date() + timedelta(days=d), s.at, tzinfo=timezone.utc),
+                   s.soort) for d in (-1, 0, 1) for s in slots)
 
-    vandaag = nu.date()
-    beste: tuple[datetime, str] | None = None
+
+def decide(slots: list[Slot], nu: datetime, gevuld: set[Plek], pogingen: dict[Plek, int], *,
+           lead_hours: float, late_hours: float, max_failed: int) -> tuple[str, datetime | None, str]:
+    """Kiest de vroegste open plek die nu gemaakt mag worden: (soort, tijd, waarom)."""
+    van, tot = nu - timedelta(hours=late_hours), nu + timedelta(hours=lead_hours)
     redenen = []
-    for soort in SOORTEN:
-        verstreken = [datetime.combine(vandaag, s.at, tzinfo=timezone.utc)
-                      for s in slots if s.soort == soort]
-        verstreken = [t for t in verstreken if t <= nu]
-        gedaan = stand.gepubliceerd.get(soort, 0)
-        if gedaan >= len(verstreken):
-            redenen.append(f"{soort}: {gedaan} van {len(verstreken)} gepland tot nu, klaar")
+    for moment, soort in _plekken(slots, nu):
+        if not van <= moment <= tot:
             continue
-        mislukt = max(0, stand.pogingen.get(soort, 0) - gedaan)
-        if mislukt >= max_failed:
-            redenen.append(f"{soort}: {mislukt} mislukte pogingen vandaag, morgen weer")
-            continue
-        laatst = stand.laatste.get(soort)
-        if laatst is not None and nu - laatst < timedelta(hours=min_hours):
-            redenen.append(f"{soort}: vorige pas {(nu - laatst).total_seconds() / 3600:.1f} uur "
-                           f"geleden, wacht tot {min_hours:g} uur")
-            continue
-        gemist = verstreken[gedaan]
-        redenen.append(f"{soort}: die van {gemist:%H:%M} UTC moet nog")
-        if beste is None or gemist < beste[0]:
-            beste = (gemist, soort)
-    return (beste[1] if beste else NIETS), "; ".join(redenen)
+        naam = f"{soort} van {moment:%d-%m %H:%M} UTC"
+        if (moment, soort) in gevuld:
+            redenen.append(f"{naam} staat klaar")
+        elif pogingen.get((moment, soort), 0) >= max_failed:
+            redenen.append(f"{naam}: {max_failed} pogingen mislukt, overgeslagen")
+        else:
+            return soort, moment, "; ".join(redenen + [f"{naam} wordt nu gemaakt"])
+    return NIETS, None, "; ".join(redenen) or "nog niets binnen bereik"
 
 
 def _tijd(waarde: str) -> datetime:
@@ -98,34 +84,41 @@ def _tijd(waarde: str) -> datetime:
     return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
 
 
-def read_state(db_path: Path, nu: datetime) -> Stand:
-    begin = datetime.combine(nu.date(), time(0), tzinfo=timezone.utc)
-    week = nu - timedelta(days=7)
-    stand = Stand({s: 0 for s in SOORTEN}, {s: 0 for s in SOORTEN}, {}, 0)
+def _plek_van(slots: list[Slot], soort: str, moment: datetime) -> Plek | None:
+    """Een upload zonder plek (van vóór de vaste tijden, of met de hand gestart)
+    vult de laatste plek van zijn soort die er op dat moment al was."""
+    eerder = [p for p in _plekken(slots, moment) if p[1] == soort and p[0] <= moment]
+    return eerder[-1] if eerder else None
+
+
+def read_state(db_path: Path, slots: list[Slot]) -> tuple[set[Plek], dict[Plek, int]]:
+    """Welke plekken een upload hebben, en hoe vaak elke plek geprobeerd is."""
+    gevuld: set[Plek] = set()
+    pogingen: dict[Plek, int] = {}
     if not db_path.exists():
-        return stand
+        return gevuld, pogingen
+    uploads = ("SELECT shorts, published_at, {} FROM episodes "
+               "WHERE video_id IS NOT NULL AND published_at IS NOT NULL")
     conn = sqlite3.connect(db_path)
     try:
-        for shorts, published_at in conn.execute(
-                "SELECT shorts, published_at FROM episodes WHERE published_at IS NOT NULL"):
-            soort = "short" if shorts else "video"
-            t = _tijd(published_at)
-            if t >= begin:
-                stand.gepubliceerd[soort] += 1
-            if t >= week:
-                stand.deze_week += 1
-            if soort not in stand.laatste or t > stand.laatste[soort]:
-                stand.laatste[soort] = t
         try:
-            for shorts, started_at in conn.execute(
-                    "SELECT shorts, started_at FROM publish_attempts"):
-                if _tijd(started_at) >= begin:
-                    stand.pogingen["short" if shorts else "video"] += 1
-        except sqlite3.OperationalError:
-            pass                       # database van vóór de pogingen-tabel
+            rijen = conn.execute(uploads.format("slot")).fetchall()
+            geprobeerd = conn.execute(
+                "SELECT shorts, slot FROM publish_attempts WHERE slot IS NOT NULL").fetchall()
+        except sqlite3.OperationalError:     # database van vóór de vaste tijden
+            rijen, geprobeerd = conn.execute(uploads.format("NULL")).fetchall(), []
     finally:
         conn.close()
-    return stand
+
+    for shorts, published_at, slot in rijen:
+        soort = "short" if shorts else "video"
+        plek = (_tijd(slot), soort) if slot else _plek_van(slots, soort, _tijd(published_at))
+        if plek:
+            gevuld.add(plek)
+    for shorts, slot in geprobeerd:
+        plek = (_tijd(slot), "short" if shorts else "video")
+        pogingen[plek] = pogingen.get(plek, 0) + 1
+    return gevuld, pogingen
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -136,15 +129,16 @@ def main(argv: list[str] | None = None) -> int:
 
     cfg = yaml.safe_load((ROOT / "config" / "channel.yaml").read_text(encoding="utf-8")) or {}
     publish = cfg.get("publish") or {}
-    stand = read_state(ROOT / "state" / "episodes.db", nu)
-    keuze, waarom = decide(
-        parse_slots(publish.get("daily")), nu, stand,
-        min_hours=float(publish.get("min_hours_between", 3)),
-        max_failed=int(publish.get("max_failed_per_day", 2)),
-        max_per_week=int(publish.get("max_per_week", 21)),
+    slots = parse_slots(publish.get("daily"))
+    gevuld, pogingen = read_state(ROOT / "state" / "episodes.db", slots)
+    soort, moment, waarom = decide(
+        slots, nu, gevuld, pogingen,
+        lead_hours=float(publish.get("lead_hours", 12)),
+        late_hours=float(publish.get("late_hours", 6)),
+        max_failed=int(publish.get("max_failed_per_slot", 3)),
     )
-    print(f"{nu:%Y-%m-%d %H:%M} UTC: {keuze} ({waarom})", file=sys.stderr)
-    print(keuze)
+    print(f"{nu:%Y-%m-%d %H:%M} UTC: {waarom}", file=sys.stderr)
+    print(f"{soort} {moment.isoformat()}" if moment else NIETS)
     return 0
 
 
