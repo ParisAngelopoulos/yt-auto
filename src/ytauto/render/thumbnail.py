@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageOps, ImageStat
 
 from ..scripting.blueprint import Blueprint
 from .objects import render_object
@@ -121,6 +121,29 @@ def _cover(pad: Path | None, size: tuple[int, int], bp: Blueprint) -> Image.Imag
     return gradient(size, bp.backdrop_top, bp.backdrop_bottom).convert("RGB")
 
 
+# Zoveel drukker moet de linkerhelft zijn voor we spiegelen. Ruim, want een
+# lucht of zee vol textuur mag een onderwerp rechts niet naar links duwen.
+MIRROR_RATIO = 1.3
+
+
+def _interest(beeld: Image.Image) -> Image.Image:
+    """Waar iets te zien is: randen, en wat veel lichter of donkerder is dan het geheel."""
+    grijs = beeld.convert("L").resize((96, 54), Image.BILINEAR).filter(ImageFilter.GaussianBlur(1))
+    randen = grijs.filter(ImageFilter.FIND_EDGES).crop((2, 2, 94, 52))
+    gemiddeld = ImageStat.Stat(grijs).mean[0]
+    afwijking = grijs.point(lambda v: min(255, int(abs(v - gemiddeld) * 1.5))).crop((2, 2, 94, 52))
+    return ImageChops.add(randen, afwijking, scale=2.0)
+
+
+def subject_on_left(beeld: Image.Image, ratio: float = MIRROR_RATIO) -> bool:
+    """Staat het onderwerp links, waar de tekst van de thumbnail komt?"""
+    kaart = _interest(beeld)
+    breedte, hoogte = kaart.size
+    links = ImageStat.Stat(kaart.crop((0, 0, breedte // 2, hoogte))).mean[0]
+    rechts = ImageStat.Stat(kaart.crop((breedte - breedte // 2, 0, breedte, hoogte))).mean[0]
+    return links > rechts * ratio
+
+
 def _lines(woorden: list[str]) -> list[list[str]]:
     """Twee regels als het er meer dan twee zijn, de langste helft onder."""
     if len(woorden) <= 2:
@@ -134,6 +157,10 @@ def build_story_thumbnail(bp: Blueprint, out_path: Path, background: Path | None
 
     width, height = SIZE
     beeld = _cover(background, SIZE, bp)
+    # De tekst staat links. Staat het onderwerp daar ook, dan spiegelen we het
+    # schilderij; er staat geen tekst in, dus dat valt niemand op.
+    if background is not None and subject_on_left(beeld):
+        beeld = ImageOps.mirror(beeld)
     # Iets meer contrast en kleur: tussen andere thumbnails valt een
     # gedempt schilderij anders weg.
     beeld = ImageEnhance.Contrast(beeld).enhance(1.12)

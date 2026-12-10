@@ -136,7 +136,10 @@ jobs:
           if-no-files-found: ignore
 
       - name: Scripts en boekhouding terugschrijven
-        if: always()
+        # Alleen op main. Een testrun op een andere tak hoort niet in de
+        # boekhouding, en de database is binair: twee takken die hem allebei
+        # wijzigen, botsen bij het samenvoegen.
+        if: always() && github.ref_name == github.event.repository.default_branch
         run: |
           # Twee redenen: zonder de database vergeet de volgende run wat er al
           # gemaakt is en zou hij dezelfde aflevering opnieuw publiceren. En

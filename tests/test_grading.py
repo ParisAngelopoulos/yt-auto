@@ -169,3 +169,40 @@ def test_het_thumbnailbeeld_gaat_mee_in_de_ronde(monkeypatch, tmp_path):
     scenes[0].visual["picture"] = "a ship"
     attach_illustrations(cfg, bp, scenes, werk, seed=1)
     assert gevraagd == ["a ship"] and not (werk / THUMBNAIL_SOURCE).exists()
+
+
+def _toren(pad, links: bool):
+    """Een donkere lucht met één lichte toren, links of rechts."""
+    w, h = 640, 360
+    rng = np.random.default_rng(3)
+    basis = np.clip(rng.normal(60, 12, (h, w, 3)), 0, 255).astype(np.uint8)
+    x0 = int(w * (0.15 if links else 0.70))
+    basis[int(h * 0.2):, x0:x0 + int(w * 0.12)] = (235, 230, 220)
+    Image.fromarray(basis, "RGB").save(pad, quality=92)
+    return pad
+
+
+def test_een_onderwerp_links_gaat_naar_rechts_naast_de_tekst(tmp_path):
+    from ytauto.render.thumbnail import subject_on_left
+
+    links = _toren(tmp_path / "links.jpg", links=True)
+    rechts = _toren(tmp_path / "rechts.jpg", links=False)
+    with Image.open(links) as a, Image.open(rechts) as b:
+        assert subject_on_left(a)
+        assert not subject_on_left(b)
+    # Een beeld zonder duidelijke kant blijft zoals het is.
+    with Image.open(_schilderij(tmp_path / "vlak.jpg")) as c:
+        assert not subject_on_left(c)
+
+    uit = build_thumbnail(_verhaal(thumbnail_text="The lamp was ready"),
+                          tmp_path / "thumb.jpg", background=links)
+    with Image.open(uit) as beeld:
+        grijs = np.asarray(beeld.convert("L"), dtype=float)
+    # De toren staat nu rechts in het licht, niet achter de tekst.
+    assert grijs[250:600, 950:1070].mean() > 150
+
+
+def test_geen_open_boeken_of_brieven_in_beeld(story_cfg):
+    for prompt in (claude_writer.build_story_prompt(story_cfg),
+                   claude_writer.build_short_prompt(story_cfg)):
+        assert "nepletters" in prompt and "gesloten logboek" in prompt

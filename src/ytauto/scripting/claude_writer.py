@@ -280,6 +280,11 @@ vanzelf achter; beschrijf alleen wat er te zien is.
     schip, huis of voorwerp dat vaker terugkomt: elke keer dezelfde
     beschrijving, met de details die het herkenbaar maken.
   - Geen tekst, letters, logo's of bestaande merken en figuren in het beeld.
+    Een open boek, logboek, brief, krant, kaart of bord vult de tekenaar
+    altijd met nepletters, ook als je "blank" of "unreadable" schrijft. Laat
+    zulke dingen dicht zien, van opzij, of klein in een wijder beeld: een
+    gesloten logboek op tafel, iemand die bij kaarslicht schrijft, van
+    achteren gezien.
     Niets bloederigs: dreiging mag, geweld laat je buiten beeld.
   - Laat zien waar de zin over gaat. Spreekt iemand, laat die persoon zien;
     gaat het om een voorwerp, laat dat voorwerp zien.
@@ -424,6 +429,11 @@ vanzelf achter; beschrijf alleen wat er te zien is.
     ("Gudrun, a young woman with long dark braids and a grey wool cloak"),
     zodat hij of zij in elk beeld herkenbaar is.
   - Geen tekst, letters, logo's of bestaande merken en figuren in het beeld.
+    Een open boek, logboek, brief, krant, kaart of bord vult de tekenaar
+    altijd met nepletters, ook als je "blank" of "unreadable" schrijft. Laat
+    zulke dingen dicht zien, van opzij, of klein in een wijder beeld: een
+    gesloten logboek op tafel, iemand die bij kaarslicht schrijft, van
+    achteren gezien.
     Niets bloederigs: dreiging mag, geweld laat je buiten beeld.
   - Laat zien waar de zin over gaat. Spreekt iemand, laat die persoon zien;
     gaat het om een voorwerp, laat dat voorwerp zien.
