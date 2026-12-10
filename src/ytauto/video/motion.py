@@ -35,7 +35,7 @@ import shutil
 import subprocess
 from concurrent.futures import ProcessPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
@@ -45,7 +45,8 @@ from ..config import Config
 from ..media import ffmpeg_bin
 from ..render.frame import render_frame
 from ..render.landscape import scene_colors
-from ..render.story_scene import load_font, story_layers
+from ..render.story_scene import load_font, story_layers, subject_anchor
+from ..scripting.blueprint import visual_stamp
 
 Progress = Callable[[str, float], None]
 
@@ -129,6 +130,9 @@ class Group:
     end: float
     visual: dict
     move: str
+    # Per zin in deze groep: wanneer hij begint en welk shot hij vraagt.
+    # Leeg of zonder shots: de camera doet de gewone beweging (`move`).
+    shots: list[tuple[float, dict | None]] = field(default_factory=list)
 
 
 MOVES = ("push", "drift_left", "pull", "rise", "drift_right", "push_left")
@@ -156,23 +160,116 @@ def group_scenes(visuals: list[dict], windows: list[Window], seed: int = 0) -> l
             if venster.scene + 1 < len(visuals):
                 verschijnt[venster.scene + 1] = venster.start
 
+    # Wanneer de zin zelf begint: het begin van zijn stilstaande stuk.
+    begint = list(verschijnt)
+    gezien: set[int] = set()
+    for venster in windows:
+        if venster.kind == "hold" and venster.scene not in gezien:
+            begint[venster.scene] = venster.start
+            gezien.add(venster.scene)
+
     rng = random.Random(seed * 7919 + 17)
     groepen: list[Group] = []
     vorige_stempel = None
     vorige_beweging = None
     for index, visual in enumerate(visuals):
-        stempel = json.dumps(visual, sort_keys=True)
+        stempel = visual_stamp(visual)
+        shot = visual.get("shot")
         if groepen and stempel == vorige_stempel:
             groepen[-1].last = index
             groepen[-1].end = verdwijnt[index]
+            groepen[-1].shots.append((begint[index], shot))
             continue
         keuzes = [m for m in MOVES if m != vorige_beweging]
         beweging = "push" if visual.get("title") else rng.choice(keuzes)
         groepen.append(Group(index=len(groepen), first=index, last=index,
                              start=verschijnt[index], end=verdwijnt[index],
-                             visual=visual, move=beweging))
+                             visual=visual, move=beweging,
+                             shots=[(verschijnt[index], shot)]))
         vorige_stempel, vorige_beweging = stempel, beweging
     return groepen
+
+
+# ---------------------------------------------------------------------------
+#  Shots: de camera kijkt naar waar de zin over gaat
+# ---------------------------------------------------------------------------
+
+# Hoeveel van de beeldhoogte het figuur ongeveer vult, en de grenzen van de
+# zoom. Een figuur ver weg wordt zo niet eindeloos opgeblazen.
+SHOT_FILL = {"medium": (0.42, 1.15, 2.0), "close": (0.78, 1.5, 2.6)}
+# Hoe lang de camera erover doet om naar het nieuwe shot te gaan.
+SHOT_MOVE = 1.6
+# Hoeveel schermhoogte het figuur boven het midden staat bij een shot.
+SHOT_HEADROOM = 0.14
+# Langzame duw tijdens een zin, zodat ook een stilstaand shot leeft.
+SHOT_PUSH = 0.035
+# Per laag bij shots: hoe sterk hij meebeweegt (schuiven, zoomen). De lucht
+# blijft achter; landschap en figuren bewegen samen, anders mist de camera
+# het figuur waar hij naar kijkt.
+SHOT_PARALLAX = {"back": (0.30, 0.35), "mid": (1.0, 1.0), "front": (1.0, 1.0)}
+
+
+def shot_target(shot: dict | None, subjects: list[dict], setting: str) -> tuple[float, float, float]:
+    """Zoom en middelpunt (als deel van de laag) voor één shot."""
+    if not shot or shot.get("size") not in SHOT_FILL:
+        return 1.0, 0.5, 0.5
+    focus = shot.get("focus")
+    if focus is None or not (0 <= focus < len(subjects)):
+        return 1.0, 0.5, 0.5
+    x, boven, onder = subject_anchor(subjects[focus], setting)
+    hoogte = max(0.02, onder - boven)
+    vulling, laag, hoog = SHOT_FILL[shot["size"]]
+    zoom = min(hoog, max(laag, vulling / (hoogte * BASE_ZOOM)))
+    # Medium: het hele figuur, iets boven het midden zodat er grond onder
+    # staat. Close: het bovenste deel, waar bij een mens het gezicht zit.
+    y = boven + hoogte * (0.45 if shot["size"] == "medium" else 0.30)
+    # Het figuur iets boven het midden van het scherm: net onder het midden
+    # staat de ondertitel, en die mag geen gezicht bedekken.
+    y += SHOT_HEADROOM / (BASE_ZOOM * zoom)
+    return zoom, x, y
+
+
+def shot_path(group: Group, subjects: list[dict], setting: str):
+    """Maakt de camerafunctie voor een groep met shots.
+
+    Opeenvolgende zinnen met hetzelfde shot zijn één stuk: anders zou de
+    camera bij elke zin even terugveren terwijl er niets verandert.
+    """
+    stukken: list[list] = []
+    for begin, shot in group.shots:
+        doel = shot_target(shot, subjects, setting)
+        if stukken and stukken[-1][1] == doel:
+            continue
+        stukken.append([begin, doel])
+    if stukken:
+        stukken[0][0] = group.start
+    eindes = [b for b, _ in stukken[1:]] + [group.end]
+
+    def duw(i: int, t: float) -> tuple[float, float, float]:
+        begin, (z, cx, cy) = stukken[i]
+        u = clamp((t - begin) / max(1e-6, eindes[i] - begin))
+        return z * (1 + SHOT_PUSH * ease_in_out(u)), cx, cy
+
+    def op(t: float) -> tuple[float, float, float]:
+        i = 0
+        while i + 1 < len(stukken) and stukken[i + 1][0] <= t:
+            i += 1
+        nu = duw(i, t)
+        if i == 0:
+            return nu
+        f = ease_in_out(clamp((t - stukken[i][0]) / SHOT_MOVE))
+        if f >= 1.0:
+            return nu
+        was = duw(i - 1, t)
+        # Zoom in log-ruimte: van 1 naar 2 voelt dan even snel als van 2 naar 1.
+        z = math.exp(math.log(was[0]) * (1 - f) + math.log(nu[0]) * f)
+        return z, was[1] + (nu[1] - was[1]) * f, was[2] + (nu[2] - was[2]) * f
+
+    return op
+
+
+def has_shots(group: Group) -> bool:
+    return any(shot and shot.get("size") in SHOT_FILL for _, shot in group.shots)
 
 
 def camera(move: str, u: float) -> tuple[float, float, float]:
@@ -634,6 +731,18 @@ class Look:
         groot = (int(w * MARGIN), int(h * MARGIN))
         visual = group.visual
 
+        self.shot_cam = None
+        if visual.get("kind") == "story" and has_shots(group):
+            subjects = visual.get("subjects", [])[:6]
+            self.shot_cam = shot_path(group, subjects, visual.get("setting", "hills"))
+            # Inzoomen op een laag van gewone grootte geeft een wazig figuur.
+            # Daarom wordt hij groter getekend, tot de diepste zoom van de
+            # groep weer scherp is (met een plafond voor het geheugen).
+            diepst = max(shot_target(shot, subjects, visual.get("setting", "hills"))[0]
+                         for _, shot in group.shots)
+            factor = min(2.0, max(1.0, diepst * BASE_ZOOM / MARGIN))
+            groot = (int(groot[0] * factor), int(groot[1] * factor))
+
         if visual.get("kind") == "story":
             lagen = story_layers(visual, groot, seed=seed + group.first)
             # De lucht is dekkend en kan als RGB; de andere twee worden
@@ -666,8 +775,35 @@ class Look:
         cy = lh / 2 + py * pan_f * (lh - vh) / 2
         return cx - vw / 2, cy - vh / 2, vw, vh
 
-    def _project(self, layer: str, zoom: float, px: float, py: float) -> Image.Image:
-        x, y, vw, vh = self._view(layer, zoom, px, py)
+    def _shot_view(self, layer: str, zoom: float, cx: float, cy: float) -> tuple[float, float, float, float]:
+        """Als `_view`, maar met een middelpunt in plaats van een verschuiving."""
+        lw, lh = self.layers[layer].size
+        pan_f, zoom_f = SHOT_PARALLAX.get(layer, (1.0, 1.0))
+        z = BASE_ZOOM * (1 + (zoom - 1) * zoom_f)
+        vw, vh = lw / z, lh / z
+        mx = (0.5 + (cx - 0.5) * pan_f) * lw
+        my = (0.5 + (cy - 0.5) * pan_f) * lh
+        # Nooit buiten de laag: dan schuift het figuur liever uit het midden.
+        mx = min(max(mx, vw / 2), lw - vw / 2)
+        my = min(max(my, vh / 2), lh - vh / 2)
+        return mx - vw / 2, my - vh / 2, vw, vh
+
+    def view_at(self, layer: str, cam: tuple[str, float, float, float]):
+        soort, zoom, a, b = cam
+        if soort == "shot":
+            return self._shot_view(layer, zoom, a, b)
+        return self._view(layer, zoom, a, b)
+
+    def camera_at(self, t: float) -> tuple[str, float, float, float]:
+        if self.shot_cam is not None:
+            return ("shot", *self.shot_cam(t))
+        g = self.group
+        u = (t - g.start) / max(1e-6, g.end - g.start)
+        return ("move", *camera(g.move, u))
+
+    def _project(self, layer: str, zoom: float, px: float, py: float,
+                 soort: str = "move") -> Image.Image:
+        x, y, vw, vh = self.view_at(layer, (soort, zoom, px, py))
         # resize met een box rekent met subpixels, dus de camera glijdt in
         # plaats van per hele pixel te verspringen, en het is twee keer zo
         # snel als een affine transform.
@@ -676,14 +812,13 @@ class Look:
 
     def frame(self, t: float) -> Image.Image:
         g = self.group
-        u = (t - g.start) / max(1e-6, g.end - g.start)
         lokaal = t - g.start
-        zoom, px, py = camera(g.move, u)
+        soort, zoom, px, py = self.camera_at(t)
 
         if "back" in self.layers:
-            beeld = self._project("back", zoom, px, py)
+            beeld = self._project("back", zoom, px, py, soort)
             if self.ambience and self.ambience.stars:
-                x, y, vw, vh = self._view("back", zoom, px, py)
+                x, y, vw, vh = self.view_at("back", (soort, zoom, px, py))
                 lw, lh = self.layers["back"].size
                 w, h = self.size
 
@@ -691,15 +826,15 @@ class Look:
                     return (fx * lw - x) * w / vw, (fy * lh - y) * h / vh
 
                 self.ambience.draw_stars(beeld, t, naar_scherm)
-            beeld.alpha_composite(self._project("mid", zoom, px, py))
+            beeld.alpha_composite(self._project("mid", zoom, px, py, soort))
             if self.ambience:
                 self.ambience.draw_mist(beeld, t)
                 self.ambience.draw_motes(beeld, t)
-            beeld.alpha_composite(self._project("front", zoom, px, py))
+            beeld.alpha_composite(self._project("front", zoom, px, py, soort))
             if self.ambience:
                 self.ambience.draw_weather(beeld, t)
         else:
-            beeld = self._project("front", zoom, px, py)
+            beeld = self._project("front", zoom, px, py, soort)
 
         if self.vignette is not None:
             beeld.alpha_composite(self.vignette)

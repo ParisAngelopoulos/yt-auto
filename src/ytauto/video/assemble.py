@@ -29,7 +29,7 @@ from ..media import duration as media_duration
 from ..media import ffmpeg_bin
 from ..render.frame import render_frame
 from ..script_builder import Scene
-from ..scripting.blueprint import Blueprint, to_scenes
+from ..scripting.blueprint import Blueprint, to_scenes, visual_stamp
 from ..tts import synthesize
 
 LEAD_IN = 0.35        # stilte voor de zin begint
@@ -79,7 +79,7 @@ def prepare_assets(
     for index, scene in enumerate(scenes):
         png = frames_dir / f"{scene.id}.png"
         if not png.exists():
-            stempel = json.dumps(scene.visual, sort_keys=True)
+            stempel = visual_stamp(scene.visual)
             eerder = getekend.get(stempel)
             if eerder is not None and eerder.exists():
                 png.write_bytes(eerder.read_bytes())
@@ -88,7 +88,8 @@ def prepare_assets(
                 getekend[stempel] = png
 
         mp3 = voice_dir / f"{scene.id}.mp3"
-        spoken = synthesize(cfg, scene.narration, mp3, cache_dir=workdir.parent / "voice-cache")
+        spoken = synthesize(cfg, scene.narration, mp3, cache_dir=workdir.parent / "voice-cache",
+                            pace=scene.pace)
         scene.audio_path = str(mp3)
         scene.duration = spoken
 

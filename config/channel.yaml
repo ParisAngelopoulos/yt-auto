@@ -103,8 +103,9 @@ publish:
   privacy_status: public        # public | unlisted | private
   made_for_kids: false          # volksverhalen zijn niet voor kinderen gemaakt
   category_id: "24"             # 24 = Entertainment (27 = Education)
-  max_per_week: 3               # rem tegen spam-detectie van YouTube
-  min_hours_between: 24
+  max_per_week: 21              # 1 video + 2 Shorts per dag; rem tegen spam-detectie
+                                # van YouTube. Verlaag als het kanaal nog nieuw is.
+  min_hours_between: 4          # drie uploads per dag, verspreid
 
 # ------------------------------------------------------------
 #  VEILIGHEID (niet uitzetten - dit beschermt je kanaal)

@@ -73,6 +73,7 @@ class Scene:
     min_duration: float = 3.0
     audio_path: str | None = None
     duration: float = 0.0        # ingevuld na het genereren van de stem
+    pace: float = 1.0            # factor op tts.speed voor deze zin
 
     @property
     def estimated_seconds(self) -> float:

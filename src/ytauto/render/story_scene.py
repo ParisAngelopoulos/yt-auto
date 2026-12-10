@@ -71,15 +71,28 @@ def place_silhouette(img: Image.Image, spec: dict[str, Any], time_of_day: str,
     hoogte = max(6, int(float(spec.get("scale", 0.18)) * h))
     tegel = render_silhouette(naam, hoogte, silhouette_color(time_of_day, diepte))
 
+    x, _, grondlijn = subject_anchor(spec, setting)
+    img.alpha_composite(tegel, (int(x * w - tegel.width / 2), int(grondlijn * h - tegel.height)))
+
+
+def subject_anchor(spec: dict[str, Any], setting: str) -> tuple[float, float, float]:
+    """Waar een figuur staat, als deel van het beeld: midden, boven- en onderkant.
+
+    De camera gebruikt dit om op een figuur in te zoomen; het tekenen
+    gebruikt het om hem neer te zetten. Zo kijken die twee altijd naar
+    dezelfde plek.
+    """
+    if setting not in SETTINGS:
+        setting = "hills"
+    diepte = float(spec.get("depth", 0.8))
     # Verder weg staat hoger in beeld, dichterbij lager. De onderkant is de
     # bovenrand van de voorgrondlaag: daaronder zou een figuur erachter
     # verdwijnen zonder dat iemand dat bedoeld heeft.
     horizon = horizon_of(setting)
     onder = min(0.98, foreground_top(setting) + 0.04)
     grondlijn = float(spec.get("y", horizon + max(0.0, onder - horizon) * (0.2 + 0.8 * diepte)))
-
-    x = float(spec.get("x", 0.5)) * w
-    img.alpha_composite(tegel, (int(x - tegel.width / 2), int(grondlijn * h - tegel.height)))
+    hoogte = float(spec.get("scale", 0.18))
+    return float(spec.get("x", 0.5)), grondlijn - hoogte, grondlijn
 
 
 def draw_title(img: Image.Image, titel: str, ondertitel: str = "") -> None:
