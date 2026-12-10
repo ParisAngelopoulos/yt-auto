@@ -93,6 +93,31 @@ def cmd_short(args) -> int:
     return 0
 
 
+def cmd_stats(args) -> int:
+    """Haalt de YouTube-cijfers op en laat zien welke soort er vaker komt."""
+    from .scripting.genres import describe_weights, score
+    from .youtube.stats import refresh_stats
+
+    cfg = load_config()
+    store = Store()
+    if cfg.secrets.can_upload():
+        try:
+            print(f"  cijfers bijgewerkt voor {refresh_stats(cfg, store)} video's")
+        except Exception as exc:                                # noqa: BLE001
+            print(f"  cijfers ophalen lukte niet: {exc}")
+    else:
+        print("  Geen YouTube-sleutels; de bestaande cijfers worden getoond.")
+
+    rijen = [r for r in store.published_videos() if r["views"] is not None]
+    rijen.sort(key=lambda r: score(r) or 0, reverse=True)
+    for r in rijen[:args.top]:
+        soort = "short" if r["shorts"] else "video"
+        print(f"  {r['views']:>7} weergaven  {r['genre']:<8} {soort:<5}  {r['title']}")
+    print("\n  Kans per soort bij de volgende keer:")
+    print(describe_weights(cfg, store.published_videos()))
+    return 0
+
+
 def cmd_descent(args) -> int:
     """Een afdaling: doorlopende beweging, geen diashow."""
     from .pipeline import load_journeys, make_descent
@@ -473,6 +498,10 @@ def main() -> int:
     short.add_argument("--publish", action="store_true",
                        help="na het maken meteen op YouTube zetten")
     short.set_defaults(func=cmd_short)
+
+    stats = subparsers.add_parser("stats", help="YouTube-cijfers ophalen en tonen")
+    stats.add_argument("--top", type=int, default=15, help="hoeveel video's tonen")
+    stats.set_defaults(func=cmd_stats)
 
     descent = subparsers.add_parser("descent", help="maak een afdaling (staand, doorlopend)")
     descent.add_argument("--key", help="welke reis uit config/journeys.yaml")

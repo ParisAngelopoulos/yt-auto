@@ -8,6 +8,7 @@ daarna pas de video laten maken.
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -102,6 +103,22 @@ def resolve_script_provider(cfg: Config) -> str:
 PAID_PROVIDERS = {"claude"}
 
 
+def plan_genre(cfg: Config, store: Store, kind: str) -> tuple[str, str]:
+    """Welke soort er nu aan de beurt is, en wat Claude van eerdere cijfers leert."""
+    from .scripting.genres import GENRES, choose_genre, feedback_lines, last_genre
+
+    if cfg.channel.get("format", "kids") != "folklore":
+        return "folklore", ""
+    online = store.published_videos()
+    gevraagd = os.getenv("YTAUTO_GENRE", "").strip().lower()
+    if gevraagd in GENRES and not (gevraagd == "facts" and kind == "video"):
+        soort = gevraagd                      # met de hand gekozen in de workflow
+    else:
+        soort = choose_genre(cfg, kind, online, last=last_genre(store.all_episodes(), kind))
+    print(f"  soort: {soort}")
+    return soort, feedback_lines(online, kind)
+
+
 def _write_with(cfg: Config, provider: str, store: Store,
                 hint: str | None) -> Blueprint:
     """Laat één schrijver het proberen. Kan hij niet, dan volgt de volgende."""
@@ -109,7 +126,8 @@ def _write_with(cfg: Config, provider: str, store: Store,
         from .scripting.claude_writer import write_blueprint as claude_write
 
         made = [row["title"] for row in store.all_episodes()]
-        return claude_write(cfg, already_made=made, hint=hint)
+        soort, lessen = plan_genre(cfg, store, "video")
+        return claude_write(cfg, already_made=made, hint=hint, genre=soort, feedback=lessen)
 
     if provider == "ollama":
         from .scripting.ollama_writer import write_blueprint as ollama_write
@@ -267,7 +285,9 @@ def make_short(cfg: Config, hint: str | None = None,
 
         try:
             made = [row["title"] for row in store.all_episodes()]
-            blueprint = claude_short(staand, already_made=made, hint=hint)
+            soort, lessen = plan_genre(cfg, store, "short")
+            blueprint = claude_short(staand, already_made=made, hint=hint,
+                                     genre=soort, feedback=lessen)
             if blueprint.key in store.taken_keys():
                 blueprint.key = f"{blueprint.key}-{len(made) + 1}"
             report = check_blueprint(staand, blueprint)

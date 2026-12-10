@@ -41,6 +41,25 @@ shorts:
   # Shorts anders te laten doen, bijvoorbeeld:  motion: false
 
 # ------------------------------------------------------------
+#  SOORTEN
+#  folklore  volksverhalen, mythen en sagen
+#  mystery   waargebeurde mysteries en griezelverhalen (>50 jaar oud)
+#  facts     "wist je dat": één verrassend feit (alleen Shorts)
+#  De getallen zijn gewichten: 2 komt twee keer zo vaak als 1, 0 nooit.
+#  Zodra een soort minstens 3 video's heeft, schuift het gewicht mee met
+#  hoe die het doet op YouTube (hooguit halveren of verdubbelen).
+#  Bekijk de stand met: ytauto stats
+# ------------------------------------------------------------
+genres:
+  video:
+    folklore: 2
+    mystery: 1
+  short:
+    folklore: 1
+    mystery: 1
+    facts: 1
+
+# ------------------------------------------------------------
 #  ILLUSTRATIES
 #  Geschilderde beelden in plaats van silhouetten, via FLUX
 #  schnell bij fal.ai (rond $0,003 per afbeelding). Nodig: de

@@ -133,6 +133,17 @@ MIGRATIONS: list[str] = [
     ALTER TABLE episode_beats ADD COLUMN scene_index INTEGER;
     CREATE INDEX idx_episodes_format ON episodes(format);
     """,
+    # 4 — soorten video's, en hoe ze het doen op YouTube
+    """
+    ALTER TABLE episodes ADD COLUMN genre TEXT NOT NULL DEFAULT 'folklore';
+    ALTER TABLE episodes ADD COLUMN shorts INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE episodes ADD COLUMN views INTEGER;
+    ALTER TABLE episodes ADD COLUMN likes INTEGER;
+    ALTER TABLE episodes ADD COLUMN comments INTEGER;
+    ALTER TABLE episodes ADD COLUMN stats_at TEXT;
+    CREATE INDEX idx_episodes_genre ON episodes(genre);
+    UPDATE episodes SET shorts = 1 WHERE key LIKE '%-short' OR key LIKE '%-short-%';
+    """,
 ]
 
 
@@ -196,8 +207,8 @@ class Store:
                     key, slug, title, idea, description, lesson_kind,
                     backdrop_top, backdrop_bottom, source, word_count,
                     estimated_seconds, status, raw_json, created_at,
-                    format, scenes_json
-                ) VALUES (?,?,?,?,?,?,?,?,?,?,?, 'planned', ?, ?, ?, ?)
+                    format, scenes_json, genre, shorts
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?, 'planned', ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(key) DO UPDATE SET
                     slug=excluded.slug, title=excluded.title, idea=excluded.idea,
                     description=excluded.description, lesson_kind=excluded.lesson_kind,
@@ -206,12 +217,14 @@ class Store:
                     source=excluded.source, word_count=excluded.word_count,
                     estimated_seconds=excluded.estimated_seconds,
                     raw_json=excluded.raw_json, error=NULL,
-                    format=excluded.format, scenes_json=excluded.scenes_json
+                    format=excluded.format, scenes_json=excluded.scenes_json,
+                    genre=excluded.genre, shorts=excluded.shorts
                 """,
                 (bp.key, bp.slug, bp.title, bp.idea, bp.description, bp.lesson_kind,
                  bp.backdrop_top, bp.backdrop_bottom, bp.source, bp.word_count,
                  bp.estimated_duration, bp.to_json(), _now(),
-                 bp.format, json.dumps([asdict(sc) for sc in bp.scenes])),
+                 bp.format, json.dumps([asdict(sc) for sc in bp.scenes]),
+                 bp.genre, int(bp.shorts)),
             )
 
             for tabel in ("episode_items", "episode_beats", "episode_tags"):
@@ -377,6 +390,23 @@ class Store:
         if laatst.tzinfo is None:
             laatst = laatst.replace(tzinfo=timezone.utc)
         return (datetime.now(timezone.utc) - laatst).total_seconds() / 3600.0
+
+    def published_videos(self) -> list[sqlite3.Row]:
+        """Alles wat online staat, met de cijfers voor zover bekend."""
+        with connect(self.db_path) as conn:
+            return conn.execute(
+                "SELECT key, title, genre, shorts, raw_json, video_id, published_at, "
+                "views, likes, comments, stats_at FROM episodes "
+                "WHERE video_id IS NOT NULL AND published_at IS NOT NULL "
+                "ORDER BY published_at"
+            ).fetchall()
+
+    def save_stats(self, video_id: str, views: int, likes: int, comments: int) -> None:
+        with connect(self.db_path) as conn:
+            conn.execute(
+                "UPDATE episodes SET views=?, likes=?, comments=?, stats_at=? WHERE video_id=?",
+                (views, likes, comments, _now(), video_id),
+            )
 
     def all_episodes(self) -> list[sqlite3.Row]:
         with connect(self.db_path) as conn:

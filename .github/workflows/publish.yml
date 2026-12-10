@@ -23,6 +23,11 @@ on:
         description: "Ook echt uploaden naar YouTube"
         type: boolean
         default: true
+      genre:
+        description: "Soort (automatisch = volgens gewichten en cijfers)"
+        type: choice
+        options: [automatisch, folklore, mystery, facts]
+        default: automatisch
       zichtbaarheid:
         description: "Zichtbaarheid op YouTube (standaard = wat in channel.yaml staat)"
         type: choice
@@ -81,12 +86,22 @@ jobs:
           else echo "ja=false" >> "$GITHUB_OUTPUT";
                echo "Geen YouTube-sleutels; de video wordt alleen gemaakt."; fi
 
+      - name: YouTube-cijfers bijwerken
+        if: steps.kan_uploaden.outputs.ja == 'true'
+        continue-on-error: true
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: ytauto stats --top 5
+
       - name: Video maken en publiceren
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           FAL_KEY: ${{ secrets.FAL_KEY }}
           YTAUTO_PRIVACY: ${{ inputs.zichtbaarheid }}
+          YTAUTO_GENRE: ${{ inputs.genre }}
           # Met de hand gekozen, of bij het schema: de middag is de lange video.
           SOORT: ${{ inputs.soort || (github.event.schedule == '0 12 * * *' && 'video' || 'short') }}
           PUBLICEREN: ${{ github.event_name == 'schedule' && 'true' || inputs.publish }}

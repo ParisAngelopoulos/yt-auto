@@ -15,6 +15,7 @@ from ..config import ROOT, Config
 from ..render.objects import available_shapes
 from ..render.silhouettes import available_silhouettes
 from ..render.story_scene import available_settings, available_times, available_weather
+from .genres import ATTENTION, genre_prompt
 from .blueprint import (LESSON_KINDS, MODES, PACES, SHORT_MODES, SHOTS, STORY_MODES, Blueprint,
                         BlueprintError, validate)
 
@@ -159,9 +160,9 @@ def kids_schema() -> dict:
 # ---------------------------------------------------------------------------
 
 
-def build_system_prompt(cfg: Config) -> str:
+def build_system_prompt(cfg: Config, genre: str = "folklore") -> str:
     if cfg.channel.get("format", "kids") == "folklore":
-        return build_story_prompt(cfg)
+        return build_story_prompt(cfg) + genre_prompt(genre)
     return build_kids_prompt(cfg)
 
 
@@ -497,8 +498,13 @@ ouder. Geen links, geen oproepen tot actie.
 `tags` zijn zes tot twaalf korte zoektermen."""
 
 
-def build_user_prompt(already_made: list[str], hint: str | None = None) -> str:
+def build_user_prompt(already_made: list[str], hint: str | None = None,
+                      feedback: str = "", story: bool = False) -> str:
     lines = ["Bedenk en schrijf de volgende aflevering."]
+    if story:
+        lines.append(ATTENTION)
+    if feedback:
+        lines.append(feedback)
     if hint:
         lines.append(f"\nDe eigenaar vraagt specifiek om: {hint}")
     if already_made:
@@ -521,14 +527,18 @@ def write_blueprint(
     cfg: Config,
     already_made: list[str] | None = None,
     hint: str | None = None,
+    genre: str = "folklore",
+    feedback: str = "",
 ) -> Blueprint:
     """Laat Claude een complete aflevering bedenken en schrijven."""
     vorm = cfg.channel.get("format", "kids")
-    data, model, usage = _ask(cfg, build_system_prompt(cfg),
-                              build_user_prompt(already_made or [], hint),
+    data, model, usage = _ask(cfg, build_system_prompt(cfg, genre),
+                              build_user_prompt(already_made or [], hint, feedback,
+                                                story=vorm == "folklore"),
                               output_schema(vorm))
     data["source"] = "claude"
     data["format"] = vorm
+    data["genre"] = genre if vorm == "folklore" else "folklore"
     if vorm == "folklore":
         # De traditie neemt de plek in van het lesonderwerp; de planner
         # gebruikt dat veld om afwisseling te bewaken.
@@ -602,14 +612,17 @@ def write_short(
     cfg: Config,
     already_made: list[str] | None = None,
     hint: str | None = None,
+    genre: str = "folklore",
+    feedback: str = "",
 ) -> Blueprint:
     """Laat Claude een Short schrijven: één eigen verhaal van een minuut."""
     from .local_writer import MAX_BRIGHTNESS_STEP, make_key, smooth_times
 
-    data, model, usage = _ask(cfg, build_short_prompt(cfg),
-                              build_user_prompt(already_made or [], hint),
+    data, model, usage = _ask(cfg, build_short_prompt(cfg) + genre_prompt(genre),
+                              build_user_prompt(already_made or [], hint, feedback, story=True),
                               story_schema(short=True))
     data["source"] = "claude"
+    data["genre"] = genre
     data["format"] = "folklore"
     data["shorts"] = True
     data["lesson_kind"] = data.pop("tradition", "")
