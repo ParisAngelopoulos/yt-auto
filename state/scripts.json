@@ -1,5 +1,221 @@
 [
   {
+    "idea": "The Deacon of Myrká, an Icelandic ghost tale. A drowned deacon keeps his promise and rides to fetch his beloved Gudrun for Christmas. She sees the truth by moonlight and saves herself at the churchyard by ringing the church bell.",
+    "title": "The Deacon of Myrká",
+    "description": "A deacon in north Iceland promises to fetch the woman he loves for Christmas, and drowns before he can. He comes for her anyway. A folk tale from Iceland, collected by Jón Árnason in the nineteenth century. #Shorts",
+    "tags": [
+      "shorts",
+      "deacon of myrka",
+      "icelandic folklore",
+      "ghost story",
+      "jon arnason",
+      "christmas ghost",
+      "folk tale",
+      "iceland",
+      "winter tale"
+    ],
+    "lesson_kind": "icelandic",
+    "backdrop_top": "#0B1026",
+    "backdrop_bottom": "#2A2B52",
+    "items": [],
+    "beats": [
+      {
+        "mode": "hook",
+        "narration": "A deacon in Iceland kept his promise to the woman he loved, even after he drowned.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "open",
+        "narration": "The deacon of Myrká loved Gudrun, who lived across the river Hörgá.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "tell",
+        "narration": "Before Christmas, he promised to fetch her for the feast.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "tell",
+        "narration": "Riding home, he crossed the thawing river, and he did not come back.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "turn",
+        "narration": "On Christmas Eve, a rider came for Gudrun, and she climbed up behind him.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "tell",
+        "narration": "When the moon came out, she saw a white patch on the back of his head.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "speech",
+        "narration": "\"The moon glides, death rides,\" said the deacon. \"Do you see the white spot?\"",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "tell",
+        "narration": "At Myrká churchyard, an open grave was waiting.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "Gudrun grabbed the bell rope and rang, and the deacon sank into the grave alone.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "close",
+        "narration": "He came to her door every night that winter, until a sorcerer laid him with a stone.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4
+      },
+      {
+        "mode": "moral",
+        "narration": "Some promises are kept too well.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4
+      },
+      {
+        "mode": "source",
+        "narration": "An Icelandic folk tale, collected by Jón Árnason.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4
+      }
+    ],
+    "source": "claude",
+    "key": "the-deacon-of-myrk-short",
+    "format": "folklore",
+    "shorts": true,
+    "scenes": [
+      {
+        "setting": "valley",
+        "time": "winter",
+        "weather": "snow",
+        "caption": "Myrká, Iceland",
+        "subjects": [
+          {
+            "draw": "church",
+            "x": 0.62,
+            "scale": 0.3,
+            "depth": 0.85
+          },
+          {
+            "draw": "man",
+            "x": 0.36,
+            "scale": 0.2,
+            "depth": 0.9
+          }
+        ]
+      },
+      {
+        "setting": "valley",
+        "time": "storm",
+        "weather": "snow",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "rider",
+            "x": 0.5,
+            "scale": 0.24,
+            "depth": 0.9
+          }
+        ]
+      },
+      {
+        "setting": "plain",
+        "time": "moonlit",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "rider",
+            "x": 0.52,
+            "scale": 0.26,
+            "depth": 0.9
+          },
+          {
+            "draw": "dead_tree",
+            "x": 0.18,
+            "scale": 0.22,
+            "depth": 0.7
+          }
+        ]
+      },
+      {
+        "setting": "valley",
+        "time": "night",
+        "weather": "mist",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "church",
+            "x": 0.6,
+            "scale": 0.32,
+            "depth": 0.85
+          },
+          {
+            "draw": "woman",
+            "x": 0.34,
+            "scale": 0.2,
+            "depth": 0.92
+          }
+        ]
+      },
+      {
+        "setting": "hills",
+        "time": "dawn",
+        "weather": "snow",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "cottage",
+            "x": 0.5,
+            "scale": 0.26,
+            "depth": 0.85
+          }
+        ]
+      }
+    ],
+    "status": "produced",
+    "video_id": null,
+    "created_at": "2026-12-10T12:11:15+00:00",
+    "published_at": null
+  },
+  {
     "idea": "Baucis and Philemon from Ovid's Metamorphoses: two strangers are turned away by a whole village at dusk, until an old couple at the edge of the hill takes them in. A quiet story of hospitality, a flood, and two trees growing side by side.",
     "title": "Baucis and Philemon — a myth from Ovid's Metamorphoses",
     "description": "Two travellers knock on a thousand doors in the hills of Phrygia, and a thousand doors stay shut. Only an old couple in a reed-roofed cottage lets them in, and serves them everything they have. This is the story of Baucis and Philemon, as Ovid told it in the eighth book of his Metamorphoses, about two thousand years ago. A quiet retelling about a supper, a flood, and a wish that asks for very little.",
