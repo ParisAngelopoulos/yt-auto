@@ -96,3 +96,27 @@ def test_cijfers_ophalen_bij_youtube(tmp_path, monkeypatch):
     monkeypatch.setattr(stats, "build_client", lambda cfg: Nep())
     assert stats.refresh_stats(load_config(), store) == 1
     assert store.published_videos()[0]["views"] == 321
+
+
+def test_run_once_zonder_upload_negeert_rem(monkeypatch):
+    """Een testrun zonder upload mag niet door de uploadrem stoppen."""
+    from ytauto import pipeline
+    from ytauto.planner import NothingToDo
+
+    def rem(*a, **k):
+        raise NothingToDo("te snel")
+
+    monkeypatch.setattr(pipeline, "check_rate_limit", rem)
+    monkeypatch.setattr(pipeline, "Store", lambda: object())
+    assert pipeline.run_once(None, do_publish=True)["status"] == "skipped"
+
+    class Gemaakt(Exception):
+        pass
+
+    def schrijf(*a, **k):
+        raise Gemaakt
+
+    monkeypatch.setattr(pipeline, "make_script", schrijf)
+    import pytest
+    with pytest.raises(Gemaakt):
+        pipeline.run_once(None, do_publish=False)

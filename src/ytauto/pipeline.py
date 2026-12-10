@@ -462,10 +462,13 @@ def open_episode(key: str, store: Store | None = None) -> Episode | None:
 def run_once(cfg: Config, progress: Progress = _noop, do_publish: bool = True) -> dict:
     """Volautomatisch: bedenk, schrijf, maak en publiceer. Voor de planner."""
     store = Store()
-    try:
-        check_rate_limit(cfg, store)
-    except NothingToDo as exc:
-        return {"status": "skipped", "reason": str(exc)}
+    # Alleen remmen als er echt geüpload wordt: een testrun zonder upload
+    # moet altijd een video opleveren.
+    if do_publish:
+        try:
+            check_rate_limit(cfg, store)
+        except NothingToDo as exc:
+            return {"status": "skipped", "reason": str(exc)}
 
     episode = make_script(cfg, store=store)
     progress("script klaar", 0.05)
