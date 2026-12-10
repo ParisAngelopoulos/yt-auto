@@ -1,5 +1,1065 @@
 [
   {
+    "idea": "Baucis and Philemon from Ovid's Metamorphoses: two strangers are turned away by a whole village at dusk, until an old couple at the edge of the hill takes them in. A quiet story of hospitality, a flood, and two trees growing side by side.",
+    "title": "Baucis and Philemon — a myth from Ovid's Metamorphoses",
+    "description": "Two travellers knock on a thousand doors in the hills of Phrygia, and a thousand doors stay shut. Only an old couple in a reed-roofed cottage lets them in, and serves them everything they have. This is the story of Baucis and Philemon, as Ovid told it in the eighth book of his Metamorphoses, about two thousand years ago. A quiet retelling about a supper, a flood, and a wish that asks for very little.",
+    "tags": [
+      "baucis and philemon",
+      "ovid",
+      "metamorphoses",
+      "roman mythology",
+      "greek mythology",
+      "jupiter and mercury",
+      "hospitality myth",
+      "folklore",
+      "bedtime stories for adults",
+      "myth retelling",
+      "phrygia"
+    ],
+    "lesson_kind": "roman",
+    "backdrop_top": "#0B1026",
+    "backdrop_bottom": "#2A2B52",
+    "items": [],
+    "beats": [
+      {
+        "mode": "title",
+        "narration": "Baucis and Philemon. A myth from Ovid's Metamorphoses.",
+        "item": null,
+        "title": "Baucis and Philemon",
+        "subtitle": "A myth from Ovid's Metamorphoses",
+        "scene": 0
+      },
+      {
+        "mode": "open",
+        "narration": "In the hills of Phrygia, there is an oak and a linden growing side by side.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "open",
+        "narration": "A low wall runs around them, and people still hang wreaths on their branches.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "open",
+        "narration": "This is how they came to be there.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "tell",
+        "narration": "Long ago, two travellers came walking over these hills as the light went out of the sky.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "tell",
+        "narration": "Their cloaks were dusty, and their sandals were worn thin.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "tell",
+        "narration": "They looked like any two men who had been on the road too long.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "tell",
+        "narration": "They were not.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "tell",
+        "narration": "One was Jupiter, the king of the gods, and the other was his son Mercury, who had taken off his wings for the occasion.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "tell",
+        "narration": "They had come down to see how people lived.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "tell",
+        "narration": "Below them, in the valley, lay a village with smoke rising from its roofs.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "tell",
+        "narration": "They walked to the first door and knocked.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "tell",
+        "narration": "Someone looked out, saw two strangers, and shut it again.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "tell",
+        "narration": "They went to the next door.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "tell",
+        "narration": "A bolt slid across on the other side.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "tell",
+        "narration": "At the third house, no one answered at all, though they could hear voices and the clink of dishes.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "tell",
+        "narration": "They knocked at a hundred doors.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "tell",
+        "narration": "Ovid says it was a thousand.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "tell",
+        "narration": "Every one of them stayed closed.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "tell",
+        "narration": "The dogs barked them down the street, and the last lamps were being lit behind the shutters.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "tell",
+        "narration": "At the far end of the village, where the road began to climb again, stood one more house.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "tell",
+        "narration": "It was small, and its roof was thatched with reeds from the marsh.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "tell",
+        "narration": "Two people lived there.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "tell",
+        "narration": "An old woman called Baucis, and an old man called Philemon.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "tell",
+        "narration": "They had married young, in that same cottage, and had grown old in it together.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "tell",
+        "narration": "They were poor, and they had never pretended otherwise.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "tell",
+        "narration": "There were no servants in that house, and no masters either.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "tell",
+        "narration": "The two of them were the whole household, and they gave each other orders and took them.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "tell",
+        "narration": "The travellers knocked.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "tell",
+        "narration": "The door opened before they had finished.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "speech",
+        "narration": "\"Come in,\" said Baucis. \"You've been walking. Sit down.\"",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "tell",
+        "narration": "The doorway was so low that the two guests had to bend their heads to pass under it.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "tell",
+        "narration": "Philemon pulled out a bench for them.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "Baucis laid a rough cloth over it, so they would not sit on bare wood.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "Then she knelt at the hearth.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "The fire from the day had gone down to grey ash, with a little red underneath.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "She raked it open and fed it dry leaves and bark.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "She blew on it gently, with what breath an old woman has, until it caught.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "She broke up some twigs from the roof and set a small copper pot over the flame.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "Philemon went out to the garden in the dark and came back with a cabbage.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "Baucis stripped the outer leaves.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "From a beam above the fire hung a side of smoked bacon, kept for a long time against some special day.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "Philemon reached up with a forked stick, took it down, and cut a slice from it.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "While the pot boiled, they talked with their guests, so the waiting would not feel long.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "They filled a wooden basin with warm water so the travellers could wash their feet.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "Then Baucis set up the table.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "One of its three legs was shorter than the others, and the table rocked.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "She slipped a piece of broken pot under it, and the table stood level.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "She wiped the top with fresh mint, so it would smell clean.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "Then the food came out, one small dish after another.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "Olives, green and black.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "Cornel cherries pickled in wine lees, from the autumn before.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "Endive, and radishes, and a soft white cheese.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "Eggs turned slowly in the warm ashes until they were cooked.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "Then the cabbage and the bacon, steaming, in a clay bowl.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "For drink there was wine, young and not very good, poured from an earthenware jug.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "Afterwards there were nuts and figs, dates, plums, apples in a shallow basket, and purple grapes.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "In the middle of the table sat a piece of honeycomb.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "It was everything they had.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "Philemon kept filling the guests' cups.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "After a while, he noticed that the jug was not getting any lighter.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "He looked into it.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "It was full to the brim, though he had poured from it all evening.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "Baucis saw it too.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "The two old people put their hands together and lowered their heads.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "speech",
+        "narration": "\"Forgive us,\" Philemon said quietly. \"Forgive the table. It is a poor one.\"",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "They had one goose, which guarded the cottage at night.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "They decided they would cook it for their guests.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "The goose had other plans.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "It ran round and round the small room, and the two old people, slow on their feet, ran after it until they were out of breath.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "tell",
+        "narration": "At last the goose fled to the guests and pressed itself against their knees.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "speech",
+        "narration": "\"Leave it,\" said Jupiter. \"Let it live.\"",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "speech",
+        "narration": "\"We are gods. Your neighbours are going to pay for what they did tonight. You will not.\"",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "speech",
+        "narration": "\"Leave your house and come with us, up the mountain.\"",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "turn",
+        "narration": "They went out into the grey morning, the old couple leaning on their sticks.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4
+      },
+      {
+        "mode": "tell",
+        "narration": "The slope was steep, and the mist lay in the hollows.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4
+      },
+      {
+        "mode": "tell",
+        "narration": "They climbed slowly, behind the two strangers, step by step.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4
+      },
+      {
+        "mode": "tell",
+        "narration": "When they were a bowshot from the top, they stopped to rest and looked back.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4
+      },
+      {
+        "mode": "tell",
+        "narration": "The village was gone.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 5
+      },
+      {
+        "mode": "tell",
+        "narration": "Where the streets had been, there was only flat water and reeds.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 5
+      },
+      {
+        "mode": "tell",
+        "narration": "Every roof, every shut door, lay under the marsh.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 5
+      },
+      {
+        "mode": "tell",
+        "narration": "Only their own cottage still stood at the edge.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 5
+      },
+      {
+        "mode": "tell",
+        "narration": "Baucis and Philemon wept for their neighbours.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 5
+      },
+      {
+        "mode": "tell",
+        "narration": "And while they wept, the cottage began to change.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 6
+      },
+      {
+        "mode": "tell",
+        "narration": "Its forked wooden posts rose and became marble columns.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 6
+      },
+      {
+        "mode": "tell",
+        "narration": "The reed roof turned to gold, and the floor turned to stone.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 6
+      },
+      {
+        "mode": "tell",
+        "narration": "Where their house had been, there stood a temple.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 6
+      },
+      {
+        "mode": "speech",
+        "narration": "\"Tell me what you want,\" said Jupiter. \"Whatever it is.\"",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 6
+      },
+      {
+        "mode": "tell",
+        "narration": "The old couple spoke together for a moment, quietly.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 6
+      },
+      {
+        "mode": "speech",
+        "narration": "\"Let us look after your temple, for as long as we live,\" said Philemon.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 6
+      },
+      {
+        "mode": "speech",
+        "narration": "\"And since we have always been together, let us die in the same hour, so that I never see her grave, and she never has to bury me.\"",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 6
+      },
+      {
+        "mode": "tell",
+        "narration": "That was all they asked for.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 6
+      },
+      {
+        "mode": "close",
+        "narration": "They kept the temple for the rest of their lives.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 7
+      },
+      {
+        "mode": "close",
+        "narration": "One evening, very old, they stood on the temple steps, talking about the old days.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 7
+      },
+      {
+        "mode": "close",
+        "narration": "Baucis saw leaves growing over Philemon, and Philemon saw leaves growing over Baucis.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 7
+      },
+      {
+        "mode": "close",
+        "narration": "Bark rose around them, slowly, up to their faces.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 7
+      },
+      {
+        "mode": "close",
+        "narration": "While they still could, they said the same thing to each other at the same moment: goodbye.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 7
+      },
+      {
+        "mode": "close",
+        "narration": "Then there was an oak and a linden, standing side by side.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 7
+      },
+      {
+        "mode": "moral",
+        "narration": "The story never says the neighbours were cruel. It only says their doors were shut.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 7
+      },
+      {
+        "mode": "source",
+        "narration": "This story comes from the eighth book of Ovid's Metamorphoses, a Latin poem written around the year eight, where an old man named Lelex tells it at a feast and swears he saw the two trees himself.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 7
+      }
+    ],
+    "source": "claude",
+    "key": "baucis-and-philemon-a-myth-from-ovid-s-metamorphoses",
+    "format": "folklore",
+    "shorts": false,
+    "scenes": [
+      {
+        "setting": "hills",
+        "time": "dusk",
+        "weather": "none",
+        "caption": "Phrygia",
+        "subjects": [
+          {
+            "draw": "traveller",
+            "x": 0.3,
+            "scale": 0.12,
+            "depth": 0.7
+          },
+          {
+            "draw": "traveller",
+            "x": 0.36,
+            "scale": 0.11,
+            "depth": 0.68
+          },
+          {
+            "draw": "oak",
+            "x": 0.82,
+            "scale": 0.25,
+            "depth": 0.85
+          }
+        ]
+      },
+      {
+        "setting": "village",
+        "time": "dusk",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "cottage",
+            "x": 0.2,
+            "scale": 0.14,
+            "depth": 0.6
+          },
+          {
+            "draw": "cottage",
+            "x": 0.7,
+            "scale": 0.15,
+            "depth": 0.65
+          },
+          {
+            "draw": "traveller",
+            "x": 0.45,
+            "scale": 0.1,
+            "depth": 0.55
+          },
+          {
+            "draw": "traveller",
+            "x": 0.5,
+            "scale": 0.1,
+            "depth": 0.55
+          }
+        ]
+      },
+      {
+        "setting": "hills",
+        "time": "night",
+        "weather": "none",
+        "caption": "The edge of the village",
+        "subjects": [
+          {
+            "draw": "cottage",
+            "x": 0.66,
+            "scale": 0.17,
+            "depth": 0.75
+          },
+          {
+            "draw": "woman",
+            "x": 0.55,
+            "scale": 0.13,
+            "depth": 0.78
+          },
+          {
+            "draw": "traveller",
+            "x": 0.25,
+            "scale": 0.12,
+            "depth": 0.72
+          },
+          {
+            "draw": "traveller",
+            "x": 0.31,
+            "scale": 0.11,
+            "depth": 0.7
+          }
+        ]
+      },
+      {
+        "setting": "hills",
+        "time": "moonlit",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "cottage",
+            "x": 0.6,
+            "scale": 0.17,
+            "depth": 0.75
+          },
+          {
+            "draw": "campfire",
+            "x": 0.4,
+            "scale": 0.07,
+            "depth": 0.85
+          },
+          {
+            "draw": "man",
+            "x": 0.3,
+            "scale": 0.15,
+            "depth": 0.85
+          },
+          {
+            "draw": "woman",
+            "x": 0.5,
+            "scale": 0.14,
+            "depth": 0.85
+          }
+        ]
+      },
+      {
+        "setting": "mountains",
+        "time": "dawn",
+        "weather": "mist",
+        "caption": "The hillside",
+        "subjects": [
+          {
+            "draw": "man",
+            "x": 0.22,
+            "scale": 0.1,
+            "depth": 0.7
+          },
+          {
+            "draw": "woman",
+            "x": 0.27,
+            "scale": 0.1,
+            "depth": 0.7
+          },
+          {
+            "draw": "traveller",
+            "x": 0.38,
+            "scale": 0.11,
+            "depth": 0.72
+          },
+          {
+            "draw": "traveller",
+            "x": 0.44,
+            "scale": 0.11,
+            "depth": 0.72
+          }
+        ]
+      },
+      {
+        "setting": "lake",
+        "time": "overcast",
+        "weather": "mist",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "church",
+            "x": 0.62,
+            "scale": 0.18,
+            "depth": 0.55
+          },
+          {
+            "draw": "dead_tree",
+            "x": 0.15,
+            "scale": 0.2,
+            "depth": 0.8
+          }
+        ]
+      },
+      {
+        "setting": "hills",
+        "time": "day",
+        "weather": "none",
+        "caption": "The temple",
+        "subjects": [
+          {
+            "draw": "church",
+            "x": 0.5,
+            "scale": 0.2,
+            "depth": 0.65
+          },
+          {
+            "draw": "man",
+            "x": 0.32,
+            "scale": 0.11,
+            "depth": 0.75
+          },
+          {
+            "draw": "woman",
+            "x": 0.38,
+            "scale": 0.11,
+            "depth": 0.75
+          }
+        ]
+      },
+      {
+        "setting": "hills",
+        "time": "dusk",
+        "weather": "none",
+        "caption": "Many years later",
+        "subjects": [
+          {
+            "draw": "church",
+            "x": 0.72,
+            "scale": 0.17,
+            "depth": 0.55
+          },
+          {
+            "draw": "oak",
+            "x": 0.34,
+            "scale": 0.27,
+            "depth": 0.85
+          },
+          {
+            "draw": "oak",
+            "x": 0.44,
+            "scale": 0.25,
+            "depth": 0.85
+          }
+        ]
+      }
+    ],
+    "status": "produced",
+    "video_id": null,
+    "created_at": "2026-12-10T11:40:57+00:00",
+    "published_at": null
+  },
+  {
     "idea": "The Chinese parable of the old man at the frontier (Sai Weng) who lost his horse: each piece of luck turns into its opposite, and he never says which is which.",
     "title": "The Old Man Who Lost His Horse",
     "description": "An old man on China's northern frontier loses his horse, gains a stallion, and watches his son fall. Each time, he refuses to call it good or bad. This parable comes from the Huainanzi, a Chinese text compiled in the second century BC. #Shorts",
