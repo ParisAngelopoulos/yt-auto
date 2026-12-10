@@ -390,3 +390,26 @@ def test_claude_kiest_camera_en_tempo_per_zin():
     assert scenes[1].pace < 1.0
     assert scenes[1].pause_after > scenes[0].pause_after
     assert scenes[2].visual["shot"]["size"] == "medium"   # focus valt terug op het grootste figuur
+
+
+def test_claude_beschrijft_beelden_en_de_controle_leest_mee(story_cfg):
+    from ytauto.safety import check_blueprint
+    from ytauto.scripting.blueprint import Blueprint, to_scenes, validate
+
+    schema = claude_writer.story_schema()
+    assert "illustration" in schema["properties"]["scenes"]["items"]["required"]
+    assert "picture" in schema["properties"]["beats"]["items"]["required"]
+
+    data = short_van_claude()
+    data["scenes"][0]["illustration"] = "a boat builder on a jetty at dusk"
+    data["beats"][2]["picture"] = "a bronze bell glowing under black water"
+    bp = Blueprint.from_dict({**data, "lesson_kind": "norse", "backdrop_top": "#000000",
+                              "backdrop_bottom": "#000000", "items": [], "format": "folklore",
+                              "shorts": True, "source": "claude"})
+    validate(bp)
+    beelden = [s.visual.get("picture") for s in to_scenes(bp)]
+    assert beelden[:3] == ["a boat builder on a jetty at dusk"] * 2 + ["a bronze bell glowing under black water"]
+    assert beelden[3] == beelden[2]          # zelfde plek: het beeld blijft staan
+
+    bp.beats[3].picture = "Elsa from Disney on the ice"
+    assert not check_blueprint(story_cfg, bp).ok

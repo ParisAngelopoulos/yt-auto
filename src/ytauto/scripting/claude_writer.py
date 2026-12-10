@@ -63,8 +63,9 @@ def story_schema(short: bool = False) -> dict:
             "weather": {"type": "string", "enum": available_weather()},
             "caption": {"type": ["string", "null"]},
             "subjects": {"type": "array", "items": subject},
+            "illustration": {"type": "string"},
         },
-        "required": ["setting", "time", "weather", "caption", "subjects"],
+        "required": ["setting", "time", "weather", "caption", "subjects", "illustration"],
         "additionalProperties": False,
     }
     beat = {
@@ -79,9 +80,10 @@ def story_schema(short: bool = False) -> dict:
             "focus": {"type": ["integer", "null"]},
             "pace": {"type": "string", "enum": list(PACES)},
             "pause": {"type": "string", "enum": ["normal", "long"]},
+            "picture": {"type": ["string", "null"]},
         },
         "required": ["mode", "narration", "scene", "title", "subtitle",
-                     "shot", "focus", "pace", "pause"],
+                     "shot", "focus", "pace", "pause", "picture"],
         "additionalProperties": False,
     }
     return {
@@ -92,8 +94,8 @@ def story_schema(short: bool = False) -> dict:
             "description": {"type": "string"},
             "tags": {"type": "array", "items": {"type": "string"}},
             "tradition": {"type": "string"},
-            "scenes": {"type": "array", "items": scene},
-            "beats": {"type": "array", "items": beat},
+            "scenes": {"type": "array", "items": scene, "minItems": 1},
+            "beats": {"type": "array", "items": beat, "minItems": 1},
         },
         "required": ["idea", "title", "description", "tags", "tradition",
                      "scenes", "beats"],
@@ -238,6 +240,27 @@ beat hoe de camera kijkt en hoe de verteller spreekt:
   - `pause`: `long` na een zin die even moet nagalmen (een onthulling, een
     dood, de laatste woorden); anders `normal`. Spaarzaam gebruiken.
 
+# Geschilderde beelden
+
+Naast de silhouetten kan elk beeld een geschilderde illustratie zijn. Die
+beschrijf je in het Engels, als opdracht voor een tekenaar. De stijl komt er
+vanzelf achter; beschrijf alleen wat er te zien is.
+
+  - Elke scene heeft `illustration`: het openingsbeeld van die plek. Wie of
+    wat er staat, waar, het licht en de tijd van de dag. Bijvoorbeeld:
+    "a lone fisherman in a small wooden boat on a dark fjord at dusk, steep
+    mountains behind him, a faint church on the shore".
+  - Een beat mag `picture` hebben: een nieuw beeld vanaf die zin, als er
+    iets anders te zien moet zijn dan op het vorige beeld. Anders null; dan
+    blijft het vorige beeld staan. Geef ongeveer elke twee of drie beats een nieuw beeld.
+  - Beschrijf de hoofdpersoon elke keer met precies dezelfde woorden
+    ("Gudrun, a young woman with long dark braids and a grey wool cloak"),
+    zodat hij of zij in elk beeld herkenbaar is.
+  - Geen tekst, letters, logo's of bestaande merken en figuren in het beeld.
+    Niets bloederigs: dreiging mag, geweld laat je buiten beeld.
+  - Laat zien waar de zin over gaat. Spreekt iemand, laat die persoon zien;
+    gaat het om een voorwerp, laat dat voorwerp zien.
+
 # Hoe je vertelt
 
 Eén zin per beat, hooguit twee. De verteller leest voor; korte zinnen geven
@@ -346,6 +369,27 @@ Een blueprint met `scenes` en `beats`, net als bij een lang verhaal, maar kleine
 
 Eén zin per beat, hooguit twee, en kort: de kijker leest mee op een telefoon.
 `scene` is de index (0-gebaseerd) in `scenes`. `title` en `subtitle` zijn null.
+
+# Geschilderde beelden
+
+Naast de silhouetten kan elk beeld een geschilderde illustratie zijn. Die
+beschrijf je in het Engels, als opdracht voor een tekenaar. De stijl komt er
+vanzelf achter; beschrijf alleen wat er te zien is.
+
+  - Elke scene heeft `illustration`: het openingsbeeld van die plek. Wie of
+    wat er staat, waar, het licht en de tijd van de dag. Bijvoorbeeld:
+    "a lone fisherman in a small wooden boat on a dark fjord at dusk, steep
+    mountains behind him, a faint church on the shore".
+  - Een beat mag `picture` hebben: een nieuw beeld vanaf die zin, als er
+    iets anders te zien moet zijn dan op het vorige beeld. Anders null; dan
+    blijft het vorige beeld staan. Geef ongeveer elke één of twee beats een nieuw beeld.
+  - Beschrijf de hoofdpersoon elke keer met precies dezelfde woorden
+    ("Gudrun, a young woman with long dark braids and a grey wool cloak"),
+    zodat hij of zij in elk beeld herkenbaar is.
+  - Geen tekst, letters, logo's of bestaande merken en figuren in het beeld.
+    Niets bloederigs: dreiging mag, geweld laat je buiten beeld.
+  - Laat zien waar de zin over gaat. Spreekt iemand, laat die persoon zien;
+    gaat het om een voorwerp, laat dat voorwerp zien.
 
 # Camera en tempo, per zin
 
@@ -536,7 +580,15 @@ def _ask(cfg: Config, system: str, user: str, schema: dict) -> tuple[dict, str, 
     text = next((b.text for b in response.content if b.type == "text"), "")
     if not text:
         raise BlueprintError("Claude gaf geen tekst terug.")
-    return json.loads(text), model, response.usage
+    data = json.loads(text)
+    if isinstance(data, dict) and "beats" in schema.get("properties", {}) and not data.get("beats"):
+        # Zonder dit zie je alleen "geen beats" en niet waarom.
+        raise BlueprintError(
+            f"Claude gaf een script zonder beats (stop: {response.stop_reason}, "
+            f"{response.usage.output_tokens} tokens uit, velden: {sorted(data)}, "
+            f"scenes: {len(data.get('scenes') or [])}). Begin: {text[:400]!r}"
+        )
+    return data, model, response.usage
 
 
 def _report(model: str, usage, blueprint: Blueprint) -> None:

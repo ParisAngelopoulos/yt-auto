@@ -70,6 +70,7 @@ def prepare_assets(
 
     resolution = cfg.resolution
     holds: list[float] = []
+    attach_illustrations(cfg, blueprint, scenes, workdir, seed, progress)
 
     # Opeenvolgende beats delen meestal hetzelfde beeld. Dat beeld twee keer
     # tekenen kost bij een lang verhaal tientallen seconden voor een bestand
@@ -108,6 +109,44 @@ def prepare_assets(
         running += hold
 
     return Timeline(scenes=scenes, starts=starts, holds=holds, total=running)
+
+
+def attach_illustrations(cfg: Config, blueprint: Blueprint, scenes: list[Scene],
+                         workdir: Path, seed: int, progress: Progress = _noop) -> int:
+    """Hangt geschilderde beelden aan de scenes, als dat kan.
+
+    Een scene zonder gelukt beeld krijgt het vorige; lukt het geheel niet,
+    dan blijft alles bij de silhouetten. Geeft het aantal beelden terug.
+    """
+    from ..render import illustrate
+
+    prompts = [scene.visual.get("picture") for scene in scenes]
+    if not any(prompts) or not illustrate.available(cfg):
+        for scene in scenes:
+            scene.visual.pop("picture", None)
+        return 0
+
+    instelling = illustrate.settings(cfg)
+    grens = int(instelling["max_per_short" if blueprint.shorts else "max_per_video"])
+    progress("illustraties maken", 0.02)
+    beelden = illustrate.illustrate_all(cfg, [p for p in prompts if p], cfg.resolution, seed,
+                                       workdir.parent / "image-cache", grens)
+    vorige: str | None = None
+    for scene in scenes:
+        prompt = scene.visual.pop("picture", None)
+        pad = beelden.get(prompt) if prompt else None
+        if pad is not None:
+            vorige = str(pad)
+        if beelden and vorige:
+            scene.visual["image"] = vorige
+    if beelden and not vorige:
+        return 0
+    # De eerste scenes voor het eerste gelukte beeld krijgen dat beeld ook.
+    eerste = next((scene.visual["image"] for scene in scenes if "image" in scene.visual), None)
+    if eerste:
+        for scene in scenes:
+            scene.visual.setdefault("image", eerste)
+    return len(beelden)
 
 
 # ---------------------------------------------------------------------------

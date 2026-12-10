@@ -732,7 +732,7 @@ class Look:
         visual = group.visual
 
         self.shot_cam = None
-        if visual.get("kind") == "story" and has_shots(group):
+        if visual.get("kind") == "story" and has_shots(group) and not visual.get("image"):
             subjects = visual.get("subjects", [])[:6]
             self.shot_cam = shot_path(group, subjects, visual.get("setting", "hills"))
             # Inzoomen op een laag van gewone grootte geeft een wazig figuur.

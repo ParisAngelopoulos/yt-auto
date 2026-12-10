@@ -114,6 +114,7 @@ class StoryScene:
     weather: str | None = None
     caption: str | None = None
     subjects: list[dict[str, Any]] = field(default_factory=list)
+    illustration: str | None = None  # beschrijving voor een geschilderd beeld
 
 
 @dataclass
@@ -128,6 +129,7 @@ class Beat:
     focus: int | None = None         # verhaal: welk figuur van de scene
     pace: str | None = None          # verhaal: slow | normal | fast
     pause: str | None = None         # verhaal: normal | long
+    picture: str | None = None       # verhaal: nieuw geschilderd beeld vanaf hier
 
 
 @dataclass
@@ -358,6 +360,7 @@ def _story_scenes(bp: Blueprint, seed: int = 0) -> list[Scene]:
     """
     tabel = bp.modes
     scenes: list[Scene] = []
+    schilderij: str | None = None
     for index, beat in enumerate(bp.beats):
         plek = bp.scenes[beat.scene or 0]
         visual: dict[str, Any] = {
@@ -366,6 +369,16 @@ def _story_scenes(bp: Blueprint, seed: int = 0) -> list[Scene]:
             "time": plek.time,
             "subjects": list(plek.subjects),
         }
+        # Welk geschilderd beeld bij deze zin hoort: een nieuw als de beat er
+        # een vraagt, anders het vorige zolang we op dezelfde plek blijven,
+        # en bij een nieuwe plek het beeld van die plek. Of het er echt komt,
+        # beslist het maken van de video (sleutel, budget).
+        if beat.picture:
+            schilderij = beat.picture
+        elif _first_beat_of_scene(bp, index) or not schilderij:
+            schilderij = plek.illustration
+        if schilderij:
+            visual["picture"] = schilderij
         if plek.weather and plek.weather != "none":
             visual["weather"] = plek.weather
 
