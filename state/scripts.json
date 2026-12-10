@@ -1,5 +1,266 @@
 [
   {
+    "idea": "The 'mare' in nightmare is not a horse but an old Germanic night spirit that sat on sleepers' chests; it also survives in Norwegian mareritt, in the Ynglinga saga's death of King Vanlandi, and in French cauchemar.",
+    "title": "The Mare in Nightmare",
+    "description": "The mare in nightmare was never a horse. It was a night spirit from Old English and Norse belief that sat on sleepers' chests. It even appears in Snorri Sturluson's Ynglinga saga and still hides in the French word cauchemar. #Shorts",
+    "tags": [
+      "shorts",
+      "nightmare",
+      "etymology",
+      "mara",
+      "folklore",
+      "ynglinga saga",
+      "snorri sturluson",
+      "sleep paralysis",
+      "word origins",
+      "norse"
+    ],
+    "lesson_kind": "facts",
+    "backdrop_top": "#0B1026",
+    "backdrop_bottom": "#2A2B52",
+    "items": [],
+    "beats": [
+      {
+        "mode": "hook",
+        "narration": "The mare in nightmare was never a horse.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "wide",
+        "focus": null,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "open",
+        "narration": "In Old English, a mære was a spirit that came to people in their sleep.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "tell",
+        "narration": "The mære crept into the house at night and sat on the sleeper's chest.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "close",
+        "focus": 1,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": "a dark hunched shadowy figure crouched on the chest of a sleeping woman with long fair hair under a grey wool blanket, a dim cottage room lit by dying embers"
+      },
+      {
+        "mode": "tell",
+        "narration": "You woke unable to move or breathe, sure that something heavy was there.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": "a sleeping woman with long fair hair under a grey wool blanket, eyes wide open in the dark, a heavy shadow pressing over her bed"
+      },
+      {
+        "mode": "turn",
+        "narration": "The same creature rode through the whole north: the mara in Sweden, the Mahr in Germany.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "tell",
+        "narration": "Norwegians still call a bad dream mareritt, the mare's ride.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "tell",
+        "narration": "In the Ynglinga saga, written around 1230, a witch sends a mara to Vanlandi, a Swedish king.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "inside a firelit Norse hall, a bearded king asleep on a bench bed under furs, a dark hunched shadowy figure rising at his feet"
+      },
+      {
+        "mode": "tell",
+        "narration": "His men watched the mara trample him in his bed, and the king did not wake.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "close",
+        "focus": 0,
+        "pace": "slow",
+        "pause": "long",
+        "picture": "Norse warriors standing frozen around a bench bed in a dark hall, the fire low, a shadow fading into the rafters"
+      },
+      {
+        "mode": "close",
+        "narration": "Even the French cauchemar holds her: an old verb for pressing, and mare.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "moral",
+        "narration": "Today we call that weight sleep paralysis. The name kept the visitor.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "medium",
+        "focus": 1,
+        "pace": "slow",
+        "pause": "long",
+        "picture": "a farmhouse window at dawn, pale light falling across an empty bed with a grey wool blanket"
+      },
+      {
+        "mode": "source",
+        "narration": "From the Oxford English Dictionary and Snorri's Ynglinga saga.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      }
+    ],
+    "source": "claude",
+    "key": "the-mare-in-nightmare-short",
+    "format": "folklore",
+    "shorts": true,
+    "scenes": [
+      {
+        "setting": "hills",
+        "time": "night",
+        "weather": "mist",
+        "caption": "Northern Europe",
+        "subjects": [
+          {
+            "draw": "horse",
+            "x": 0.5,
+            "scale": 0.24,
+            "depth": 0.85
+          },
+          {
+            "draw": "cottage",
+            "x": 0.22,
+            "scale": 0.18,
+            "depth": 0.7
+          }
+        ],
+        "illustration": "a pale horse standing alone on a misty hill at night, a small dark cottage far below, faint moonlight through the mist"
+      },
+      {
+        "setting": "village",
+        "time": "night",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "cottage",
+            "x": 0.45,
+            "scale": 0.32,
+            "depth": 0.85
+          },
+          {
+            "draw": "woman",
+            "x": 0.68,
+            "scale": 0.2,
+            "depth": 0.9
+          }
+        ],
+        "illustration": "a small timber cottage in a sleeping village at night, one shuttered window, a dark hunched shadowy figure creeping toward the door"
+      },
+      {
+        "setting": "mountains",
+        "time": "dawn",
+        "weather": "snow",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "castle",
+            "x": 0.5,
+            "scale": 0.3,
+            "depth": 0.85
+          },
+          {
+            "draw": "raven",
+            "x": 0.28,
+            "scale": 0.1,
+            "depth": 0.9
+          }
+        ],
+        "illustration": "a long Norse timber hall half buried in snow below dark mountains, smoke rising from the roof, a single raven on a post"
+      },
+      {
+        "setting": "plain",
+        "time": "dawn",
+        "weather": "mist",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "windmill",
+            "x": 0.55,
+            "scale": 0.28,
+            "depth": 0.85
+          },
+          {
+            "draw": "cottage",
+            "x": 0.3,
+            "scale": 0.2,
+            "depth": 0.8
+          }
+        ],
+        "illustration": "a windmill and a farmhouse on a flat French plain at dawn, low mist over the fields, the first pale light on the sails"
+      }
+    ],
+    "genre": "facts",
+    "status": "produced",
+    "video_id": null,
+    "created_at": "2026-12-10T14:52:53+00:00",
+    "published_at": null
+  },
+  {
     "idea": "The Devil's Footprints of February 1855: after a night of snow in south Devon, villagers found a single line of hoof-shaped prints running for miles. By newspaper accounts the line went over walls and rooftops and across the Exe estuary, and it was never explained.",
     "title": "The Devil's Footprints",
     "description": "On the morning of 9 February 1855, villages along the Exe estuary in Devon woke to a line of hoof-shaped prints in the snow. Newspapers reported that the line crossed walls, rooftops and water. It was reported in The Times and the Illustrated London News, and no one has explained it. #Shorts",
