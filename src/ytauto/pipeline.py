@@ -384,8 +384,10 @@ def publish(cfg: Config, episode: Episode, store: Store | None = None) -> str:
     if not episode.has_video:
         raise ValueError("Er is nog geen video om te publiceren.")
 
-    video_id = upload_video(cfg, episode.blueprint, episode.video_path,
-                            episode.thumbnail_path)
+    # Een Short krijgt geen eigen thumbnail: YouTube toont daar een beeld uit
+    # de video zelf, en een aparte afbeelding instellen kan bij Shorts niet.
+    thumbnail = None if episode.blueprint.shorts else episode.thumbnail_path
+    video_id = upload_video(cfg, episode.blueprint, episode.video_path, thumbnail)
     store.mark_uploaded(episode.blueprint.key, video_id)
     return video_id
 
@@ -458,5 +460,36 @@ def run_once(cfg: Config, progress: Progress = _noop, do_publish: bool = True) -
     }
     if do_publish:
         result["video_id"] = publish(cfg, episode, store=store)
+        result["status"] = "published"
+    return result
+
+
+def run_short(cfg: Config, progress: Progress = _noop, do_publish: bool = True,
+              hint: str | None = None) -> dict:
+    """Volautomatisch een Short: schrijven, maken en publiceren.
+
+    De weeklimiet wordt eerst gecontroleerd, zodat er geen script of beelden
+    betaald worden voor een Short die toch niet online mag.
+    """
+    store = Store()
+    if do_publish:
+        try:
+            check_rate_limit(cfg, store)
+        except NothingToDo as exc:
+            return {"status": "skipped", "reason": str(exc)}
+
+    staand, episode = make_short(cfg, hint=hint, store=store)
+    progress("script klaar", 0.05)
+    make_video(staand, episode, progress=progress)
+
+    result = {
+        "status": "produced",
+        "key": episode.blueprint.key,
+        "title": episode.blueprint.title,
+        "video": str(episode.video_path),
+        "duration": probe_duration(episode.video_path),
+    }
+    if do_publish:
+        result["video_id"] = publish(staand, episode, store=store)
         result["status"] = "published"
     return result

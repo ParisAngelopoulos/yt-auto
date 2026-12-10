@@ -413,3 +413,44 @@ def test_claude_beschrijft_beelden_en_de_controle_leest_mee(story_cfg):
 
     bp.beats[3].picture = "Elsa from Disney on the ice"
     assert not check_blueprint(story_cfg, bp).ok
+
+
+def test_een_short_wordt_geupload_zonder_thumbnail(monkeypatch, story_cfg, tmp_path):
+    """Shorts gaan ook online; een eigen thumbnail kan daar niet."""
+    from ytauto import pipeline
+    from ytauto.db import Store
+    from ytauto.youtube import upload
+
+    _nep_claude(monkeypatch, short_van_claude(), {})
+    monkeypatch.setattr(pipeline, "OUT_DIR", tmp_path / "out")
+    monkeypatch.setattr(pipeline, "set_current", lambda key: None)
+    monkeypatch.setattr(pipeline, "resolve_script_provider", lambda cfg: "claude")
+    monkeypatch.setattr(pipeline, "Store", lambda: Store(tmp_path / "db.sqlite"))
+    monkeypatch.setattr(pipeline, "make_video", lambda cfg, ep, progress=None: ep)
+    monkeypatch.setattr(pipeline, "probe_duration", lambda path: 70.0)
+    monkeypatch.setattr(pipeline.Episode, "has_video", property(lambda self: True))
+    geupload = []
+    monkeypatch.setattr(upload, "upload_video",
+                        lambda cfg, bp, video, thumb: geupload.append((bp, thumb)) or "vid123")
+    story_cfg.secrets.anthropic_api_key = "test-sleutel"
+
+    uitkomst = pipeline.run_short(story_cfg)
+    assert uitkomst["status"] == "published" and uitkomst["video_id"] == "vid123"
+    bp, thumb = geupload[0]
+    assert bp.shorts and thumb is None
+    assert "#shorts" in bp.description.lower()
+
+
+def test_short_wacht_op_de_weeklimiet(monkeypatch, story_cfg, tmp_path):
+    from ytauto import pipeline
+    from ytauto.db import Store
+
+    store = Store(tmp_path / "db.sqlite")
+    store.mark_planned("k", "norse", "t", "T")
+    store.mark_uploaded("k", "vid")
+    monkeypatch.setattr(pipeline, "Store", lambda: store)
+    monkeypatch.setattr(pipeline, "make_short",
+                        lambda *a, **k: (_ for _ in ()).throw(AssertionError("niet schrijven")))
+    story_cfg.raw["publish"]["min_hours_between"] = 4
+
+    assert pipeline.run_short(story_cfg)["status"] == "skipped"

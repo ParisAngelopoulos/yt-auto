@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       soort:
-        description: "Wat maken: een lange video, of een Short om te testen (een Short wordt nog niet geupload)"
+        description: "Wat maken: een lange video of een Short"
         type: choice
         options: [video, short]
         default: video
@@ -85,7 +85,12 @@ jobs:
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: |
           if [ "${{ inputs.soort }}" = "short" ]; then
-            ytauto short
+            if [ "${{ inputs.publish }}" != "false" ] && \
+               [ "${{ steps.kan_uploaden.outputs.ja }}" = "true" ]; then
+              ytauto short --publish
+            else
+              ytauto short
+            fi
           elif [ "${{ inputs.publish }}" = "false" ] || \
              [ "${{ steps.kan_uploaden.outputs.ja }}" != "true" ]; then
             ytauto run --no-publish

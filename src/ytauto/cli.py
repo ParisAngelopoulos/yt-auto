@@ -60,9 +60,20 @@ def cmd_script(args) -> int:
 
 def cmd_short(args) -> int:
     """Schrijft en maakt een Short in één keer: staand, rond de minuut."""
-    from .pipeline import make_short
+    from .pipeline import make_short, publish
+    from .planner import NothingToDo, check_rate_limit
 
     cfg = load_config()
+    if args.publish:
+        if not cfg.secrets.can_upload():
+            print("  Geen YouTube-sleutels: de Short wordt alleen gemaakt.")
+            args.publish = False
+        else:
+            try:
+                check_rate_limit(cfg, Store())
+            except NothingToDo as exc:
+                print(f"  Overgeslagen: {exc}")
+                return 0
     staand, episode = make_short(cfg, hint=args.hint)
     bp = episode.blueprint
     print(f"\n  {bp.title}")
@@ -77,6 +88,8 @@ def cmd_short(args) -> int:
     print()
     make_video(staand, episode, progress=_progress)
     print(f"  Klaar: {episode.video_path}")
+    if args.publish:
+        publish(staand, episode)
     return 0
 
 
@@ -457,6 +470,8 @@ def main() -> int:
     short.add_argument("--hint", help="optionele wens voor het onderwerp")
     short.add_argument("--script-only", action="store_true",
                        help="alleen schrijven, nog niet renderen")
+    short.add_argument("--publish", action="store_true",
+                       help="na het maken meteen op YouTube zetten")
     short.set_defaults(func=cmd_short)
 
     descent = subparsers.add_parser("descent", help="maak een afdaling (staand, doorlopend)")
