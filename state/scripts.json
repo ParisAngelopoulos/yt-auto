@@ -1,5 +1,281 @@
 [
   {
+    "idea": "The Devil's Footprints of February 1855: after a night of snow in south Devon, villagers found a single line of hoof-shaped prints running for miles. By newspaper accounts the line went over walls and rooftops and across the Exe estuary, and it was never explained.",
+    "title": "The Devil's Footprints",
+    "description": "On the morning of 9 February 1855, villages along the Exe estuary in Devon woke to a line of hoof-shaped prints in the snow. Newspapers reported that the line crossed walls, rooftops and water. It was reported in The Times and the Illustrated London News, and no one has explained it. #Shorts",
+    "tags": [
+      "shorts",
+      "devil's footprints",
+      "devon 1855",
+      "unexplained mystery",
+      "victorian mystery",
+      "topsham",
+      "exe estuary",
+      "true mystery",
+      "strange history",
+      "snow tracks"
+    ],
+    "lesson_kind": "mystery",
+    "backdrop_top": "#0B1026",
+    "backdrop_bottom": "#2A2B52",
+    "items": [],
+    "beats": [
+      {
+        "mode": "hook",
+        "narration": "One February night in 1855, something left hoofprints across the snow of south Devon, and they did not stop at walls.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "wide",
+        "focus": null,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "open",
+        "narration": "Snow fell late on the eighth, over villages along the Exe estuary.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "open",
+        "narration": "Next morning in Topsham and Lympstone, people found a line of small prints, each shaped like a hoof.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "tell",
+        "narration": "The prints ran in a single line, one before the other, as if made by something on one leg.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "close",
+        "focus": 1,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": "close view of fresh snow on a village path at dawn, a single straight line of small hoof-shaped prints, one directly in front of the other, running into the distance"
+      },
+      {
+        "mode": "tell",
+        "narration": "Newspapers said the line crossed gardens, climbed walls, and ran along rooftops.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "a snowy cottage garden at dawn, a single line of hoof-shaped prints crossing the garden and continuing up and over a high stone wall"
+      },
+      {
+        "mode": "turn",
+        "narration": "Others said the line reached the estuary, and carried on from the far bank, two miles across the water.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "wide",
+        "focus": null,
+        "pace": "slow",
+        "pause": "long",
+        "picture": null
+      },
+      {
+        "mode": "tell",
+        "narration": "Men with dogs and guns followed the line into the woods, and came back with nothing.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "fast",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "close",
+        "narration": "Readers wrote in with badgers, rats, a donkey, a loose balloon.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "a Victorian writing desk by candlelight in winter, a stack of folded letters and an open newspaper with no readable text, snow visible through the window"
+      },
+      {
+        "mode": "close",
+        "narration": "No one explained a line that went over a roof.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4,
+        "shot": "close",
+        "focus": 0,
+        "pace": "slow",
+        "pause": "long",
+        "picture": "a single snow-covered cottage under a bright moon, a line of small hoof-shaped prints running up the slope of the snowy roof and over the ridge"
+      },
+      {
+        "mode": "moral",
+        "narration": "What walks over a house in the snow, and never comes back?",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4,
+        "shot": "wide",
+        "focus": null,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "source",
+        "narration": "Reported in The Times and the Illustrated London News, 1855.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      }
+    ],
+    "source": "claude",
+    "key": "the-devil-s-footprints-short",
+    "format": "folklore",
+    "shorts": true,
+    "scenes": [
+      {
+        "setting": "village",
+        "time": "night",
+        "weather": "snow",
+        "caption": "South Devon, 1855",
+        "subjects": [
+          {
+            "draw": "cottage",
+            "x": 0.45,
+            "scale": 0.26,
+            "depth": 0.88
+          },
+          {
+            "draw": "church",
+            "x": 0.78,
+            "scale": 0.22,
+            "depth": 0.7
+          }
+        ],
+        "illustration": "a small Devon village at night in heavy falling snow, thatched cottages with dark windows, a church tower faint behind them, snow piling on roofs and stone walls, no one outside"
+      },
+      {
+        "setting": "village",
+        "time": "dawn",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "cottage",
+            "x": 0.6,
+            "scale": 0.26,
+            "depth": 0.85
+          },
+          {
+            "draw": "man",
+            "x": 0.38,
+            "scale": 0.18,
+            "depth": 0.9
+          }
+        ],
+        "illustration": "a quiet Devon village street at pale winter dawn after snowfall, a cottage door standing open, a villager in a dark coat looking down at a single line of small hoof-shaped prints in fresh snow running past the doorstep"
+      },
+      {
+        "setting": "coast",
+        "time": "overcast",
+        "weather": "mist",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "rowboat",
+            "x": 0.5,
+            "scale": 0.2,
+            "depth": 0.85
+          }
+        ],
+        "illustration": "a wide grey estuary under an overcast winter sky, mist on the water, a small empty rowboat pulled up on a snowy shore, a single line of hoof-shaped prints ending at the water's edge, the far bank faint and distant"
+      },
+      {
+        "setting": "forest",
+        "time": "winter",
+        "weather": "snow",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "man",
+            "x": 0.42,
+            "scale": 0.2,
+            "depth": 0.88
+          },
+          {
+            "draw": "traveller",
+            "x": 0.6,
+            "scale": 0.18,
+            "depth": 0.82
+          },
+          {
+            "draw": "dead_tree",
+            "x": 0.82,
+            "scale": 0.3,
+            "depth": 0.7
+          }
+        ],
+        "illustration": "a dark snowy wood in winter, a small group of men in heavy coats with lanterns, sticks and a hunting dog, following a line of hoof-shaped prints between bare trees, snow drifting down"
+      },
+      {
+        "setting": "village",
+        "time": "moonlit",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "cottage",
+            "x": 0.5,
+            "scale": 0.3,
+            "depth": 0.88
+          }
+        ],
+        "illustration": "a single snow-covered cottage under a bright moon, a line of small hoof-shaped prints running up the slope of the snowy roof and over the ridge, the village silent and empty around it"
+      }
+    ],
+    "genre": "mystery",
+    "status": "produced",
+    "video_id": null,
+    "created_at": "2026-12-10T14:48:14+00:00",
+    "published_at": null
+  },
+  {
     "idea": "Rumi's parable of the man who fled the Angel of Death to India, only to keep his appointment there.",
     "title": "The Man Who Ran to India",
     "description": "A man in Jerusalem sees the Angel of Death staring at him and begs King Solomon to send him far away on the wind. A short parable about fate from Rumi's Masnavi, written in Persian in the thirteenth century. #Shorts",
@@ -283,6 +559,7 @@
         "illustration": "the pale stone palace on its hill under a full moon, and on the terrace a tall figure in a grey hooded robe, face in shadow, standing alone and looking out over the sleeping city"
       }
     ],
+    "genre": "folklore",
     "status": "uploaded",
     "video_id": "2Fk4uC3wmTM",
     "created_at": "2026-12-10T14:14:21+00:00",
@@ -542,6 +819,7 @@
         "illustration": "a misty dawn in the temple courtyard after the storm, a monk in a plain robe standing before a cracked wall where two blind painted dragons remain beside two empty pale shapes"
       }
     ],
+    "genre": "folklore",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-12-10T13:42:32+00:00",
@@ -839,6 +1117,7 @@
         "illustration": "a misty Norwegian shore at dusk, a fine ship drawn up behind, Audun, a lean young man with a short fair beard and a patched brown wool cloak, standing before King Harald, a tall stern king in a long dark cloak with a gold circlet, soft fading light"
       }
     ],
+    "genre": "folklore",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-12-10T13:00:25+00:00",
@@ -1121,6 +1400,7 @@
         "illustration": null
       }
     ],
+    "genre": "folklore",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-12-10T12:56:12+00:00",
@@ -1392,6 +1672,7 @@
         "illustration": null
       }
     ],
+    "genre": "folklore",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-12-10T12:16:24+00:00",
@@ -1673,6 +1954,7 @@
         "illustration": null
       }
     ],
+    "genre": "folklore",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-12-10T12:11:15+00:00",
@@ -3241,6 +3523,7 @@
         "illustration": null
       }
     ],
+    "genre": "folklore",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-12-10T11:40:57+00:00",
@@ -3527,6 +3810,7 @@
         "illustration": null
       }
     ],
+    "genre": "folklore",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-12-10T11:30:55+00:00",
@@ -3803,6 +4087,7 @@
         "illustration": null
       }
     ],
+    "genre": "folklore",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-12-10T11:22:58+00:00",
@@ -5247,6 +5532,7 @@
         "illustration": null
       }
     ],
+    "genre": "folklore",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-12-10T11:00:53+00:00",
@@ -6407,6 +6693,7 @@
         "illustration": null
       }
     ],
+    "genre": "folklore",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-09-30T11:41:20+00:00",
@@ -7444,6 +7731,7 @@
         "illustration": null
       }
     ],
+    "genre": "folklore",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-09-28T12:32:11+00:00",
@@ -8306,6 +8594,7 @@
         "illustration": null
       }
     ],
+    "genre": "folklore",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-09-27T11:07:09+00:00",
@@ -9232,6 +9521,7 @@
         "illustration": null
       }
     ],
+    "genre": "folklore",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-09-25T10:54:40+00:00",
@@ -10139,6 +10429,7 @@
         "illustration": null
       }
     ],
+    "genre": "folklore",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-09-23T10:33:30+00:00",
@@ -11111,6 +11402,7 @@
         "illustration": null
       }
     ],
+    "genre": "folklore",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-09-21T11:35:44+00:00",
@@ -11542,6 +11834,7 @@
         "illustration": null
       }
     ],
+    "genre": "folklore",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-09-14T11:21:55+00:00",
@@ -11927,6 +12220,7 @@
         "illustration": null
       }
     ],
+    "genre": "folklore",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-09-13T10:52:28+00:00",
@@ -12505,6 +12799,7 @@
         "illustration": null
       }
     ],
+    "genre": "folklore",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-09-11T10:20:23+00:00",
