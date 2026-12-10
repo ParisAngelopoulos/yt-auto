@@ -17,6 +17,10 @@ video:
   crossfade_seconds: 0.6        # zachte overgangen (nooit harde flitsen - zie safety)
   encoder_preset: medium        # sneller: veryfast | mooier/kleiner: slow
   crf: 20                       # lager = betere kwaliteit, groter bestand
+  motion: true                  # bewegend beeld: parallax-camera, sfeer (vuurvliegjes,
+                                # vallende sneeuw, drijvende mist) en geanimeerde tekst.
+                                # false = de oude diavoorstelling, sneller te maken
+  grain: true                   # heel zachte filmkorrel; voorkomt kleurbanden in luchten
 
 # ------------------------------------------------------------
 #  SHORTS
@@ -33,6 +37,8 @@ shorts:
   encoder_preset: veryfast      # vlak beeld; sneller zonder zichtbaar verlies
   lead_in: 0.30                 # stilte voor de zin; even lang als de overgang
   tail: 0.25                    # stilte erna
+  # motion en grain volgen 'video' hierboven; zet ze hier om alleen de
+  # Shorts anders te laten doen, bijvoorbeeld:  motion: false
 
 # ------------------------------------------------------------
 #  STEM

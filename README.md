@@ -184,12 +184,17 @@ zeventig, en de stiltes ertussen zijn korter.
 geluid bekeken; een verhaal dat alleen verteld wordt is dan een reeks
 landschappen zonder betekenis. Elke zin wordt daarom in stukjes van een paar
 woorden geknipt — op de leestekens, want daar ademt de verteller — en die
-stukjes staan in beeld zolang ze ongeveer duren. Uitzetten kan met
-`captions: false` onder `shorts:`.
+stukjes staan in beeld zolang ze ongeveer duren. Elke regel springt op en
+het woord dat de verteller op dat moment uitspreekt licht goud op, zodat je
+de stem met je ogen kunt volgen. Uitzetten kan met `captions: false` onder
+`shorts:`.
 
-Een Short is in ongeveer een halve minuut klaar. Het beeld wordt maar één
-keer per scene getekend en de stukken video worden naast elkaar gecodeerd;
-dat scheelt ook bij de lange video's.
+**Het beeld beweegt.** Zie [Beweging](#beweging) hieronder: een camera die
+langzaam door het landschap glijdt, lagen die met hun eigen snelheid
+meeschuiven, vuurvliegjes en vallende sneeuw. Een Short van een minuut is
+daarmee in anderhalve minuut klaar op een laptop met vier kernen. Met
+`motion: false` krijg je de oude diavoorstelling terug; die is in een halve
+minuut klaar.
 
 Het beeld is 1080×1920. Bijschriften staan hoger in beeld dan bij een lange
 video: onderin legt YouTube zijn eigen titel, kanaalnaam en knoppen neer, en
@@ -384,6 +389,7 @@ video:
   target_duration_minutes: 11   # 8 tot 15 werkt het best voor een verhaal
 script:
   provider: auto                # auto | local | ollama | claude
+  motion: true                  # bewegend beeld (false = diavoorstelling)
 shorts:
   width: 1080                   # staand formaat voor Shorts en Reels
   height: 1920
@@ -539,6 +545,34 @@ een wending waar het beeld verandert, de afloop, wat het verhaal wil zeggen,
 en een bronvermelding. Meerdere beats delen dezelfde scene, zodat het beeld
 blijft staan terwijl er verteld wordt en pas verandert als het verhaal van
 plek verandert.
+
+### Beweging
+
+Een stilstaand plaatje heeft de kijker na twee seconden gezien. Daarom wordt
+elk beeldje apart getekend (`src/ytauto/video/motion.py`):
+
+- **Parallax.** Het landschap wordt in drie lagen getekend: lucht, de verre
+  bergen met wat erop staat, en de voorgrond. De camera beweegt, en elke laag
+  beweegt mee met zijn eigen snelheid: de lucht nauwelijks, de voorgrond het
+  meest. Dat verschil maakt van platte silhouetten een decor met diepte.
+- **Camera.** Elk beeld krijgt een eigen beweging: inzoomen, uitzoomen,
+  zijwaarts of omhoog, zacht op gang komend en zacht stoppend. Twee beelden
+  na elkaar bewegen nooit hetzelfde. Blijft het verhaal op één plek, dan loopt
+  de beweging door over alle zinnen heen en begint hij niet bij elke zin opnieuw.
+- **Sfeer.** 's Nachts twinkelende sterren en dwalende vuurvliegjes; stof dat
+  door het avondlicht drijft; gloeiende vonken in de onderwereld. Regen en
+  sneeuw vallen echt, en mist drijft langzaam tussen de lagen door.
+- **Tekst.** De titel bouwt zich letter voor letter op en de lijn eronder groeit
+  uit het midden. Een plaatsnaam schuift zacht in beeld en weer weg. De
+  ondertiteling springt per regel op en licht woord voor woord op.
+- **Korrel.** Een heel zachte filmkorrel, tegen de kleurbanden die YouTube
+  anders in vlakke luchten zet. Uit te zetten met `grain: false`.
+
+De tijdlijn is precies die van de diavoorstelling, dus de stem loopt op
+dezelfde manier gelijk met het beeld. De video wordt in stukken verdeeld die
+naast elkaar in aparte processen getekend worden, en daarna zonder opnieuw te
+coderen aan elkaar geplakt. Een lang verhaal van elf minuten duurt op vier
+kernen zo'n tien minuten; zet `motion: false` als dat te lang is.
 
 ---
 

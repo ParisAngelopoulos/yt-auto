@@ -227,6 +227,9 @@ def shorts_config(cfg: Config) -> Config:
         # Het beeld is vlak getekend werk; tussen 'medium' en 'veryfast' zit
         # bij deze crf geen zichtbaar verschil, wel de helft van de tijd.
         "encoder_preset": str(shorts.get("encoder_preset", "veryfast")),
+        # Beweging en korrel: wat de Short zegt, anders wat de lange video zegt.
+        "motion": bool(shorts.get("motion", raw["video"].get("motion", True))),
+        "grain": bool(shorts.get("grain", raw["video"].get("grain", True))),
     })
     return Config(raw=raw, curriculum=cfg.curriculum, secrets=cfg.secrets)
 
@@ -323,6 +326,11 @@ def episode_seed(key: str) -> int:
 
 
 def make_video(cfg: Config, episode: Episode, progress: Progress = _noop) -> Episode:
+    if episode.blueprint.shorts:
+        # Een Short is staand, ook als hij later met 'ytauto video' of via de
+        # pagina gemaakt wordt in plaats van meteen met 'ytauto short'.
+        # shorts_config is herhaalbaar: twee keer toepassen geeft hetzelfde.
+        cfg = shorts_config(cfg)
     seed = episode_seed(episode.blueprint.key)
     video, planned = assemble(cfg, episode.blueprint, episode.workdir,
                               seed=seed, progress=progress)

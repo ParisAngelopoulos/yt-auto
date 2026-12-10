@@ -248,3 +248,33 @@ def test_ontbrekende_bronvermelding_geeft_een_waarschuwing(story_cfg):
                              Beat("tell", "He walked.", scene=0)])
     rapport = check_blueprint(story_cfg, bp)
     assert any("bronvermelding" in w for w in rapport.warnings)
+
+
+def _alle_teksten(waarde):
+    if isinstance(waarde, str):
+        yield waarde
+    elif isinstance(waarde, dict):
+        for sub in waarde.values():
+            yield from _alle_teksten(sub)
+    elif isinstance(waarde, (list, tuple, set)):
+        for sub in waarde:
+            yield from _alle_teksten(sub)
+
+
+def test_de_verhalenbank_botst_niet_met_de_veiligheidscontrole():
+    """Elk stukje tekst waar de verteller uit kiest moet door de controle komen.
+
+    'the frozen marsh' stond in de bank, terwijl 'frozen' als merknaam
+    geblokkeerd wordt. Koos de verteller die plek, dan werd het hele
+    verhaal afgekeurd: gemiddeld eens per honderdvijftig verhalen, en dus
+    een test die af en toe zonder aanwijsbare reden faalde.
+    """
+    from ytauto.safety import BRANDS, _find
+    from ytauto.scripting import folk_bank, folk_patterns
+
+    bronnen = [folk_bank.TRADITIONS, folk_bank.TOKENS, folk_bank.SEASONS, folk_bank.HOURS,
+               folk_bank.TEXTURE, folk_bank.SCENERY, folk_bank.ROLE_KINDS,
+               folk_patterns.PATTERNS]
+    botsingen = sorted({(tekst, merk) for bron in bronnen for tekst in _alle_teksten(bron)
+                        for merk in _find(tekst, BRANDS)})
+    assert not botsingen, f"geblokkeerde woorden in de verhalenbank: {botsingen}"

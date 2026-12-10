@@ -237,7 +237,7 @@ TRADITIONS = [
             "here are ours."
         ),
         "settings": ["lake", "forest", "hills", "plain", "village"],
-        "wild": ["the spruce forest", "the frozen marsh", "the burnt clearing",
+        "wild": ["the spruce forest", "the ice-bound marsh", "the burnt clearing",
                  "the island pines"],
         "water": ["the lake", "the narrow water", "the rapids"],
         "places": ["Nurmes", "Sotkamo", "Kuhmo", "Ilomantsi", "Rautavaara"],

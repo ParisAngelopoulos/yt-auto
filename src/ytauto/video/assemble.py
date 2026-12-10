@@ -414,6 +414,15 @@ def build_video(
                  "-c", "copy", str(beeldspoor)])
 
     progress("geluid eronder", 0.97)
+    mux_audio(cfg, beeldspoor, audio_path, out_path)
+
+    shutil.rmtree(deel_dir, ignore_errors=True)
+    progress("klaar", 1.0)
+    return out_path
+
+
+def mux_audio(cfg: Config, beeldspoor: Path, audio_path: Path, out_path: Path) -> None:
+    """Legt het geluid onder het beeld, op YouTube-luidheid."""
     loudness = float(cfg.safety.get("loudness_lufs", -14))
     _run_ffmpeg([
         "-i", str(beeldspoor), "-i", str(audio_path),
@@ -423,10 +432,6 @@ def build_video(
         "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
         "-movflags", "+faststart", str(out_path),
     ])
-
-    shutil.rmtree(deel_dir, ignore_errors=True)
-    progress("klaar", 1.0)
-    return out_path
 
 
 # ---------------------------------------------------------------------------
@@ -451,7 +456,14 @@ def assemble(
 
     timeline = prepare_assets(cfg, blueprint, workdir, seed=seed, progress=progress)
     audio = build_audio_track(cfg, timeline, workdir / "mix.wav", seed=seed, progress=progress)
-    video = build_video(cfg, timeline, audio, workdir / "video.mp4", workdir, progress=progress)
+    if cfg.video.get("motion", True):
+        # Bewegend beeld: parallax, camera, sfeer en geanimeerde tekst.
+        from .motion import build_motion_video
+        video = build_motion_video(cfg, timeline, audio, workdir / "video.mp4", workdir,
+                                   seed=seed, progress=progress)
+    else:
+        video = build_video(cfg, timeline, audio, workdir / "video.mp4", workdir,
+                            progress=progress)
 
     return video, timeline.total
 

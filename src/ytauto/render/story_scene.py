@@ -192,6 +192,58 @@ def render_story_scene(spec: dict[str, Any], size: tuple[int, int], seed: int = 
     return canvas.convert("RGB")
 
 
+def story_layers(spec: dict[str, Any], size: tuple[int, int], seed: int = 0) -> dict[str, Any]:
+    """Hetzelfde beeld als `render_story_scene`, maar uit elkaar gehaald.
+
+    Voor de bewegende versie. Een camera die over een plat plaatje schuift
+    leest als een diavoorstelling; schuiven de lagen elk met hun eigen
+    snelheid, dan ontstaat diepte. Daarom komen hier drie lagen uit:
+
+      back   lucht, sterren, maan of zon (dekkend)
+      mid    het landschap behalve de voorste laag, met de verre figuren
+      front  de voorste laag met de figuren vlakbij
+
+    Weer, vignet en tekst zitten er bewust niet in: die beweegt de
+    motion-renderer zelf, zodat de regen echt valt en de titel echt opkomt.
+    """
+    setting = spec.get("setting", "hills")
+    if setting not in SETTINGS:
+        setting = "hills"
+    tijd = spec.get("time", "night")
+    if tijd not in SKIES:
+        tijd = "night"
+
+    back = sky_gradient(size, tijd).convert("RGBA")
+    if tijd in NIGHTS:
+        add_stars(back, seed, count=170 if tijd != "underworld" else 40)
+        if tijd != "underworld":
+            add_moon(back, x=LIGHT_X, y=0.17, phase=spec.get("moon_phase", 0.12))
+    elif tijd in GOLDEN:
+        kleur = "#F5B36E" if tijd == "dusk" else "#F7D08A"
+        add_sun(back, x=LIGHT_X, y=0.60, color=kleur)
+
+    mid = Image.new("RGBA", size, (0, 0, 0, 0))
+    draw_landscape(mid, setting, tijd, seed, light_x=LIGHT_X, skip_last=True)
+    onderwerpen = spec.get("subjects", [])[:6]
+    for onderwerp in onderwerpen:
+        if float(onderwerp.get("depth", 0.8)) < 0.92:
+            place_silhouette(mid, onderwerp, tijd, setting)
+
+    front = Image.new("RGBA", size, (0, 0, 0, 0))
+    draw_landscape(front, setting, tijd, seed, light_x=LIGHT_X, only_last=True)
+    for onderwerp in onderwerpen:
+        if float(onderwerp.get("depth", 0.8)) >= 0.92:
+            place_silhouette(front, onderwerp, tijd, setting)
+
+    return {
+        "back": back, "mid": mid, "front": front,
+        "setting": setting, "time": tijd,
+        "weather": spec.get("weather"),
+        "horizon": horizon_of(setting),
+        "vignette": float(spec.get("vignette", 0.55)),
+    }
+
+
 def available_settings() -> list[str]:
     return sorted(SETTINGS)
 
