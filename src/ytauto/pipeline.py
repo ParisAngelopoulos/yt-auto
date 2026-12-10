@@ -170,6 +170,13 @@ def make_script(cfg: Config, hint: str | None = None, store: Store | None = None
     for index, provider in enumerate(keten):
         try:
             blueprint = _write_with(cfg, provider, store, hint)
+            if index < len(keten) - 1:
+                # Een script dat de controle niet doorkomt is net zo onbruikbaar
+                # als geen script: dan mag de volgende schrijver het proberen.
+                # Bij de laatste valt het hieronder alsnog af, met de reden.
+                report = check_blueprint(cfg, blueprint)
+                if not report.ok:
+                    raise ValueError("afgekeurd door de veiligheidscontrole: " + report.summary())
             break
         except Exception as exc:                                # noqa: BLE001
             # Wat er ook misgaat bij een betaalde of externe schrijver — geen
@@ -263,8 +270,11 @@ def make_short(cfg: Config, hint: str | None = None,
             blueprint = claude_short(staand, already_made=made, hint=hint)
             if blueprint.key in store.taken_keys():
                 blueprint.key = f"{blueprint.key}-{len(made) + 1}"
+            report = check_blueprint(staand, blueprint)
+            if not report.ok:
+                raise ValueError("afgekeurd door de veiligheidscontrole: " + report.summary())
         except Exception as exc:                                # noqa: BLE001
-            print(f"  claude niet beschikbaar voor de Short ({exc}); de verteller schrijft hem.")
+            print(f"  claude niet bruikbaar voor de Short ({exc}); de verteller schrijft hem.")
             blueprint = None
     if blueprint is None:
         blueprint = write_short(staand, taken=store.taken_keys(), hint=hint)

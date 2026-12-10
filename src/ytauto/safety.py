@@ -59,8 +59,15 @@ SELF_HARM = {"suicide", "hang himself", "hang herself", "kill himself",
 # Merken en bestaande figuren leveren claims op.
 BRANDS = {
     "disney", "pixar", "peppa", "paw patrol", "cocomelon", "bluey",
-    "mickey", "elsa", "frozen", "spiderman", "spider-man", "baby shark",
+    "mickey", "elsa", "spiderman", "spider-man", "baby shark",
     "pokemon", "minecraft", "roblox", "barbie", "lego",
+}
+
+# Merknamen die ook een gewoon woord zijn. "A frozen lake" is Engels, geen
+# Disney. Ze tellen alleen als de tekst er duidelijk de titel mee bedoelt:
+# met een hoofdletter midden in een zin, of samen met iets uit dezelfde film.
+AMBIGUOUS_BRANDS = {
+    "frozen": {"elsa", "olaf", "arendelle", "disney", "let it go"},
 }
 
 
@@ -91,11 +98,25 @@ def _find(text: str, needles: set[str]) -> list[str]:
     return sorted(hits)
 
 
+def _ambiguous_brands(text: str) -> list[str]:
+    """Merknamen die ook een gewoon woord zijn, alleen als ze de titel zijn."""
+    hits = []
+    for woord, metgezellen in AMBIGUOUS_BRANDS.items():
+        if not re.search(r"\b" + re.escape(woord) + r"\b", text, re.I):
+            continue
+        titel = woord[:1].upper() + woord[1:]
+        # Hoofdletter, maar niet omdat de zin ermee begint.
+        midden_in_zin = re.search(r"(?<![.!?\"'\u201c]\s)(?<!^)(?<=\s)" + re.escape(titel) + r"\b", text)
+        if midden_in_zin or _find(text, metgezellen):
+            hits.append(woord)
+    return hits
+
+
 def check_text(text: str, format: str = "kids") -> SafetyReport:
     """Controleert gesproken tekst tegen de regels van deze niche."""
     report = SafetyReport()
 
-    for brand in _find(text, BRANDS):
+    for brand in sorted(set(_find(text, BRANDS)) | set(_ambiguous_brands(text))):
         report.issues.append(f"merknaam of bestaand figuur: {brand!r}")
 
     if format == "folklore":

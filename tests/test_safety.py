@@ -1,5 +1,7 @@
 """De veiligheidscontroles zijn wat het kanaal beschermt."""
 
+import pytest
+
 from ytauto.config import load_config
 from ytauto.planner import all_candidates
 from ytauto.safety import check_blueprint, check_text
@@ -43,3 +45,18 @@ def test_made_for_kids_uitzetten_blokkeert(kids_cfg):
     bp = write_blueprint(cfg, plan)
     cfg.raw["publish"]["made_for_kids"] = False
     assert not check_blueprint(cfg, bp).ok
+
+
+@pytest.mark.parametrize("tekst, geblokkeerd", [
+    ("The lake was frozen solid by morning.", False),
+    ("Frozen to the bone, she walked on.", False),
+    ('She said, "Frozen hands cannot spin."', False),
+    ("They sang the songs from Frozen all winter.", True),
+    ("Olaf watched the frozen fjord.", True),
+])
+def test_frozen_is_alleen_een_merk_als_de_film_bedoeld_wordt(tekst, geblokkeerd):
+    """'A frozen lake' is Engels; alleen de film levert een claim op."""
+    from ytauto.safety import check_text
+
+    rapport = check_text(tekst, "folklore")
+    assert (any("frozen" in r for r in rapport.issues)) is geblokkeerd
