@@ -1,5 +1,264 @@
 [
   {
+    "idea": "The Chinese legend of the painter Zhang Sengyou, who left the eyes off four temple dragons and, when mocked into finishing them, watched two of them fly away. The origin of the idiom 'dotting the dragon's eyes'.",
+    "title": "The Painter Who Left Out the Eyes",
+    "description": "In old Jinling, the painter Zhang Sengyou paints four dragons on a temple wall and refuses to give them eyes. When the crowd calls him a boaster, he picks up his brush. A Chinese legend recorded by Zhang Yanyuan in the ninth century. #Shorts",
+    "tags": [
+      "shorts",
+      "chinese legend",
+      "zhang sengyou",
+      "dragon",
+      "folklore",
+      "painter",
+      "myth",
+      "short story",
+      "dotting the eyes"
+    ],
+    "lesson_kind": "chinese",
+    "backdrop_top": "#0B1026",
+    "backdrop_bottom": "#2A2B52",
+    "items": [],
+    "beats": [
+      {
+        "mode": "hook",
+        "narration": "Zhang Sengyou painted four dragons on a temple wall, and left them without eyes.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "open",
+        "narration": "This was in Jinling, long ago, when Zhang was the finest painter in southern China.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "wide",
+        "focus": null,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "tell",
+        "narration": "The monks asked him for dragons, and for weeks he worked high on a scaffold.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "medium",
+        "focus": 1,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "Zhang Sengyou, a lean old painter in a long grey robe with a brush in his hand, on a tall wooden scaffold against a temple wall, sketching the outline of a dragon"
+      },
+      {
+        "mode": "tell",
+        "narration": "When he climbed down, crowds came to see the scales, the claws, the curling bodies.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "speech",
+        "narration": "\"Why no eyes?\" they asked. \"If I paint the eyes,\" said Zhang, \"they will fly away.\"",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "close",
+        "focus": 1,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": "close on Zhang Sengyou, a lean old painter in a long grey robe with a brush in his hand, calm and unsmiling, a crowd of townspeople behind him in the dusk light"
+      },
+      {
+        "mode": "tell",
+        "narration": "The crowd laughed and called him a boaster, and they would not stop.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "medium",
+        "focus": 1,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "turn",
+        "narration": "So Zhang took up his brush, and he dotted the eyes of two dragons.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "close",
+        "focus": 0,
+        "pace": "slow",
+        "pause": "long",
+        "picture": "a brush tip in an old hand touching a single black dot of ink into the eye of a painted dragon on a temple wall"
+      },
+      {
+        "mode": "tell",
+        "narration": "The sky went black. Thunder split the wall, and two dragons rose through the rain into the clouds.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "wide",
+        "focus": null,
+        "pace": "fast",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "close",
+        "narration": "When the storm passed, the monks found two dragons left on the plaster, still blind, still waiting.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "medium",
+        "focus": 1,
+        "pace": "slow",
+        "pause": "long",
+        "picture": null
+      },
+      {
+        "mode": "moral",
+        "narration": "Nobody asked Zhang about the eyes again.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "source",
+        "narration": "A Chinese legend, recorded by Zhang Yanyuan in the ninth century.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      }
+    ],
+    "source": "claude",
+    "key": "the-painter-who-left-out-the-eyes-short",
+    "format": "folklore",
+    "shorts": true,
+    "scenes": [
+      {
+        "setting": "village",
+        "time": "day",
+        "weather": "none",
+        "caption": "Jinling",
+        "subjects": [
+          {
+            "draw": "tower",
+            "x": 0.62,
+            "scale": 0.34,
+            "depth": 0.85
+          },
+          {
+            "draw": "man",
+            "x": 0.38,
+            "scale": 0.2,
+            "depth": 0.9
+          }
+        ],
+        "illustration": "an old Chinese temple town on a clear day, curved tiled roofs and a tall pagoda, Zhang Sengyou, a lean old painter in a long grey robe with a brush in his hand, walking toward the temple gate"
+      },
+      {
+        "setting": "village",
+        "time": "dusk",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "dragon",
+            "x": 0.55,
+            "scale": 0.34,
+            "depth": 0.85
+          },
+          {
+            "draw": "man",
+            "x": 0.32,
+            "scale": 0.2,
+            "depth": 0.92
+          }
+        ],
+        "illustration": "inside a temple courtyard at dusk, a long whitewashed wall painted with four great coiling dragons without eyes, Zhang Sengyou, a lean old painter in a long grey robe with a brush in his hand, standing on a wooden scaffold before them"
+      },
+      {
+        "setting": "village",
+        "time": "storm",
+        "weather": "rain",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "dragon",
+            "x": 0.5,
+            "scale": 0.4,
+            "depth": 0.82
+          },
+          {
+            "draw": "tower",
+            "x": 0.72,
+            "scale": 0.3,
+            "depth": 0.88
+          }
+        ],
+        "illustration": "a black storm over the temple roofs, lightning splitting the sky, two vast dragons rising out of a cracked temple wall into the rain and clouds"
+      },
+      {
+        "setting": "village",
+        "time": "dawn",
+        "weather": "mist",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "monk",
+            "x": 0.45,
+            "scale": 0.2,
+            "depth": 0.9
+          },
+          {
+            "draw": "ruin",
+            "x": 0.66,
+            "scale": 0.3,
+            "depth": 0.85
+          }
+        ],
+        "illustration": "a misty dawn in the temple courtyard after the storm, a monk in a plain robe standing before a cracked wall where two blind painted dragons remain beside two empty pale shapes"
+      }
+    ],
+    "status": "produced",
+    "video_id": null,
+    "created_at": "2026-12-10T13:42:32+00:00",
+    "published_at": null
+  },
+  {
     "idea": "Audun of the Westfjords: a poor Icelander buys a white bear in Greenland to give to the king of Denmark. The king of Norway, at war with Denmark, could take it but lets him pass, and Audun later repays that restraint with the finest thing he owns.",
     "title": "Audun and the White Bear",
     "description": "A poor man from Iceland spends everything on a white bear, meant as a gift for the king of Denmark. On the way, the king of Norway could take it from him and doesn't. A retelling of Auðunar þáttr vestfirska, a short Icelandic tale preserved in the medieval kings' saga Morkinskinna. #Shorts",
