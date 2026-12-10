@@ -238,9 +238,11 @@ def make_short(cfg: Config, hint: str | None = None,
                store: Store | None = None) -> tuple[Config, Episode]:
     """Schrijft een Short en geeft de config terug waarmee hij gerenderd wordt.
 
-    Alleen de ingebouwde verteller maakt Shorts. Claude en Ollama schrijven
-    lange verhalen; die in een minuut persen levert een samenvatting op, en
-    een samenvatting is geen Short.
+    Staat er een Anthropic-sleutel, dan schrijft Claude de Short: één eigen
+    verhaal van een minuut, geen ingekort lang verhaal. Anders, of als dat
+    misgaat, schrijft de ingebouwde verteller hem. Ollama slaat Shorts over;
+    een lokaal model houdt een verhaal in tien zinnen niet goed genoeg bij
+    elkaar.
     """
     from .scripting.local_writer import write_short
 
@@ -252,7 +254,20 @@ def make_short(cfg: Config, hint: str | None = None,
 
     store = store or Store()
     staand = shorts_config(cfg)
-    blueprint = write_short(staand, taken=store.taken_keys(), hint=hint)
+    blueprint = None
+    if resolve_script_provider(cfg) == "claude":
+        from .scripting.claude_writer import write_short as claude_short
+
+        try:
+            made = [row["title"] for row in store.all_episodes()]
+            blueprint = claude_short(staand, already_made=made, hint=hint)
+            if blueprint.key in store.taken_keys():
+                blueprint.key = f"{blueprint.key}-{len(made) + 1}"
+        except Exception as exc:                                # noqa: BLE001
+            print(f"  claude niet beschikbaar voor de Short ({exc}); de verteller schrijft hem.")
+            blueprint = None
+    if blueprint is None:
+        blueprint = write_short(staand, taken=store.taken_keys(), hint=hint)
 
     report = check_blueprint(staand, blueprint)
     if not report.ok:

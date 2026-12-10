@@ -15,8 +15,8 @@ from ..config import ROOT, Config
 from ..render.objects import available_shapes
 from ..render.silhouettes import available_silhouettes
 from ..render.story_scene import available_settings, available_times, available_weather
-from .blueprint import (LESSON_KINDS, MODES, STORY_MODES, Blueprint, BlueprintError,
-                        validate)
+from .blueprint import (LESSON_KINDS, MODES, SHORT_MODES, STORY_MODES, Blueprint,
+                        BlueprintError, validate)
 
 BRIEF_PATH = ROOT / "config" / "brief.md"
 
@@ -37,8 +37,8 @@ def output_schema(format: str = "kids") -> dict:
     return kids_schema()
 
 
-def story_schema() -> dict:
-    """Schema voor een volksverhaal.
+def story_schema(short: bool = False) -> dict:
+    """Schema voor een volksverhaal, lang of als Short.
 
     De enums doen het echte werk: Claude kan alleen plekken, tijden en
     figuren kiezen die de renderer ook kan tekenen. Een verzonnen silhouet
@@ -70,7 +70,7 @@ def story_schema() -> dict:
     beat = {
         "type": "object",
         "properties": {
-            "mode": {"type": "string", "enum": list(STORY_MODES)},
+            "mode": {"type": "string", "enum": list(SHORT_MODES if short else STORY_MODES)},
             "narration": {"type": "string"},
             "scene": {"type": "integer"},
             "title": {"type": ["string", "null"]},
@@ -254,6 +254,89 @@ herkomst erachter. Geen clickbait, geen hoofdletters door elkaar.
 komt. `tags` zijn zes tot twaalf korte zoektermen."""
 
 
+def build_short_prompt(cfg: Config) -> str:
+    """Een Short: één eigen verhaal van een minuut, staand beeld.
+
+    Geen ingekort lang verhaal. Een samenvatting van tien minuten in zestig
+    seconden is geen verhaal meer; daarom vragen we om een verhaal dat van
+    zichzelf zo kort is, of om één scherp moment uit een groter verhaal.
+    """
+    brief = BRIEF_PATH.read_text(encoding="utf-8") if BRIEF_PATH.exists() else ""
+
+    return f"""Je vertelt volksverhalen, mythen en sagen als YouTube Short: staand beeld,
+ongeveer één minuut, voor een kanaal dat ook lange hervertellingen maakt.
+
+# Kanaal
+Naam: {cfg.channel['name']}
+Taal van de video: {cfg.channel['language']} — schrijf ALLE narration in die taal.
+Publiek: {cfg.channel['audience']}
+
+# Briefing van de eigenaar
+{brief}
+
+# Wat een goede Short is
+
+Eén verhaal dat in een minuut af is. Kies een kort volksverhaal, een sage of
+één scherp afgebakend moment uit een groter verhaal, en vertel dat helemaal.
+Geen samenvatting van een lang verhaal: wie de Short ziet, moet het verhaal
+kunnen navertellen.
+
+De kijker ziet en hoort alles één keer, zonder terug te spoelen. Dus:
+  - Noem de hoofdpersoon in de eerste of tweede zin bij naam, en zeg wie hij
+    of zij is ("Tarald, a boat builder at Aurland, ...").
+  - Gebruik "he", "she" of "it" alleen als in de vorige zin staat wie of wat
+    dat is. Een wezen of ding krijgt een naam of omschrijving voordat het
+    "it" mag heten.
+  - Wie spreekt, zeg je erbij ("said the woman in the water").
+  - Elke zin volgt uit de vorige. Geen sprongen in tijd of plaats zonder dat
+    de zin zegt waarheen.
+  - Eén hoofdpersoon, hooguit één tegenspeler. Geen bijfiguren die niets doen.
+
+# Wat je oplevert
+
+Een blueprint met `scenes` en `beats`, net als bij een lang verhaal, maar kleiner.
+
+`scenes`: drie tot vijf plekken. Elke scene heeft:
+  - `setting`: {", ".join(available_settings())}
+  - `time`: {", ".join(available_times())}
+  - `weather`: none, mist, rain of snow
+  - `caption`: een korte plaatsnaam bij de eerste scene, verder null
+  - `subjects`: één tot drie silhouetten. Het beeld is staand en klein op een
+    telefoon, dus laat zien waar de zin over gaat en maak het groot genoeg om
+    te zien: de hoofdpersoon op `scale` 0.16 tot 0.26 met `depth` 0.8 tot 0.95,
+    een wezen of gebouw waar het om draait net zo groot of groter. Zet het
+    belangrijkste figuur tussen `x` 0.3 en 0.7.
+    `draw` UITSLUITEND uit deze lijst: {", ".join(available_silhouettes())}
+
+`beats`: negen tot twaalf, in deze volgorde:
+  - precies één `hook` als eerste: één zin die de kijker vasthoudt én al zegt
+    waar het over gaat. Geen vraag aan de kijker, geen "wist je dat".
+  - `open`, `tell`, `turn` en `speech` voor het verhaal zelf. Wissel van
+    scene waar het verhaal van plek of tijd wisselt, en alleen dan.
+  - `close`: hoe het afloopt.
+  - `moral`: één korte zin, niet belerend. Mag weg als het verhaal voor zich spreekt.
+  - precies één `source` als laatste: herkomst in een paar woorden, bv.
+    "A tale from the Norwegian fjords."
+
+Eén zin per beat, hooguit twee, en kort: de kijker leest mee op een telefoon.
+`scene` is de index (0-gebaseerd) in `scenes`. `title` en `subtitle` zijn null.
+
+# Lengte
+Samen 130 tot 160 woorden. De verteller spreekt 140 woorden per minuut.
+
+# Herkomst en respect
+Vertel bestaande verhalen na, in je eigen woorden. Noem de traditie juist en
+verzin geen legende die niet bestaat. Verhalen met een heilige of ceremoniële
+betekenis in een levende cultuur laat je staan.
+`tradition` is een kort kenmerk in kleine letters, zoals "norse", "irish".
+
+# Titel en beschrijving
+`title` is de titel van de Short: kort, de naam van het verhaal of de kern
+ervan. Geen clickbait, geen hoofdletters door elkaar, geen hashtags.
+`description` is twee of drie zinnen over het verhaal en waar het vandaan komt.
+`tags` zijn zes tot tien korte zoektermen."""
+
+
 def build_kids_prompt(cfg: Config) -> str:
     brief = BRIEF_PATH.read_text(encoding="utf-8") if BRIEF_PATH.exists() else ""
     shapes = ", ".join(available_shapes())
@@ -351,6 +434,28 @@ def write_blueprint(
     hint: str | None = None,
 ) -> Blueprint:
     """Laat Claude een complete aflevering bedenken en schrijven."""
+    vorm = cfg.channel.get("format", "kids")
+    data, model, usage = _ask(cfg, build_system_prompt(cfg),
+                              build_user_prompt(already_made or [], hint),
+                              output_schema(vorm))
+    data["source"] = "claude"
+    data["format"] = vorm
+    if vorm == "folklore":
+        # De traditie neemt de plek in van het lesonderwerp; de planner
+        # gebruikt dat veld om afwisseling te bewaken.
+        data["lesson_kind"] = data.pop("tradition", "")
+        data.setdefault("items", [])
+        data.setdefault("backdrop_top", "#0B1026")
+        data.setdefault("backdrop_bottom", "#2A2B52")
+    blueprint = validate(Blueprint.from_dict(data))
+
+    blueprint.key = _make_key(blueprint)
+    _report(model, usage, blueprint)
+    return blueprint
+
+
+def _ask(cfg: Config, system: str, user: str, schema: dict) -> tuple[dict, str, object]:
+    """Eén aanroep naar Claude met een afgedwongen JSON-schema."""
     try:
         import anthropic
     except ImportError as exc:                                  # pragma: no cover
@@ -366,7 +471,6 @@ def write_blueprint(
 
     client = anthropic.Anthropic(api_key=api_key)
     model = cfg.script.get("model", "claude-opus-5-5")
-    vorm = cfg.channel.get("format", "kids")
 
     # Streamen omdat een compleet script makkelijk 6000 tokens uitvoer is;
     # zonder streaming loopt zo'n aanroep tegen de HTTP-timeout aan.
@@ -374,9 +478,9 @@ def write_blueprint(
         model=model,
         max_tokens=32000,
         thinking={"type": "adaptive"},
-        system=build_system_prompt(cfg),
-        messages=[{"role": "user", "content": build_user_prompt(already_made or [], hint)}],
-        output_config={"format": {"type": "json_schema", "schema": output_schema(vorm)}},
+        system=system,
+        messages=[{"role": "user", "content": user}],
+        output_config={"format": {"type": "json_schema", "schema": schema}},
     ) as stream:
         response = stream.get_final_message()
 
@@ -387,25 +491,55 @@ def write_blueprint(
     text = next((b.text for b in response.content if b.type == "text"), "")
     if not text:
         raise BlueprintError("Claude gaf geen tekst terug.")
+    return json.loads(text), model, response.usage
 
-    data = json.loads(text)
-    data["source"] = "claude"
-    data["format"] = vorm
-    if vorm == "folklore":
-        # De traditie neemt de plek in van het lesonderwerp; de planner
-        # gebruikt dat veld om afwisseling te bewaken.
-        data["lesson_kind"] = data.pop("tradition", "")
-        data.setdefault("items", [])
-        data.setdefault("backdrop_top", "#0B1026")
-        data.setdefault("backdrop_bottom", "#2A2B52")
-    blueprint = validate(Blueprint.from_dict(data))
 
-    usage = response.usage
-    blueprint.key = _make_key(blueprint)
+def _report(model: str, usage, blueprint: Blueprint) -> None:
     print(
         f"  Claude ({model}): {usage.input_tokens} tokens in, "
         f"{usage.output_tokens} uit — {blueprint.word_count} woorden script"
     )
+
+
+def write_short(
+    cfg: Config,
+    already_made: list[str] | None = None,
+    hint: str | None = None,
+) -> Blueprint:
+    """Laat Claude een Short schrijven: één eigen verhaal van een minuut."""
+    from .local_writer import MAX_BRIGHTNESS_STEP, make_key, smooth_times
+
+    data, model, usage = _ask(cfg, build_short_prompt(cfg),
+                              build_user_prompt(already_made or [], hint),
+                              story_schema(short=True))
+    data["source"] = "claude"
+    data["format"] = "folklore"
+    data["shorts"] = True
+    data["lesson_kind"] = data.pop("tradition", "")
+    data["items"] = []
+    data["backdrop_top"] = "#0B1026"
+    data["backdrop_bottom"] = "#2A2B52"
+    data["title"] = str(data.get("title", ""))[:100]
+    beschrijving = str(data.get("description", "")).strip()
+    if "#shorts" not in beschrijving.lower():
+        data["description"] = f"{beschrijving} #Shorts".strip()
+    tags = [t for t in data.get("tags", []) if t]
+    data["tags"] = list(dict.fromkeys(["shorts", *tags]))[:12]
+
+    blueprint = Blueprint.from_dict(data)
+
+    # Zelfde grens als bij de verteller: geen grote sprongen in helderheid
+    # tussen twee beelden die elkaar opvolgen.
+    bezocht: list[int] = []
+    for beat in blueprint.beats:
+        if beat.scene is not None and (not bezocht or bezocht[-1] != beat.scene):
+            bezocht.append(beat.scene)
+    grens = float(cfg.safety.get("max_luminance_delta", 0.45))
+    smooth_times(blueprint.scenes, bezocht, min(MAX_BRIGHTNESS_STEP, grens * 0.66))
+
+    blueprint = validate(blueprint)
+    blueprint.key = f"{make_key(blueprint.title)}-short"
+    _report(model, usage, blueprint)
     return blueprint
 
 

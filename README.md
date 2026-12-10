@@ -187,7 +187,7 @@ koppeling voor nodig.
 
 Naast de lange verhalen maakt de studio staande video's van rond de minuut,
 voor YouTube Shorts, TikTok en Reels. Zelfde tekenwerk, zelfde stem, zelfde
-prijs — namelijk niets.
+prijs — zonder Claude-sleutel namelijk niets.
 
 ```bash
 ytauto short                    # schrijven en renderen in één keer
@@ -196,6 +196,12 @@ ytauto short --script-only      # eerst lezen, later pas renderen
 ```
 
 Op de bedieningspagina staat er een knop voor, onder de twee grote.
+
+**Wie de Short schrijft.** Staat er een Anthropic-sleutel, dan schrijft
+Claude hem: één eigen verhaal dat in een minuut af is, met de hoofdpersoon
+bij naam, zodat het te volgen is. Dat kost ongeveer een paar cent per Short.
+Zonder sleutel, of als Claude niet bereikbaar is, schrijft de ingebouwde
+verteller hem gratis uit de verhalenbank.
 
 **Wat er anders is aan een Short.** Niet de lengte alleen. Een verhaal van
 tien minuten mag rustig beginnen; een Short die rustig begint wordt
