@@ -25,7 +25,7 @@ dependencies = [
 # studio nog steeds, alleen met de teststem. start.command doet daarom eerst
 # een poging met [voice] en anders zonder.
 [project.optional-dependencies]
-voice = ["piper-tts>=1.6"]
+voice = ["kokoro-onnx>=0.4", "piper-tts>=1.6"]
 
 [project.scripts]
 ytauto = "ytauto.cli:main"

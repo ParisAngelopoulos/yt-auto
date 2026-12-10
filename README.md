@@ -5,9 +5,9 @@ Een verhaal wordt gekozen en herteld, een stem vertelt het voor, de
 landschappen worden getekend, en YouTube krijgt de video binnen.
 
 **Alles werkt gratis.** Zonder sleutels schrijft de ingebouwde verteller het
-verhaal en spreekt Piper het in — allebei op je eigen computer, zonder
+verhaal en spreekt Kokoro het in — allebei op je eigen computer, zonder
 account, zonder limiet. Een sleutel koopt kwaliteit, geen werking: met Claude
-worden de verhalen beter bedacht en met ElevenLabs klinkt de stem natuurlijker.
+worden de verhalen beter bedacht en met ElevenLabs kun je nog meer stemmen kiezen.
 Zie [Gratis draaien](#gratis-draaien).
 
 De pipeline kan twee niches aan. Welke er draait staat in één regel
@@ -88,7 +88,7 @@ studio. De volgende keer: weer dubbelklikken.
 
 Klik op **Schrijf het script** en daarna op **Maak de video**. Je hoeft niets
 in te vullen en er wordt niets afgeschreven: de ingebouwde verteller schrijft
-het verhaal en Piper spreekt het in. Wat eruit komt is een complete video die
+het verhaal en Kokoro spreekt het in. Wat eruit komt is een complete video die
 je kunt uploaden.
 
 Bovenaan de pagina staat in één regel wie er schrijft, wie er inspreekt en of
@@ -132,22 +132,27 @@ schrijft de ingebouwde verteller het verhaal en merk je er niets van.
 
 ### De stem
 
-`tts.provider` staat op `piper`. [Piper](https://github.com/OHF-Voice/piper1-gpl)
-is een stemmodel dat op je eigen computer draait: geen sleutel, geen tegoed,
-geen limiet op het aantal tekens. Het model wordt bij de eerste video eenmalig
-opgehaald (ongeveer 60 MB) en werkt daarna zonder internet.
+`tts.provider` staat op `kokoro`. [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M)
+is een klein, nieuw stemmodel dat op je eigen computer draait en natuurlijk
+klinkt: geen sleutel, geen tegoed, geen limiet op het aantal tekens. Ook bij
+een video en twee Shorts per dag kost het niets. Het model valt onder de
+Apache-2.0-licentie, dus je mag er geld mee verdienen op YouTube. Het wordt bij
+de eerste video eenmalig opgehaald (ongeveer 350 MB) en werkt daarna zonder
+internet. Inspreken gaat ongeveer vijf keer sneller dan afspelen.
+
+De stem kies je met `tts.kokoro_voice`; standaard is dat `af_heart`, een warme
+Amerikaanse vrouwenstem. De eerste letter is de uitspraak (`a` Amerikaans, `b`
+Brits), de tweede man (`m`) of vrouw (`f`). Is Kokoro niet geïnstalleerd, dan
+valt de studio terug op [Piper](https://github.com/OHF-Voice/piper1-gpl): ook
+gratis, maar vlakker. Die kies je ook zelf met `provider: piper`.
 
 ```bash
 ytauto voice              # welke stem staat ingesteld, en welke er nog meer zijn
 ytauto voice --download   # het model nu alvast ophalen
 ytauto voice --test       # een proefzin inspreken en beluisteren
 ytauto voice "In 1847, Aoife walked to St. Kilda."   # je eigen zin inspreken
-ytauto voice --compare    # dezelfde zin in elke Engelse stem, in out/stemmen/
+ytauto voice --compare    # dezelfde zin in elke voorgestelde stem, in out/stemmen/
 ```
-
-Een andere stem kiezen: zet de naam bij `tts.voice_model` in `channel.yaml`.
-Alle stemmen zijn eerst te beluisteren op
-[rhasspy.github.io/piper-samples](https://rhasspy.github.io/piper-samples).
 
 Twee dingen maken de gratis stem beter dan het kale model:
 
@@ -160,14 +165,15 @@ Twee dingen maken de gratis stem beter dan het kale model:
   `ytauto voice "jouw zin"` zien. De ondertitels houden de tekst zoals hij er
   staat.
 - **Nabewerking.** Elke zin gaat door een keten zoals een geluidstechnicus die
-  op een voice-over zet: rommel eruit, wat warmte en presentie erbij, scherpe
-  s-klanken getemd, zachte compressie en een begrenzer. Uitzetten met
+  op een voice-over zet: rommel eruit, scherpe s-klanken getemd, zachte
+  compressie en een begrenzer. Piper krijgt daarbij nog wat warmte en
+  presentie, omdat dat model dunner klinkt. Uitzetten met
   `enhance: false` onder `tts`. Een ffmpeg zonder die filters valt vanzelf
   terug op de kale stem.
 
 ### Wat kost dan nog wel iets
 
-Niets, zolang je bij `auto` en `piper` blijft. Zet je een Anthropic-sleutel
+Niets, zolang je bij `auto` en `kokoro` blijft. Zet je een Anthropic-sleutel
 in `.env`, dan gebruikt `auto` die vanaf dat moment wel — dat is de enige
 manier waarop er iets afgeschreven kan worden. Wil je dat uitsluiten, zet
 `script.provider` dan op `local` of `ollama`.
@@ -285,7 +291,7 @@ laatste kolom.
 | Waarvoor | Zonder sleutel gebeurt dit | Waar je hem haalt | Wat je ervoor krijgt |
 |---|---|---|---|
 | Claude — schrijft de scripts | de ingebouwde verteller schrijft | [console.anthropic.com](https://console.anthropic.com/settings/keys) | verhalen die echt bedacht zijn, ± €0,15 per stuk |
-| ElevenLabs — spreekt in | Piper spreekt in, lokaal | [elevenlabs.io](https://elevenlabs.io/app/settings/api-keys) → Settings → API Keys | een natuurlijkere stem, zie hieronder |
+| ElevenLabs — spreekt in | Kokoro spreekt in, lokaal | [elevenlabs.io](https://elevenlabs.io/app/settings/api-keys) → Settings → API Keys | een natuurlijkere stem, zie hieronder |
 | YouTube — publiceert | je zet de mp4 zelf op YouTube | `python scripts/get_youtube_token.py` | de studio uploadt zelf, gratis |
 
 Vul ze in op de pagina zelf, onder **Sleutels instellen**. Je plakt ze, klikt
@@ -413,8 +419,8 @@ shorts:
   height: 1920
   captions: true                # tekst in beeld
 tts:
-  provider: piper               # piper (gratis) | elevenlabs | offline
-  voice_model: en_GB-alan-medium
+  provider: kokoro              # kokoro (gratis) | piper (gratis) | elevenlabs | offline
+  kokoro_voice: af_heart
   enhance: true                 # nabewerking van de stem
 publish:
   privacy_status: public        # zet op 'unlisted' zolang je nog meekijkt
@@ -533,7 +539,7 @@ database wordt bijgewerkt zonder dat er een rij verloren gaat.
 config/brief.md ─┐   Claude / Ollama / de eigen verteller
                  ├─►         │                 ┌──► scenes ──► PNG's ──┐
 tales.yaml ──────┘         blueprint ──────────┤                       ├─► ffmpeg ──► video.mp4
-                  (verhaal, scenes, tekst)     ├── Piper / ElevenLabs ─┤
+                  (verhaal, scenes, tekst)     ├── Kokoro / ElevenLabs ┤
                                                └── muzieksynth ──► wav ┘
 ```
 
@@ -662,7 +668,7 @@ kan.
 | Windows: Python niet gevonden | Opnieuw installeren met het vinkje bij "Add Python to PATH" |
 | `claude niet beschikbaar` | Geen `ANTHROPIC_API_KEY`. Dit is geen fout: de ingebouwde verteller neemt het over |
 | `ollama niet beschikbaar` | Ollama draait niet. Ook geen fout; het is optioneel |
-| De stem klinkt als een robot | `piper-tts` is niet geïnstalleerd. `pip install -e ".[voice]"` in de projectmap |
+| De stem klinkt als een robot | `kokoro-onnx` en `piper-tts` zijn niet geïnstalleerd. `pip install -e ".[voice]"` in de projectmap |
 | `De stem kon niet opgehaald worden` | Eenmalige download van het stemmodel; controleer je verbinding en probeer `ytauto voice --download` |
 | `ElevenLabs weigert de sleutel (401)` | Sleutel verlopen of verkeerd gekopieerd |
 | `Weeklimiet bereikt` | Werkt zoals bedoeld. Verhoog `publish.max_per_week` als je echt sneller wilt |
@@ -680,7 +686,7 @@ Tests draaien: `pytest -q`
 
 ```
 state/           episodes.db — al je scripts, in SQL
-assets/voices/   het stemmodel van Piper (niet in git, wordt opgehaald)
+assets/voices/   de stemmodellen van Kokoro en Piper (niet in git, worden opgehaald)
 start.command    dubbelklikken op macOS/Linux
 start.bat        dubbelklikken op Windows
 config/          brief.md, channel.yaml, tales.yaml, journeys.yaml  ← hier stuur je
@@ -688,7 +694,7 @@ src/ytauto/
   scripting/     de drie schrijvers, de verhalenbank en het blueprint-contract
   render/        landschappen, silhouetten, zeewezens, de waterkolom, thumbnail
   audio/         muzieksynthesizer
-  tts/           Piper (gratis), ElevenLabs en de teststem
+  tts/           Kokoro en Piper (gratis), ElevenLabs en de teststem
   video/         ffmpeg-montage
   youtube/       upload
   ui/            bedieningspagina
