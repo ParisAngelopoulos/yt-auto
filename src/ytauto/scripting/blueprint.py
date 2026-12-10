@@ -150,6 +150,9 @@ class Blueprint:
     format: str = "kids"            # kids | folklore
     shorts: bool = False            # staand beeld, kort, eigen tempo
     scenes: list[StoryScene] = field(default_factory=list)
+    genre: str = "folklore"         # folklore | mystery | facts
+    thumbnail_text: str = ""        # twee tot vier woorden voor de thumbnail
+    thumbnail_picture: str = ""     # wat er op de thumbnail te zien is (Engels)
 
     # -- opslag --
 
@@ -173,6 +176,9 @@ class Blueprint:
             format=data.get("format", "kids"),
             shorts=bool(data.get("shorts", False)),
             scenes=[StoryScene(**sc) for sc in data.get("scenes", [])],
+            genre=data.get("genre") or "folklore",
+            thumbnail_text=data.get("thumbnail_text") or "",
+            thumbnail_picture=data.get("thumbnail_picture") or "",
         )
 
     @classmethod

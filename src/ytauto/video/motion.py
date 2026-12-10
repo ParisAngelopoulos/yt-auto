@@ -36,10 +36,11 @@ import subprocess
 from concurrent.futures import ProcessPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageStat
 
 from ..config import Config
 from ..media import ffmpeg_bin
@@ -619,6 +620,47 @@ def draw_kinetic_caption(frame: Image.Image, text: str, start: float, end: float
             x += breedte + spatie
 
 
+@lru_cache(maxsize=16)
+def _backdrop_mask(breedte: int, hoogte: int, rand_x: int, rand_y: int) -> Image.Image:
+    """Een afgeronde vlek ter grootte van de tekst, met een zachte rand eromheen."""
+    masker = Image.new("L", (breedte, hoogte), 0)
+    binnen = [rand_x, rand_y, breedte - rand_x, hoogte - rand_y]
+    ImageDraw.Draw(masker).rounded_rectangle(binnen, radius=max(1, (hoogte - 2 * rand_y) // 2),
+                                             fill=255)
+    return masker.filter(ImageFilter.GaussianBlur(rand_y * 0.5))
+
+
+def text_backdrop(frame: Image.Image, box: tuple[float, float, float, float], f: float) -> None:
+    """Een zachte donkere waas achter tekst, alleen als de ondergrond licht is.
+
+    `box` is waar de tekst staat; de waas loopt daar zacht buiten uit. Witte
+    letters op een sneeuwvlakte of een bleke lucht zijn anders onleesbaar
+    (de titel van de Baychimo-test). Op een donker beeld blijft hij weg.
+    """
+    w, h = frame.size
+    if f <= 0:
+        return
+    tx0, ty0, tx1, ty1 = (max(0, int(box[0])), max(0, int(box[1])),
+                          min(w, int(box[2])), min(h, int(box[3])))
+    if tx1 - tx0 < 8 or ty1 - ty0 < 8:
+        return
+    stuk = frame.crop((tx0, ty0, tx1, ty1)).convert("L").resize((24, 6))
+    licht = ImageStat.Stat(stuk).mean[0] / 255
+    sterkte = clamp((licht - 0.22) / 0.45) * 0.72 * clamp(f)
+    if sterkte < 0.02:
+        return
+    rand_y = max(12, int((ty1 - ty0) * 0.55))
+    rand_x = int(rand_y * 1.2)
+    x0, y0 = tx0 - rand_x, ty0 - rand_y
+    masker = _backdrop_mask(tx1 - tx0 + 2 * rand_x, ty1 - ty0 + 2 * rand_y, rand_x, rand_y)
+    masker = masker.point(lambda v: int(v * sterkte))
+    laag = Image.new("RGBA", masker.size, (4, 6, 12, 0))
+    laag.putalpha(masker)
+    # Deels buiten beeld mag: dan valt dat stuk gewoon weg.
+    frame.alpha_composite(laag.crop((max(0, -x0), max(0, -y0), masker.width, masker.height)),
+                          (max(0, x0), max(0, y0)))
+
+
 def draw_animated_title(frame: Image.Image, title: str, subtitle: str, t: float) -> None:
     """De titel bouwt zich letter voor letter op, daarna groeit de lijn eronder."""
     w, h = frame.size
@@ -634,6 +676,12 @@ def draw_animated_title(frame: Image.Image, title: str, subtitle: str, t: float)
     y = h * (0.44 if subtitle else 0.48)
     breedte = d.textlength(letters, font=font)
     x = w / 2 - breedte / 2
+    # Eerst de waas, dan pas de letters erop.
+    onder = y + grootte * (1.85 if subtitle else 1.05)
+    text_backdrop(frame, (x - grootte * 0.3, y - grootte * 0.6, x + breedte + grootte * 0.3,
+                          onder), ease_out(t / 0.6))
+    d = ImageDraw.Draw(frame, "RGBA")
+    rand = max(1, grootte // 45)
     zichtbaar = [ch for ch in letters if ch != " "]
     vertraging = min(0.06, 1.1 / max(1, len(zichtbaar)))
     n = 0
@@ -648,7 +696,8 @@ def draw_animated_title(frame: Image.Image, title: str, subtitle: str, t: float)
         dy = (1 - f) * grootte * 0.35
         a = int(255 * f)
         d.text((lx, y + dy + 3), ch, font=font, anchor="lm", fill=(0, 0, 0, int(a * 0.45)))
-        d.text((lx, y + dy), ch, font=font, anchor="lm", fill=(242, 236, 222, a))
+        d.text((lx, y + dy), ch, font=font, anchor="lm", fill=(242, 236, 222, a),
+               stroke_width=rand, stroke_fill=(0, 0, 0, int(a * 0.55)))
 
     lijn = ease_in_out((t - 0.15 - n * vertraging) / 0.8)
     if lijn > 0:
@@ -660,7 +709,8 @@ def draw_animated_title(frame: Image.Image, title: str, subtitle: str, t: float)
             if sf > 0:
                 sub = load_font(int(grootte * 0.42), "EBGaramond-Italic", 400)
                 d.text((w / 2, ly + grootte * 0.62 + (1 - sf) * 10), subtitle, font=sub,
-                       anchor="mm", fill=(220, 210, 192, int(225 * sf)))
+                       anchor="mm", fill=(226, 218, 200, int(235 * sf)),
+                       stroke_width=1, stroke_fill=(0, 0, 0, int(140 * sf)))
 
 
 def draw_place_caption(frame: Image.Image, text: str, t: float) -> None:
@@ -674,6 +724,10 @@ def draw_place_caption(frame: Image.Image, text: str, t: float) -> None:
     font = load_font(int(min(h * 0.040, w * 0.058)), "EBGaramond-Italic", 400)
     y = h * (0.22 if staand else 0.88) + (1 - f) * h * 0.012
     a = int(230 * f)
+    breedte_tekst = d.textlength(text, font=font)
+    text_backdrop(frame, (w / 2 - breedte_tekst * 0.55, y - font.size * 0.6,
+                          w / 2 + breedte_tekst * 0.55, y + font.size * 0.9), f)
+    d = ImageDraw.Draw(frame, "RGBA")
     d.text((w / 2, y + 2), text, font=font, anchor="mm", fill=(0, 0, 0, int(a * 0.55)))
     d.text((w / 2, y), text, font=font, anchor="mm", fill=(232, 224, 206, a))
     breedte = d.textlength(text, font=font) * 0.5 * f

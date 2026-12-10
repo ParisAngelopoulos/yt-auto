@@ -8,6 +8,7 @@ daarna pas de video laten maken.
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,10 +17,10 @@ from typing import Callable
 from .config import ROOT, Config
 from .planner import NothingToDo, check_rate_limit, pick_next
 from .render.thumbnail import build_thumbnail
-from .safety import SafetyReport, check_blueprint, check_frames
+from .safety import SafetyReport, check_blueprint
 from .scripting.blueprint import Blueprint
 from .db import Store
-from .video.assemble import assemble, probe_duration
+from .video.assemble import THUMBNAIL_SOURCE, assemble, probe_duration
 
 OUT_DIR = ROOT / "out"
 CURRENT = OUT_DIR / "current.json"
@@ -102,6 +103,22 @@ def resolve_script_provider(cfg: Config) -> str:
 PAID_PROVIDERS = {"claude"}
 
 
+def plan_genre(cfg: Config, store: Store, kind: str) -> tuple[str, str]:
+    """Welke soort er nu aan de beurt is, en wat Claude van eerdere cijfers leert."""
+    from .scripting.genres import GENRES, choose_genre, feedback_lines, last_genre
+
+    if cfg.channel.get("format", "kids") != "folklore":
+        return "folklore", ""
+    online = store.published_videos()
+    gevraagd = os.getenv("YTAUTO_GENRE", "").strip().lower()
+    if gevraagd in GENRES and not (gevraagd == "facts" and kind == "video"):
+        soort = gevraagd                      # met de hand gekozen in de workflow
+    else:
+        soort = choose_genre(cfg, kind, online, last=last_genre(store.all_episodes(), kind))
+    print(f"  soort: {soort}")
+    return soort, feedback_lines(online, kind)
+
+
 def _write_with(cfg: Config, provider: str, store: Store,
                 hint: str | None) -> Blueprint:
     """Laat één schrijver het proberen. Kan hij niet, dan volgt de volgende."""
@@ -109,7 +126,8 @@ def _write_with(cfg: Config, provider: str, store: Store,
         from .scripting.claude_writer import write_blueprint as claude_write
 
         made = [row["title"] for row in store.all_episodes()]
-        return claude_write(cfg, already_made=made, hint=hint)
+        soort, lessen = plan_genre(cfg, store, "video")
+        return claude_write(cfg, already_made=made, hint=hint, genre=soort, feedback=lessen)
 
     if provider == "ollama":
         from .scripting.ollama_writer import write_blueprint as ollama_write
@@ -267,7 +285,9 @@ def make_short(cfg: Config, hint: str | None = None,
 
         try:
             made = [row["title"] for row in store.all_episodes()]
-            blueprint = claude_short(staand, already_made=made, hint=hint)
+            soort, lessen = plan_genre(cfg, store, "short")
+            blueprint = claude_short(staand, already_made=made, hint=hint,
+                                     genre=soort, feedback=lessen)
             if blueprint.key in store.taken_keys():
                 blueprint.key = f"{blueprint.key}-{len(made) + 1}"
             report = check_blueprint(staand, blueprint)
@@ -357,14 +377,13 @@ def make_video(cfg: Config, episode: Episode, progress: Progress = _noop) -> Epi
         # shorts_config is herhaalbaar: twee keer toepassen geeft hetzelfde.
         cfg = shorts_config(cfg)
     seed = episode_seed(episode.blueprint.key)
+    # assemble keurt het beeld zelf af (flitscontrole) voordat hij rendert.
     video, planned = assemble(cfg, episode.blueprint, episode.workdir,
                               seed=seed, progress=progress)
 
-    frame_report = check_frames(cfg, episode.workdir / "frames")
-    if not frame_report.ok:
-        raise ValueError("Beeld afgekeurd:\n" + frame_report.summary())
-
-    build_thumbnail(episode.blueprint, episode.thumbnail_path)
+    omslag = episode.workdir / THUMBNAIL_SOURCE
+    build_thumbnail(episode.blueprint, episode.thumbnail_path,
+                    background=omslag if omslag.exists() else None)
 
     Store().mark_produced(episode.blueprint.key, probe_duration(video))
     return episode
@@ -442,10 +461,13 @@ def open_episode(key: str, store: Store | None = None) -> Episode | None:
 def run_once(cfg: Config, progress: Progress = _noop, do_publish: bool = True) -> dict:
     """Volautomatisch: bedenk, schrijf, maak en publiceer. Voor de planner."""
     store = Store()
-    try:
-        check_rate_limit(cfg, store)
-    except NothingToDo as exc:
-        return {"status": "skipped", "reason": str(exc)}
+    # Alleen remmen als er echt geüpload wordt: een testrun zonder upload
+    # moet altijd een video opleveren.
+    if do_publish:
+        try:
+            check_rate_limit(cfg, store)
+        except NothingToDo as exc:
+            return {"status": "skipped", "reason": str(exc)}
 
     episode = make_script(cfg, store=store)
     progress("script klaar", 0.05)
