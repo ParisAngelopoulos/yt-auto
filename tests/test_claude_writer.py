@@ -231,3 +231,122 @@ def test_weigering_geeft_een_leesbare_fout(monkeypatch, kids_cfg):
     cfg.secrets.anthropic_api_key = "test-sleutel"
     with pytest.raises(Exception, match="wees het verzoek af"):
         claude_writer.write_blueprint(cfg)
+
+
+# ---------------------------------------------------------------------------
+#  Shorts door Claude
+# ---------------------------------------------------------------------------
+
+
+def short_van_claude() -> dict:
+    return {
+        "idea": "The drowned bell of Aurland",
+        "title": "The Bell Under Aurland Fjord",
+        "description": "A Norwegian tale of a church bell that sank in the fjord.",
+        "tags": ["norse folklore", "fjord legend"],
+        "tradition": "norse",
+        "scenes": [
+            {"setting": "lake", "time": "dusk", "weather": "none", "caption": "Aurland",
+             "subjects": [{"draw": "man", "x": 0.5, "scale": 0.2, "depth": 0.9}]},
+            {"setting": "lake", "time": "night", "weather": "mist", "caption": None,
+             "subjects": [{"draw": "rowboat", "x": 0.5, "scale": 0.12, "depth": 0.85}]},
+        ],
+        "beats": [
+            {"mode": "hook", "narration": "Tarald rowed out to prove the bell was a lie.",
+             "scene": 0, "title": None, "subtitle": None},
+            {"mode": "tell", "narration": "Tarald was a boat builder at Aurland.",
+             "scene": 0, "title": None, "subtitle": None},
+            {"mode": "turn", "narration": "Under the boat, the bell began to ring.",
+             "scene": 1, "title": None, "subtitle": None},
+            {"mode": "close", "narration": "He rowed home and never mocked it again.",
+             "scene": 1, "title": None, "subtitle": None},
+            {"mode": "source", "narration": "A tale from the Norwegian fjords.",
+             "scene": 1, "title": None, "subtitle": None},
+        ],
+    }
+
+
+def _nep_claude(monkeypatch, antwoord: dict, gebruikt: dict):
+    @dataclass
+    class Blok:
+        type: str
+        text: str
+
+    class Antwoord:
+        content = [Blok("text", json.dumps(antwoord))]
+        stop_reason = "end_turn"
+        stop_details = None
+
+        class usage:
+            input_tokens = 2000
+            output_tokens = 900
+
+    class Stream:
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def get_final_message(self): return Antwoord()
+
+    class Messages:
+        def stream(self, **kwargs):
+            gebruikt.update(kwargs)
+            return Stream()
+
+    class NepClient:
+        def __init__(self, api_key=None): self.messages = Messages()
+
+    monkeypatch.setattr("anthropic.Anthropic", NepClient)
+
+
+def test_claude_schrijft_een_short_als_eigen_verhaal(monkeypatch, story_cfg):
+    gebruikt: dict = {}
+    _nep_claude(monkeypatch, short_van_claude(), gebruikt)
+    story_cfg.secrets.anthropic_api_key = "test-sleutel"
+
+    bp = claude_writer.write_short(story_cfg, already_made=["The Snow Maiden"])
+
+    assert bp.shorts is True and bp.source == "claude"
+    assert bp.key == "the-bell-under-aurland-fjord-short"
+    assert bp.beats[0].mode == "hook" and bp.beats[-1].mode == "source"
+    assert bp.description.endswith("#Shorts") and bp.tags[0] == "shorts"
+    assert bp.lesson_kind == "norse"
+    # Het schema laat alleen de korte beats toe, en de prompt vraagt om een
+    # verhaal dat te volgen is, niet om een samenvatting.
+    modes = gebruikt["output_config"]["format"]["schema"]["properties"]["beats"]["items"]
+    assert "hook" in modes["properties"]["mode"]["enum"]
+    assert "title" not in modes["properties"]["mode"]["enum"]
+    assert "bij naam" in gebruikt["system"]
+    assert "The Snow Maiden" in gebruikt["messages"][0]["content"]
+
+
+def test_make_short_gebruikt_claude_als_er_een_sleutel_is(monkeypatch, story_cfg, tmp_path):
+    from ytauto import pipeline
+    from ytauto.db import Store
+
+    _nep_claude(monkeypatch, short_van_claude(), {})
+    monkeypatch.setattr(pipeline, "OUT_DIR", tmp_path / "out")
+    monkeypatch.setattr(pipeline, "set_current", lambda key: None)
+    monkeypatch.setattr(pipeline, "resolve_script_provider", lambda cfg: "claude")
+    story_cfg.secrets.anthropic_api_key = "test-sleutel"
+
+    _, episode = pipeline.make_short(story_cfg, store=Store(tmp_path / "db.sqlite"))
+    assert episode.blueprint.source == "claude"
+    assert episode.blueprint.shorts is True
+
+
+def test_make_short_valt_terug_op_de_verteller(monkeypatch, story_cfg, tmp_path):
+    """Geen tegoed of een storing bij Claude mag geen Short kosten."""
+    from ytauto import pipeline
+    from ytauto.db import Store
+    from ytauto.scripting import claude_writer as cw
+
+    def kapot(*args, **kwargs):
+        raise cw.WriterUnavailable("geen tegoed")
+
+    monkeypatch.setattr(cw, "write_short", kapot)
+    monkeypatch.setattr(pipeline, "OUT_DIR", tmp_path / "out")
+    monkeypatch.setattr(pipeline, "set_current", lambda key: None)
+    monkeypatch.setattr(pipeline, "resolve_script_provider", lambda cfg: "claude")
+
+    _, episode = pipeline.make_short(story_cfg, store=Store(tmp_path / "db.sqlite"))
+    assert episode.blueprint.source == "local"
+    assert episode.blueprint.shorts is True

@@ -1,5 +1,231 @@
 [
   {
+    "idea": "The Chinese parable of the old man at the frontier (Sai Weng) who lost his horse: each piece of luck turns into its opposite, and he never says which is which.",
+    "title": "The Old Man Who Lost His Horse",
+    "description": "An old man on China's northern frontier loses his horse, gains a stallion, and watches his son fall. Each time, he refuses to call it good or bad. This parable comes from the Huainanzi, a Chinese text compiled in the second century BC. #Shorts",
+    "tags": [
+      "shorts",
+      "chinese folklore",
+      "sai weng",
+      "huainanzi",
+      "chinese parable",
+      "old man lost his horse",
+      "folk tale",
+      "storytelling",
+      "myth and legend"
+    ],
+    "lesson_kind": "chinese",
+    "backdrop_top": "#0B1026",
+    "backdrop_bottom": "#2A2B52",
+    "items": [],
+    "beats": [
+      {
+        "mode": "hook",
+        "narration": "An old man on the northern frontier lost his only horse, and the neighbours came to say they were sorry.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "open",
+        "narration": "He lived by the border wall of China, where the grass ran north into the steppe.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "speech",
+        "narration": "\"Who knows,\" said the old man. \"This may be good fortune.\"",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "tell",
+        "narration": "Months later the horse came home, leading a fine wild stallion from the north.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "speech",
+        "narration": "The neighbours came to congratulate him. \"Who knows,\" said the old man. \"This may be trouble.\"",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "tell",
+        "narration": "His son rode the stallion every day, until one morning it threw him and broke his leg.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "speech",
+        "narration": "The neighbours came to grieve. \"Who knows,\" said the old man.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "turn",
+        "narration": "A year later, raiders crossed the border, and every able young man was sent to fight.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "close",
+        "narration": "Nine in ten of them did not come back. The son, limping, stayed home with his father.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4
+      },
+      {
+        "mode": "moral",
+        "narration": "The neighbours, by then, had learned to wait before visiting.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4
+      },
+      {
+        "mode": "source",
+        "narration": "From the Huainanzi, China, second century BC.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4
+      }
+    ],
+    "source": "claude",
+    "key": "the-old-man-who-lost-his-horse-short",
+    "format": "folklore",
+    "shorts": true,
+    "scenes": [
+      {
+        "setting": "plain",
+        "time": "overcast",
+        "weather": "none",
+        "caption": "The northern frontier",
+        "subjects": [
+          {
+            "draw": "man",
+            "x": 0.45,
+            "scale": 0.22,
+            "depth": 0.9
+          },
+          {
+            "draw": "tower",
+            "x": 0.78,
+            "scale": 0.3,
+            "depth": 0.6
+          }
+        ]
+      },
+      {
+        "setting": "plain",
+        "time": "dawn",
+        "weather": "mist",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "horse",
+            "x": 0.4,
+            "scale": 0.22,
+            "depth": 0.88
+          },
+          {
+            "draw": "horse",
+            "x": 0.62,
+            "scale": 0.25,
+            "depth": 0.85
+          }
+        ]
+      },
+      {
+        "setting": "hills",
+        "time": "day",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "rider",
+            "x": 0.5,
+            "scale": 0.24,
+            "depth": 0.9
+          }
+        ]
+      },
+      {
+        "setting": "plain",
+        "time": "dusk",
+        "weather": "rain",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "rider",
+            "x": 0.35,
+            "scale": 0.18,
+            "depth": 0.85
+          },
+          {
+            "draw": "rider",
+            "x": 0.6,
+            "scale": 0.2,
+            "depth": 0.88
+          },
+          {
+            "draw": "tower",
+            "x": 0.85,
+            "scale": 0.26,
+            "depth": 0.6
+          }
+        ]
+      },
+      {
+        "setting": "village",
+        "time": "dusk",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "man",
+            "x": 0.42,
+            "scale": 0.22,
+            "depth": 0.9
+          },
+          {
+            "draw": "man",
+            "x": 0.58,
+            "scale": 0.2,
+            "depth": 0.88
+          },
+          {
+            "draw": "cottage",
+            "x": 0.8,
+            "scale": 0.28,
+            "depth": 0.65
+          }
+        ]
+      }
+    ],
+    "status": "produced",
+    "video_id": null,
+    "created_at": "2026-12-10T11:30:55+00:00",
+    "published_at": null
+  },
+  {
     "idea": "Een verdronken dorp onder het water, en een klok die nog luidt (Norway) — Short",
     "title": "The Night the Water Came to Aurland",
     "description": "There was a village where the fjord is now, and on certain nights you can still hear its bell. Tarald went out to find out why. Versions of it are told across Norway. Retold here in our own words. #Shorts",
