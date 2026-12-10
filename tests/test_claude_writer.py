@@ -350,3 +350,20 @@ def test_make_short_valt_terug_op_de_verteller(monkeypatch, story_cfg, tmp_path)
     _, episode = pipeline.make_short(story_cfg, store=Store(tmp_path / "db.sqlite"))
     assert episode.blueprint.source == "local"
     assert episode.blueprint.shorts is True
+
+
+def test_een_afgekeurde_claude_short_gaat_naar_de_verteller(monkeypatch, story_cfg, tmp_path):
+    """Eén woord op de merkenlijst mag niet de hele run laten vastlopen."""
+    from ytauto import pipeline
+    from ytauto.db import Store
+
+    afgekeurd = short_van_claude()
+    afgekeurd["beats"][2]["narration"] = "Elsa from Disney sang under the boat."
+    _nep_claude(monkeypatch, afgekeurd, {})
+    monkeypatch.setattr(pipeline, "OUT_DIR", tmp_path / "out")
+    monkeypatch.setattr(pipeline, "set_current", lambda key: None)
+    monkeypatch.setattr(pipeline, "resolve_script_provider", lambda cfg: "claude")
+    story_cfg.secrets.anthropic_api_key = "test-sleutel"
+
+    _, episode = pipeline.make_short(story_cfg, store=Store(tmp_path / "db.sqlite"))
+    assert episode.blueprint.source == "local"
