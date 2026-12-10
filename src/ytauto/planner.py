@@ -76,8 +76,13 @@ def all_candidates(cfg: Config) -> list[EpisodePlan]:
     return plans
 
 
-def check_rate_limit(cfg: Config, store: Store) -> None:
-    """Blokkeert publiceren als het tempo boven de ingestelde rem uitkomt."""
+def check_rate_limit(cfg: Config, store: Store, shorts: bool | None = None) -> None:
+    """Blokkeert publiceren als het tempo boven de ingestelde rem uitkomt.
+
+    De weeklimiet telt alles. De tussentijd geldt per soort als `shorts` is
+    opgegeven: een Short en een lange video vlak na elkaar is gewoon, twee
+    Shorts of twee video's vlak na elkaar niet.
+    """
     max_per_week = int(cfg.publish.get("max_per_week", 4))
     min_hours = float(cfg.publish.get("min_hours_between", 24))
 
@@ -88,17 +93,18 @@ def check_rate_limit(cfg: Config, store: Store) -> None:
             "Verhoog publish.max_per_week als je sneller wilt."
         )
 
-    hours = store.hours_since_last_publish()
+    hours = store.hours_since_last_publish(shorts=shorts)
     if hours is not None and hours < min_hours:
+        vorige = {None: "upload", True: "Short", False: "video"}[shorts]
         raise NothingToDo(
-            f"Nog maar {hours:.1f} uur sinds de vorige upload "
+            f"Nog maar {hours:.1f} uur sinds de vorige {vorige} "
             f"(minimum is {min_hours:.0f} uur)."
         )
 
 
 def pick_next(cfg: Config, store: Store, *, enforce_rate_limit: bool = True) -> EpisodePlan:
     if enforce_rate_limit:
-        check_rate_limit(cfg, store)
+        check_rate_limit(cfg, store, shorts=False)
 
     taken = store.taken_keys()
     available = [p for p in all_candidates(cfg) if p.key not in taken]

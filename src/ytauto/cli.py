@@ -70,7 +70,7 @@ def cmd_short(args) -> int:
             args.publish = False
         else:
             try:
-                check_rate_limit(cfg, Store())
+                check_rate_limit(cfg, Store(), shorts=True)
             except NothingToDo as exc:
                 print(f"  Overgeslagen: {exc}")
                 return 0

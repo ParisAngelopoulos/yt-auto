@@ -379,11 +379,15 @@ class Store:
                 "AND published_at >= ?", (grens,),
             ).fetchone()[0])
 
-    def hours_since_last_publish(self) -> float | None:
+    def hours_since_last_publish(self, shorts: bool | None = None) -> float | None:
+        """Uren sinds de laatste upload; met `shorts` alleen van die soort."""
+        sql = "SELECT MAX(published_at) AS last FROM episodes WHERE published_at IS NOT NULL"
+        args: tuple = ()
+        if shorts is not None:
+            sql += " AND shorts = ?"
+            args = (int(shorts),)
         with connect(self.db_path) as conn:
-            rij = conn.execute(
-                "SELECT MAX(published_at) AS last FROM episodes WHERE published_at IS NOT NULL"
-            ).fetchone()
+            rij = conn.execute(sql, args).fetchone()
         if not rij or not rij["last"]:
             return None
         laatst = datetime.fromisoformat(rij["last"])

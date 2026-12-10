@@ -144,7 +144,7 @@ publish:
   category_id: "24"             # 24 = Entertainment (27 = Education)
   max_per_week: 21              # 1 video + 2 Shorts per dag; rem tegen spam-detectie
                                 # van YouTube. Verlaag als het kanaal nog nieuw is.
-  min_hours_between: 3          # drie per dag (5 en 6 uur ertussen); speling voor een geplande run die laat start
+  min_hours_between: 3          # tussen twee Shorts of twee video's; een Short en een video mogen vlak na elkaar
 
 # ------------------------------------------------------------
 #  VEILIGHEID (niet uitzetten - dit beschermt je kanaal)
