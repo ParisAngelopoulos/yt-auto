@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 from ..config import Config
@@ -66,11 +67,11 @@ def privacy_status(cfg: Config) -> str:
     return str(cfg.publish.get("privacy_status", "public"))
 
 
-def build_body(cfg: Config, bp: Blueprint) -> dict:
+def build_body(cfg: Config, bp: Blueprint, publish_at: datetime | None = None) -> dict:
     publish = cfg.publish
     description = bp.description.strip()
 
-    return {
+    body = {
         "snippet": {
             "title": bp.title[:100],
             "description": description[:4900],
@@ -88,6 +89,12 @@ def build_body(cfg: Config, bp: Blueprint) -> dict:
             "license": "youtube",
         },
     }
+    if publish_at is not None:
+        # Ingepland: YouTube houdt hem privé en zet hem zelf op dat moment online.
+        body["status"]["privacyStatus"] = "private"
+        body["status"]["publishAt"] = publish_at.astimezone(timezone.utc).strftime(
+            "%Y-%m-%dT%H:%M:%SZ")
+    return body
 
 
 def upload_video(
@@ -95,6 +102,7 @@ def upload_video(
     bp: Blueprint,
     video_path: Path,
     thumbnail_path: Path | None = None,
+    publish_at: datetime | None = None,
 ) -> str:
     from googleapiclient.errors import HttpError
     from googleapiclient.http import MediaFileUpload
@@ -104,7 +112,7 @@ def upload_video(
                             resumable=True, mimetype="video/mp4")
 
     request = youtube.videos().insert(
-        part="snippet,status", body=build_body(cfg, bp), media_body=media,
+        part="snippet,status", body=build_body(cfg, bp, publish_at), media_body=media,
     )
 
     response = None
@@ -122,7 +130,10 @@ def upload_video(
             raise UploadError(f"YouTube weigerde de upload: {exc}") from exc
 
     video_id = response["id"]
-    print(f"  gepubliceerd: https://youtu.be/{video_id}")
+    if publish_at is not None:
+        print(f"  ingepland voor {publish_at:%Y-%m-%d %H:%M} UTC: https://youtu.be/{video_id}")
+    else:
+        print(f"  gepubliceerd: https://youtu.be/{video_id}")
 
     if thumbnail_path and thumbnail_path.exists():
         try:

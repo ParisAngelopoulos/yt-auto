@@ -142,18 +142,22 @@ publish:
   privacy_status: public        # public | unlisted | private
   made_for_kids: false          # volksverhalen zijn niet voor kinderen gemaakt
   category_id: "24"             # 24 = Entertainment (27 = Education)
+  # Rem op uploads met de hand. De dagplanning hieronder heeft vaste tijden
+  # en een eigen rem: elke plek wordt hoogstens één keer gevuld.
   max_per_week: 21              # 1 video + 2 Shorts per dag; rem tegen spam-detectie
                                 # van YouTube. Verlaag als het kanaal nog nieuw is.
   min_hours_between: 3          # tussen twee Shorts of twee video's; een Short en een video mogen vlak na elkaar
   # Vaste dagplanning, in UTC (Nederlandse wintertijd = UTC+1, zomertijd UTC+2).
-  # De workflow kijkt elk uur of er een upload van vandaag gemist is en haalt
-  # die dan in. GitHub start een geplande run namelijk vaak laat of slaat hem
-  # over; met één vaste run per upload valt er dan een weg.
+  # Elke plek wordt ruim van tevoren gemaakt en ingepland geüpload: YouTube
+  # zet hem zelf precies op tijd online. Mislukt het maken, dan probeert de
+  # workflow het een uur later opnieuw; er is tijd genoeg.
   daily:
     - {at: "07:00", soort: short}
     - {at: "12:00", soort: video}
     - {at: "18:00", soort: short}
-  max_failed_per_day: 2         # mislukte pogingen per soort per dag; daarna pas morgen weer
+  lead_hours: 12                # zoveel uur van tevoren begint het maken
+  late_hours: 6                 # toch te laat? dan tot zoveel uur na de tijd nog inhalen
+  max_failed_per_slot: 3        # mislukte pogingen per plek; daarna wordt hij overgeslagen
 
 # ------------------------------------------------------------
 #  VEILIGHEID (niet uitzetten - dit beschermt je kanaal)

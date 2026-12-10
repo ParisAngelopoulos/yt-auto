@@ -5,16 +5,17 @@ run-name: "${{ github.event_name == 'schedule' && 'Uurcontrole dagplanning' || f
 # config/channel.yaml (UTC: Short 07:00, video 12:00, Short 18:00; dat is
 # 08:00, 13:00 en 19:00 Nederlandse wintertijd).
 #
-# GitHub start een geplande run op het hele uur vaak laat en slaat er soms
-# een over. Daarom kijkt deze workflow elk uur (op :17) of er een upload van
-# vandaag gemist is, en haalt die dan in. Meestal is het antwoord "niets" en
+# Elke upload wordt ruim van tevoren gemaakt en ingepland geüpload: YouTube
+# zet hem zelf precies op de vaste tijd online. Deze workflow kijkt elk uur
+# (op :17) welke plek als eerste gemaakt moet worden. Mislukt dat, dan
+# probeert het volgende uur het opnieuw. Meestal is het antwoord "niets" en
 # is de run na een halve minuut klaar.
 #
 # Met de hand starten kan altijd: Actions -> Nieuwe video publiceren ->
 # Run workflow. Uitzetten: zet een # voor de cron-regel.
 on:
   schedule:
-    - cron: "17 7-23 * * *"  # elk uur van 07:17 tot 23:17 UTC
+    - cron: "17 * * * *"  # elk uur; GitHub start ze vaak laat of slaat er een over
   workflow_dispatch:
     inputs:
       soort:
@@ -45,6 +46,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       soort: ${{ steps.kies.outputs.soort }}
+      slot: ${{ steps.kies.outputs.slot }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -60,13 +62,16 @@ jobs:
         env:
           GEKOZEN: ${{ inputs.soort }}
         run: |
+          slot=""
           if [ "${{ github.event_name }}" = "schedule" ]; then
             pip install -q pyyaml
-            soort=$(PYTHONPATH=src python -m ytauto.dagplanning)
+            keuze=$(PYTHONPATH=src python -m ytauto.dagplanning)
+            read -r soort slot <<< "$keuze"
           else
             soort="$GEKOZEN"
           fi
           echo "soort=$soort" >> "$GITHUB_OUTPUT"
+          echo "slot=$slot" >> "$GITHUB_OUTPUT"
 
   produce:
     needs: plan
@@ -92,11 +97,12 @@ jobs:
           cache: pip
 
       # Ubuntu 26.04 heeft 'universe' (waar ffmpeg in staat) niet standaard aan.
+      # Met een tijdslimiet: apt bleef één keer tien minuten hangen.
       - name: ffmpeg installeren
         run: |
-          sudo add-apt-repository -y universe || true
-          sudo apt-get update -qq
-          sudo apt-get install -y ffmpeg || echo "::warning::ffmpeg niet via apt te installeren; yt-auto gebruikt dan de ffmpeg van imageio-ffmpeg"
+          sudo timeout 120 add-apt-repository -y universe || true
+          sudo timeout 300 apt-get update -qq || true
+          sudo timeout 300 apt-get install -y ffmpeg || echo "::warning::ffmpeg niet via apt te installeren; yt-auto gebruikt dan de ffmpeg van imageio-ffmpeg"
 
       - name: Afhankelijkheden installeren
         run: |
@@ -139,6 +145,7 @@ jobs:
           YTAUTO_PRIVACY: ${{ inputs.zichtbaarheid }}
           YTAUTO_GENRE: ${{ inputs.genre }}
           SOORT: ${{ needs.plan.outputs.soort }}
+          SLOT: ${{ needs.plan.outputs.slot }}
           PUBLICEREN: ${{ github.event_name == 'schedule' && 'true' || inputs.publish }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
@@ -147,7 +154,7 @@ jobs:
           if [ "$SOORT" = "short" ]; then
             if [ "$PUBLICEREN" != "false" ] && \
                [ "${{ steps.kan_uploaden.outputs.ja }}" = "true" ]; then
-              ytauto short --publish
+              ytauto short --publish ${SLOT:+--slot "$SLOT"}
             else
               ytauto short
             fi
@@ -155,7 +162,7 @@ jobs:
              [ "${{ steps.kan_uploaden.outputs.ja }}" != "true" ]; then
             ytauto run --no-publish
           else
-            ytauto run
+            ytauto run ${SLOT:+--slot "$SLOT"}
           fi
 
       - name: Video bewaren als download

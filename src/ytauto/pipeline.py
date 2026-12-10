@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import os
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable
 
@@ -394,11 +394,33 @@ def make_video(cfg: Config, episode: Episode, progress: Progress = _noop) -> Epi
 # ---------------------------------------------------------------------------
 
 
-def publish(cfg: Config, episode: Episode, store: Store | None = None) -> str:
-    from .youtube.upload import upload_video
+def start_publishing(cfg: Config, store: Store, shorts: bool,
+                     slot: datetime | None = None) -> str | None:
+    """Mag er nu iets gemaakt worden om te publiceren? Zo niet, waarom niet.
+
+    Met een vaste plek uit de dagplanning bepaalt die planning het tempo; dan
+    wordt alleen een plek overgeslagen die al gevuld is. Zonder plek geldt de
+    uploadrem. Wat doorgaat, telt als poging.
+    """
+    if slot is not None:
+        if store.slot_filled(slot, shorts):
+            return f"De plek van {slot:%Y-%m-%d %H:%M} UTC is al gevuld."
+    else:
+        try:
+            check_rate_limit(cfg, store, shorts=shorts)
+        except NothingToDo as exc:
+            return str(exc)
+    store.record_attempt(shorts=shorts, slot=slot)
+    return None
+
+
+def publish(cfg: Config, episode: Episode, store: Store | None = None,
+            slot: datetime | None = None) -> str:
+    from .youtube.upload import privacy_status, upload_video
 
     store = store or Store()
-    check_rate_limit(cfg, store, shorts=bool(episode.blueprint.shorts))
+    if slot is None:
+        check_rate_limit(cfg, store, shorts=bool(episode.blueprint.shorts))
 
     if not episode.has_video:
         raise ValueError("Er is nog geen video om te publiceren.")
@@ -406,8 +428,15 @@ def publish(cfg: Config, episode: Episode, store: Store | None = None) -> str:
     # Een Short krijgt geen eigen thumbnail: YouTube toont daar een beeld uit
     # de video zelf, en een aparte afbeelding instellen kan bij Shorts niet.
     thumbnail = None if episode.blueprint.shorts else episode.thumbnail_path
-    video_id = upload_video(cfg, episode.blueprint, episode.video_path, thumbnail)
-    store.mark_uploaded(episode.blueprint.key, video_id)
+    # Op tijd klaar: YouTube zet hem zelf op de vaste tijd online. Te laat, of
+    # bewust niet openbaar: dan gaat hij meteen online zoals ingesteld.
+    publish_at = None
+    if slot is not None and privacy_status(cfg) == "public":
+        if slot > datetime.now(timezone.utc) + timedelta(minutes=10):
+            publish_at = slot
+    video_id = upload_video(cfg, episode.blueprint, episode.video_path, thumbnail,
+                            publish_at=publish_at)
+    store.mark_uploaded(episode.blueprint.key, video_id, published_at=publish_at, slot=slot)
     return video_id
 
 
@@ -458,17 +487,16 @@ def open_episode(key: str, store: Store | None = None) -> Episode | None:
     return Episode(blueprint=blueprint, workdir=workdir)
 
 
-def run_once(cfg: Config, progress: Progress = _noop, do_publish: bool = True) -> dict:
+def run_once(cfg: Config, progress: Progress = _noop, do_publish: bool = True,
+             slot: datetime | None = None) -> dict:
     """Volautomatisch: bedenk, schrijf, maak en publiceer. Voor de planner."""
     store = Store()
     # Alleen remmen als er echt geüpload wordt: een testrun zonder upload
     # moet altijd een video opleveren.
     if do_publish:
-        try:
-            check_rate_limit(cfg, store, shorts=False)
-        except NothingToDo as exc:
-            return {"status": "skipped", "reason": str(exc)}
-        store.record_attempt(shorts=False)
+        reden = start_publishing(cfg, store, shorts=False, slot=slot)
+        if reden:
+            return {"status": "skipped", "reason": reden}
 
     episode = make_script(cfg, store=store)
     progress("script klaar", 0.05)
@@ -482,13 +510,13 @@ def run_once(cfg: Config, progress: Progress = _noop, do_publish: bool = True) -
         "duration": probe_duration(episode.video_path),
     }
     if do_publish:
-        result["video_id"] = publish(cfg, episode, store=store)
+        result["video_id"] = publish(cfg, episode, store=store, slot=slot)
         result["status"] = "published"
     return result
 
 
 def run_short(cfg: Config, progress: Progress = _noop, do_publish: bool = True,
-              hint: str | None = None) -> dict:
+              hint: str | None = None, slot: datetime | None = None) -> dict:
     """Volautomatisch een Short: schrijven, maken en publiceren.
 
     De weeklimiet wordt eerst gecontroleerd, zodat er geen script of beelden
@@ -496,11 +524,9 @@ def run_short(cfg: Config, progress: Progress = _noop, do_publish: bool = True,
     """
     store = Store()
     if do_publish:
-        try:
-            check_rate_limit(cfg, store, shorts=True)
-        except NothingToDo as exc:
-            return {"status": "skipped", "reason": str(exc)}
-        store.record_attempt(shorts=True)
+        reden = start_publishing(cfg, store, shorts=True, slot=slot)
+        if reden:
+            return {"status": "skipped", "reason": reden}
 
     staand, episode = make_short(cfg, hint=hint, store=store)
     progress("script klaar", 0.05)
@@ -514,6 +540,6 @@ def run_short(cfg: Config, progress: Progress = _noop, do_publish: bool = True,
         "duration": probe_duration(episode.video_path),
     }
     if do_publish:
-        result["video_id"] = publish(staand, episode, store=store)
+        result["video_id"] = publish(staand, episode, store=store, slot=slot)
         result["status"] = "published"
     return result

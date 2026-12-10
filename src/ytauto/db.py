@@ -154,11 +154,20 @@ MIGRATIONS: list[str] = [
     );
     CREATE INDEX idx_attempts_started ON publish_attempts(started_at);
     """,
+    # 6 — vaste tijden: welke plek in de dagplanning een upload vult
+    """
+    ALTER TABLE episodes ADD COLUMN slot TEXT;
+    ALTER TABLE publish_attempts ADD COLUMN slot TEXT;
+    """,
 ]
 
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _iso(moment: datetime | None) -> str | None:
+    return moment.astimezone(timezone.utc).isoformat(timespec="seconds") if moment else None
 
 
 def migrate(conn: sqlite3.Connection) -> int:
@@ -386,16 +395,18 @@ class Store:
         with connect(self.db_path) as conn:
             return int(conn.execute(
                 "SELECT COUNT(*) FROM episodes WHERE published_at IS NOT NULL "
-                "AND published_at >= ?", (grens,),
+                "AND published_at >= ? AND published_at <= ?", (grens, _now()),
             ).fetchone()[0])
 
     def hours_since_last_publish(self, shorts: bool | None = None) -> float | None:
         """Uren sinds de laatste upload; met `shorts` alleen van die soort."""
-        sql = "SELECT MAX(published_at) AS last FROM episodes WHERE published_at IS NOT NULL"
-        args: tuple = ()
+        # Alleen wat al online staat: een ingeplande video telt pas op zijn tijd.
+        sql = ("SELECT MAX(published_at) AS last FROM episodes "
+               "WHERE published_at IS NOT NULL AND published_at <= ?")
+        args: tuple = (_now(),)
         if shorts is not None:
             sql += " AND shorts = ?"
-            args = (int(shorts),)
+            args += (int(shorts),)
         with connect(self.db_path) as conn:
             rij = conn.execute(sql, args).fetchone()
         if not rij or not rij["last"]:
@@ -412,7 +423,7 @@ class Store:
                 "SELECT key, title, genre, shorts, raw_json, video_id, published_at, "
                 "views, likes, comments, stats_at FROM episodes "
                 "WHERE video_id IS NOT NULL AND published_at IS NOT NULL "
-                "ORDER BY published_at"
+                "AND published_at <= ? ORDER BY published_at", (_now(),),
             ).fetchall()
 
     def save_stats(self, video_id: str, views: int, likes: int, comments: int) -> None:
@@ -444,24 +455,27 @@ class Store:
                 (duration_s, _now(), key),
             )
 
-    def record_attempt(self, shorts: bool) -> None:
+    def record_attempt(self, shorts: bool, slot: datetime | None = None) -> None:
         """Een run gaat iets maken om te publiceren; telt mee als hij mislukt."""
         with connect(self.db_path) as conn:
-            conn.execute("INSERT INTO publish_attempts (shorts, started_at) VALUES (?, ?)",
-                         (int(shorts), _now()))
+            conn.execute("INSERT INTO publish_attempts (shorts, started_at, slot) VALUES (?, ?, ?)",
+                         (int(shorts), _now(), _iso(slot)))
 
-    def attempts_since(self, since: datetime, shorts: bool) -> int:
+    def slot_filled(self, slot: datetime, shorts: bool) -> bool:
+        """Staat er voor deze plek in de dagplanning al een upload klaar?"""
         with connect(self.db_path) as conn:
-            return int(conn.execute(
-                "SELECT COUNT(*) FROM publish_attempts WHERE shorts = ? AND started_at >= ?",
-                (int(shorts), since.isoformat(timespec="seconds")),
-            ).fetchone()[0])
+            return conn.execute(
+                "SELECT 1 FROM episodes WHERE slot = ? AND shorts = ? AND video_id IS NOT NULL",
+                (_iso(slot), int(shorts))).fetchone() is not None
 
-    def mark_uploaded(self, key: str, video_id: str) -> None:
+    def mark_uploaded(self, key: str, video_id: str, published_at: datetime | None = None,
+                      slot: datetime | None = None) -> None:
+        """`published_at` is wanneer hij openbaar wordt; bij inplannen later dan nu."""
         with connect(self.db_path) as conn:
             conn.execute(
-                "UPDATE episodes SET status='uploaded', video_id=?, published_at=? WHERE key=?",
-                (video_id, _now(), key),
+                "UPDATE episodes SET status='uploaded', video_id=?, published_at=?, slot=? "
+                "WHERE key=?",
+                (video_id, _iso(published_at) or _now(), _iso(slot), key),
             )
 
     def mark_failed(self, key: str, error: str) -> None:

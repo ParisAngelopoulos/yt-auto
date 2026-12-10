@@ -614,7 +614,9 @@ def _ask(cfg: Config, system: str, user: str, schema: dict) -> tuple[dict, str, 
             "ANTHROPIC_API_KEY ontbreekt. Zet hem in .env of in je GitHub Actions secrets."
         )
 
-    client = anthropic.Anthropic(api_key=api_key)
+    # Een overbelaste API of haperende verbinding: vaker opnieuw proberen dan
+    # de standaard twee keer, anders kost één hapering een upload.
+    client = anthropic.Anthropic(api_key=api_key, max_retries=5)
     model = cfg.script.get("model", "claude-opus-5-5")
 
     # Streamen omdat een compleet script makkelijk 6000 tokens uitvoer is;
