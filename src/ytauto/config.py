@@ -32,6 +32,7 @@ class Secrets:
 
     elevenlabs_api_key: str = ""
     anthropic_api_key: str = ""
+    fal_api_key: str = ""
     youtube_client_id: str = ""
     youtube_client_secret: str = ""
     youtube_refresh_token: str = ""
@@ -42,6 +43,7 @@ class Secrets:
         return cls(
             elevenlabs_api_key=os.getenv("ELEVENLABS_API_KEY", ""),
             anthropic_api_key=os.getenv("ANTHROPIC_API_KEY", ""),
+            fal_api_key=os.getenv("FAL_KEY", ""),
             youtube_client_id=os.getenv("YOUTUBE_CLIENT_ID", ""),
             youtube_client_secret=os.getenv("YOUTUBE_CLIENT_SECRET", ""),
             youtube_refresh_token=os.getenv("YOUTUBE_REFRESH_TOKEN", ""),
@@ -62,6 +64,7 @@ ENV_PATH = ROOT / ".env"
 SECRET_KEYS = (
     "ANTHROPIC_API_KEY",
     "ELEVENLABS_API_KEY",
+    "FAL_KEY",
     "YOUTUBE_CLIENT_ID",
     "YOUTUBE_CLIENT_SECRET",
     "YOUTUBE_REFRESH_TOKEN",

@@ -139,6 +139,10 @@ def check_blueprint(cfg: Config, bp: Blueprint) -> SafetyReport:
     report = check_text(bp.transcript(), vorm)
     report.issues += check_text(
         f"{bp.title} {bp.description} {' '.join(bp.tags)}", vorm).issues
+    # Wat er geschilderd wordt telt net zo goed: een merkfiguur in beeld is
+    # even riskant als in de tekst.
+    beschrijvingen = [s.illustration or "" for s in bp.scenes] + [b.picture or "" for b in bp.beats]
+    report.issues += check_text(" ".join(beschrijvingen), vorm).issues
 
     made_for_kids = bool(cfg.publish.get("made_for_kids", True))
     if vorm == "kids" and not made_for_kids:

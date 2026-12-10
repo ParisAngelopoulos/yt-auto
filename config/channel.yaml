@@ -41,6 +41,23 @@ shorts:
   # Shorts anders te laten doen, bijvoorbeeld:  motion: false
 
 # ------------------------------------------------------------
+#  ILLUSTRATIES
+#  Geschilderde beelden in plaats van silhouetten, via FLUX
+#  schnell bij fal.ai (rond $0,003 per afbeelding). Nodig: de
+#  sleutel FAL_KEY in .env of als GitHub-secret. Zonder sleutel,
+#  of als fal faalt, worden het gewoon de silhouetten.
+# ------------------------------------------------------------
+illustrations:
+  provider: fal                 # fal | none
+  model: fal-ai/flux/schnell
+  # Komt achter elke beschrijving, zodat alle beelden bij elkaar passen.
+  style: >-
+    painterly storybook illustration, muted earthy colours, soft light,
+    textured gouache brushwork, cinematic composition, no text, no letters
+  max_per_video: 60             # bovengrens per lange video (~$0,18)
+  max_per_short: 14             # bovengrens per Short (~$0,04)
+
+# ------------------------------------------------------------
 #  STEM
 #  piper      gratis en lokaal. Het stemmodel wordt de eerste
 #             keer opgehaald (ongeveer 60 MB) en werkt daarna

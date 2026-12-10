@@ -147,13 +147,41 @@ def draw_caption(img: Image.Image, tekst: str) -> None:
 LIGHT_X = 0.72
 
 
+def load_illustration(path: str, size: tuple[int, int]) -> Image.Image | None:
+    """Een geschilderd beeld, passend gemaakt (bijgesneden, niet vervormd)."""
+    try:
+        bron = Image.open(path).convert("RGB")
+    except (OSError, ValueError):
+        return None
+    w, h = size
+    schaal = max(w / bron.width, h / bron.height)
+    nieuw = (max(w, round(bron.width * schaal)), max(h, round(bron.height * schaal)))
+    groot = bron.resize(nieuw, Image.LANCZOS)
+    links, boven = (groot.width - w) // 2, (groot.height - h) // 2
+    return groot.crop((links, boven, links + w, boven + h)).convert("RGBA")
+
+
+def _finish(canvas: Image.Image, spec: dict[str, Any]) -> Image.Image:
+    add_vignette(canvas, float(spec.get("vignette", 0.55)))
+    titel = (spec.get("title") or {}).get("text")
+    if titel:
+        draw_title(canvas, titel, (spec.get("subtitle") or {}).get("text", ""))
+    elif spec.get("caption"):
+        draw_caption(canvas, str(spec["caption"]))
+    return canvas.convert("RGB")
+
+
 def render_story_scene(spec: dict[str, Any], size: tuple[int, int], seed: int = 0) -> Image.Image:
     """Bouwt één beeld op uit een scene-spec.
 
     Verwacht `setting` en `time`; al het andere is optioneel. Onbekende
     waarden vallen terug op iets redelijks, zodat een script nooit een
-    zwart beeld kan opleveren.
+    zwart beeld kan opleveren. Met `image` wordt het een geschilderd beeld.
     """
+    if spec.get("image"):
+        schilderij = load_illustration(str(spec["image"]), size)
+        if schilderij is not None:
+            return _finish(schilderij, spec)
     setting = spec.get("setting", "hills")
     if setting not in SETTINGS:
         setting = "hills"
@@ -194,15 +222,7 @@ def render_story_scene(spec: dict[str, Any], size: tuple[int, int], seed: int = 
     elif weer == "snow":
         add_snow(canvas, seed)
 
-    add_vignette(canvas, float(spec.get("vignette", 0.55)))
-
-    titel = (spec.get("title") or {}).get("text")
-    if titel:
-        draw_title(canvas, titel, (spec.get("subtitle") or {}).get("text", ""))
-    elif spec.get("caption"):
-        draw_caption(canvas, str(spec["caption"]))
-
-    return canvas.convert("RGB")
+    return _finish(canvas, spec)
 
 
 def story_layers(spec: dict[str, Any], size: tuple[int, int], seed: int = 0) -> dict[str, Any]:
@@ -225,6 +245,20 @@ def story_layers(spec: dict[str, Any], size: tuple[int, int], seed: int = 0) -> 
     tijd = spec.get("time", "night")
     if tijd not in SKIES:
         tijd = "night"
+
+    if spec.get("image"):
+        schilderij = load_illustration(str(spec["image"]), size)
+        if schilderij is not None:
+            # Eén geschilderd vlak, vooraan zodat de camera het volledig
+            # meeneemt. Achter en midden blijven leeg; het weer en de sfeer
+            # komen er in de motion-renderer nog overheen.
+            leeg = Image.new("RGBA", size, (0, 0, 0, 0))
+            return {
+                "back": Image.new("RGBA", size, (0, 0, 0, 255)), "mid": leeg,
+                "front": schilderij, "setting": setting, "time": tijd,
+                "weather": spec.get("weather"), "horizon": horizon_of(setting),
+                "vignette": float(spec.get("vignette", 0.45)), "painted": True,
+            }
 
     back = sky_gradient(size, tijd).convert("RGBA")
     if tijd in NIGHTS:
