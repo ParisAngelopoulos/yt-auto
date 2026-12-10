@@ -22,6 +22,11 @@ on:
         description: "Ook echt uploaden naar YouTube"
         type: boolean
         default: true
+      zichtbaarheid:
+        description: "Zichtbaarheid op YouTube (standaard = wat in channel.yaml staat)"
+        type: choice
+        options: [standaard, private, unlisted, public]
+        default: standaard
 
 concurrency:
   group: publiceren
@@ -80,6 +85,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           FAL_KEY: ${{ secrets.FAL_KEY }}
+          YTAUTO_PRIVACY: ${{ inputs.zichtbaarheid }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}

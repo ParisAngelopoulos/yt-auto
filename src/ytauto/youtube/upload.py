@@ -7,6 +7,7 @@ klikt. Het token haal je één keer op met scripts/get_youtube_token.py.
 
 from __future__ import annotations
 
+import os
 import time
 from pathlib import Path
 
@@ -53,6 +54,18 @@ def build_client(cfg: Config):
     return build("youtube", "v3", credentials=credentials, cache_discovery=False)
 
 
+PRIVACY = ("public", "unlisted", "private")
+
+
+def privacy_status(cfg: Config) -> str:
+    """Zichtbaarheid van de upload. YTAUTO_PRIVACY gaat voor de config,
+    zodat je één keer privé kunt testen zonder de instelling te wijzigen."""
+    keuze = os.getenv("YTAUTO_PRIVACY", "").strip().lower()
+    if keuze in PRIVACY:
+        return keuze
+    return str(cfg.publish.get("privacy_status", "public"))
+
+
 def build_body(cfg: Config, bp: Blueprint) -> dict:
     publish = cfg.publish
     description = bp.description.strip()
@@ -67,7 +80,7 @@ def build_body(cfg: Config, bp: Blueprint) -> dict:
             "defaultAudioLanguage": cfg.channel.get("language", "en"),
         },
         "status": {
-            "privacyStatus": publish.get("privacy_status", "public"),
+            "privacyStatus": privacy_status(cfg),
             # Verplicht voor kindercontent. YouTube schakelt hiermee zelf
             # reacties, meldingen en gepersonaliseerde advertenties uit.
             "selfDeclaredMadeForKids": bool(publish.get("made_for_kids", True)),

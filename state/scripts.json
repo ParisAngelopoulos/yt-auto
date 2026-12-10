@@ -1,5 +1,553 @@
 [
   {
+    "idea": "Rumi's parable of the man who fled the Angel of Death to India, only to keep his appointment there.",
+    "title": "The Man Who Ran to India",
+    "description": "A man in Jerusalem sees the Angel of Death staring at him and begs King Solomon to send him far away on the wind. A short parable about fate from Rumi's Masnavi, written in Persian in the thirteenth century. #Shorts",
+    "tags": [
+      "shorts",
+      "rumi",
+      "masnavi",
+      "persian parable",
+      "angel of death",
+      "appointment with death",
+      "king solomon",
+      "folklore",
+      "fate",
+      "sufi stories",
+      "short myth"
+    ],
+    "lesson_kind": "persian",
+    "backdrop_top": "#0B1026",
+    "backdrop_bottom": "#2A2B52",
+    "items": [],
+    "beats": [
+      {
+        "mode": "hook",
+        "narration": "A man ran across the world to escape Death, and arrived exactly on time.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "wide",
+        "focus": null,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "open",
+        "narration": "In Jerusalem, a man the story never names saw a tall stranger in grey watching him in the market.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "tell",
+        "narration": "The stranger was the Angel of Death, and he stared.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "close",
+        "focus": 1,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": "close on a tall figure in a grey hooded robe, face in shadow, standing still in a crowded sunlit market and staring straight ahead"
+      },
+      {
+        "mode": "tell",
+        "narration": "Shaking, the man ran to King Solomon's palace.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "wide",
+        "focus": null,
+        "pace": "fast",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "speech",
+        "narration": "\"Command the wind to carry me to India,\" the man begged the king, \"far from that face.\"",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "close",
+        "focus": 1,
+        "pace": "fast",
+        "pause": "normal",
+        "picture": "a thin man in a plain brown robe and white headcloth kneeling in a lamplit marble hall, hands raised, face full of fear"
+      },
+      {
+        "mode": "tell",
+        "narration": "Solomon, master of the winds, agreed.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "turn",
+        "narration": "The wind carried him over mountains and sea, and set him down that evening on a shore in India.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "wide",
+        "focus": null,
+        "pace": "fast",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "tell",
+        "narration": "On the sand stood the Angel of Death.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "medium",
+        "focus": 1,
+        "pace": "slow",
+        "pause": "long",
+        "picture": null
+      },
+      {
+        "mode": "close",
+        "narration": "Later, Solomon asked the angel why he had stared.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "speech",
+        "narration": "\"I was surprised,\" said the angel. \"I was to take him tonight in India, and he was still in Jerusalem.\"",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4,
+        "shot": "close",
+        "focus": 0,
+        "pace": "slow",
+        "pause": "long",
+        "picture": "close on a tall figure in a grey hooded robe, face in shadow, moonlight on the folds of the hood"
+      },
+      {
+        "mode": "moral",
+        "narration": "He ran fast, and in exactly the right direction.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4,
+        "shot": "wide",
+        "focus": null,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "source",
+        "narration": "A parable from Rumi's Masnavi, thirteenth-century Persia.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      }
+    ],
+    "source": "claude",
+    "key": "the-man-who-ran-to-india-short",
+    "format": "folklore",
+    "shorts": true,
+    "scenes": [
+      {
+        "setting": "village",
+        "time": "day",
+        "weather": "none",
+        "caption": "Jerusalem",
+        "subjects": [
+          {
+            "draw": "man",
+            "x": 0.4,
+            "scale": 0.22,
+            "depth": 0.9
+          },
+          {
+            "draw": "monk",
+            "x": 0.72,
+            "scale": 0.24,
+            "depth": 0.85
+          }
+        ],
+        "illustration": "a busy stone market street in old Jerusalem in bright morning light, a thin man in a plain brown robe and white headcloth stopping among the stalls, and at the far end a tall figure in a grey hooded robe, face in shadow, watching him"
+      },
+      {
+        "setting": "hills",
+        "time": "dusk",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "castle",
+            "x": 0.55,
+            "scale": 0.4,
+            "depth": 0.8
+          },
+          {
+            "draw": "man",
+            "x": 0.35,
+            "scale": 0.2,
+            "depth": 0.92
+          }
+        ],
+        "illustration": "a great palace of pale stone on a hill at dusk, golden light on its towers, a thin man in a plain brown robe and white headcloth running up the long steps toward its gates"
+      },
+      {
+        "setting": "mountains",
+        "time": "storm",
+        "weather": "rain",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "traveller",
+            "x": 0.5,
+            "scale": 0.2,
+            "depth": 0.85
+          }
+        ],
+        "illustration": "a thin man in a plain brown robe and white headcloth carried high through a stormy sky by a great wind, robe whipping around him, jagged mountains and a dark sea far below"
+      },
+      {
+        "setting": "coast",
+        "time": "dusk",
+        "weather": "mist",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "man",
+            "x": 0.38,
+            "scale": 0.22,
+            "depth": 0.9
+          },
+          {
+            "draw": "monk",
+            "x": 0.64,
+            "scale": 0.26,
+            "depth": 0.88
+          }
+        ],
+        "illustration": "a quiet shore in India at dusk, palm trees in soft mist, a thin man in a plain brown robe and white headcloth standing on the sand, and before him a tall figure in a grey hooded robe, face in shadow, waiting"
+      },
+      {
+        "setting": "hills",
+        "time": "moonlit",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "monk",
+            "x": 0.5,
+            "scale": 0.26,
+            "depth": 0.9
+          },
+          {
+            "draw": "castle",
+            "x": 0.75,
+            "scale": 0.38,
+            "depth": 0.75
+          }
+        ],
+        "illustration": "the pale stone palace on its hill under a full moon, and on the terrace a tall figure in a grey hooded robe, face in shadow, standing alone and looking out over the sleeping city"
+      }
+    ],
+    "status": "uploaded",
+    "video_id": "2Fk4uC3wmTM",
+    "created_at": "2026-12-10T14:14:21+00:00",
+    "published_at": "2026-12-10T14:16:54+00:00"
+  },
+  {
+    "idea": "The Chinese legend of the painter Zhang Sengyou, who left the eyes off four temple dragons and, when mocked into finishing them, watched two of them fly away. The origin of the idiom 'dotting the dragon's eyes'.",
+    "title": "The Painter Who Left Out the Eyes",
+    "description": "In old Jinling, the painter Zhang Sengyou paints four dragons on a temple wall and refuses to give them eyes. When the crowd calls him a boaster, he picks up his brush. A Chinese legend recorded by Zhang Yanyuan in the ninth century. #Shorts",
+    "tags": [
+      "shorts",
+      "chinese legend",
+      "zhang sengyou",
+      "dragon",
+      "folklore",
+      "painter",
+      "myth",
+      "short story",
+      "dotting the eyes"
+    ],
+    "lesson_kind": "chinese",
+    "backdrop_top": "#0B1026",
+    "backdrop_bottom": "#2A2B52",
+    "items": [],
+    "beats": [
+      {
+        "mode": "hook",
+        "narration": "Zhang Sengyou painted four dragons on a temple wall, and left them without eyes.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "open",
+        "narration": "This was in Jinling, long ago, when Zhang was the finest painter in southern China.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "wide",
+        "focus": null,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "tell",
+        "narration": "The monks asked him for dragons, and for weeks he worked high on a scaffold.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "medium",
+        "focus": 1,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "Zhang Sengyou, a lean old painter in a long grey robe with a brush in his hand, on a tall wooden scaffold against a temple wall, sketching the outline of a dragon"
+      },
+      {
+        "mode": "tell",
+        "narration": "When he climbed down, crowds came to see the scales, the claws, the curling bodies.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "speech",
+        "narration": "\"Why no eyes?\" they asked. \"If I paint the eyes,\" said Zhang, \"they will fly away.\"",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "close",
+        "focus": 1,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": "close on Zhang Sengyou, a lean old painter in a long grey robe with a brush in his hand, calm and unsmiling, a crowd of townspeople behind him in the dusk light"
+      },
+      {
+        "mode": "tell",
+        "narration": "The crowd laughed and called him a boaster, and they would not stop.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "medium",
+        "focus": 1,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "turn",
+        "narration": "So Zhang took up his brush, and he dotted the eyes of two dragons.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "close",
+        "focus": 0,
+        "pace": "slow",
+        "pause": "long",
+        "picture": "a brush tip in an old hand touching a single black dot of ink into the eye of a painted dragon on a temple wall"
+      },
+      {
+        "mode": "tell",
+        "narration": "The sky went black. Thunder split the wall, and two dragons rose through the rain into the clouds.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "wide",
+        "focus": null,
+        "pace": "fast",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "close",
+        "narration": "When the storm passed, the monks found two dragons left on the plaster, still blind, still waiting.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "medium",
+        "focus": 1,
+        "pace": "slow",
+        "pause": "long",
+        "picture": null
+      },
+      {
+        "mode": "moral",
+        "narration": "Nobody asked Zhang about the eyes again.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "source",
+        "narration": "A Chinese legend, recorded by Zhang Yanyuan in the ninth century.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      }
+    ],
+    "source": "claude",
+    "key": "the-painter-who-left-out-the-eyes-short",
+    "format": "folklore",
+    "shorts": true,
+    "scenes": [
+      {
+        "setting": "village",
+        "time": "day",
+        "weather": "none",
+        "caption": "Jinling",
+        "subjects": [
+          {
+            "draw": "tower",
+            "x": 0.62,
+            "scale": 0.34,
+            "depth": 0.85
+          },
+          {
+            "draw": "man",
+            "x": 0.38,
+            "scale": 0.2,
+            "depth": 0.9
+          }
+        ],
+        "illustration": "an old Chinese temple town on a clear day, curved tiled roofs and a tall pagoda, Zhang Sengyou, a lean old painter in a long grey robe with a brush in his hand, walking toward the temple gate"
+      },
+      {
+        "setting": "village",
+        "time": "dusk",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "dragon",
+            "x": 0.55,
+            "scale": 0.34,
+            "depth": 0.85
+          },
+          {
+            "draw": "man",
+            "x": 0.32,
+            "scale": 0.2,
+            "depth": 0.92
+          }
+        ],
+        "illustration": "inside a temple courtyard at dusk, a long whitewashed wall painted with four great coiling dragons without eyes, Zhang Sengyou, a lean old painter in a long grey robe with a brush in his hand, standing on a wooden scaffold before them"
+      },
+      {
+        "setting": "village",
+        "time": "storm",
+        "weather": "rain",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "dragon",
+            "x": 0.5,
+            "scale": 0.4,
+            "depth": 0.82
+          },
+          {
+            "draw": "tower",
+            "x": 0.72,
+            "scale": 0.3,
+            "depth": 0.88
+          }
+        ],
+        "illustration": "a black storm over the temple roofs, lightning splitting the sky, two vast dragons rising out of a cracked temple wall into the rain and clouds"
+      },
+      {
+        "setting": "village",
+        "time": "dawn",
+        "weather": "mist",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "monk",
+            "x": 0.45,
+            "scale": 0.2,
+            "depth": 0.9
+          },
+          {
+            "draw": "ruin",
+            "x": 0.66,
+            "scale": 0.3,
+            "depth": 0.85
+          }
+        ],
+        "illustration": "a misty dawn in the temple courtyard after the storm, a monk in a plain robe standing before a cracked wall where two blind painted dragons remain beside two empty pale shapes"
+      }
+    ],
+    "status": "produced",
+    "video_id": null,
+    "created_at": "2026-12-10T13:42:32+00:00",
+    "published_at": null
+  },
+  {
     "idea": "Audun of the Westfjords: a poor Icelander buys a white bear in Greenland to give to the king of Denmark. The king of Norway, at war with Denmark, could take it but lets him pass, and Audun later repays that restraint with the finest thing he owns.",
     "title": "Audun and the White Bear",
     "description": "A poor man from Iceland spends everything on a white bear, meant as a gift for the king of Denmark. On the way, the king of Norway could take it from him and doesn't. A retelling of Auðunar þáttr vestfirska, a short Icelandic tale preserved in the medieval kings' saga Morkinskinna. #Shorts",
