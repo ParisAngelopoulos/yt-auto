@@ -1,5 +1,225 @@
 [
   {
+    "idea": "Een verdronken dorp onder het water, en een klok die nog luidt (Norway) — Short",
+    "title": "The Night the Water Came to Aurland",
+    "description": "There was a village where the fjord is now, and on certain nights you can still hear its bell. Tarald went out to find out why. Versions of it are told across Norway. Retold here in our own words. #Shorts",
+    "tags": [
+      "shorts",
+      "folklore",
+      "myths and legends",
+      "folk tale",
+      "norwegian folklore",
+      "storytelling",
+      "drowned village",
+      "bell",
+      "lake legend"
+    ],
+    "lesson_kind": "norse",
+    "backdrop_top": "#0B1026",
+    "backdrop_bottom": "#2A2B52",
+    "items": [],
+    "beats": [
+      {
+        "mode": "hook",
+        "narration": "He rowed out to prove there was nothing there, and something asked him a question.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "open",
+        "narration": "It is always somebody's grandfather who heard it, and always on a night like tonight.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0
+      },
+      {
+        "mode": "tell",
+        "narration": "The story is that there was a village there, and it was a rich one, and it stopped being careful.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1
+      },
+      {
+        "mode": "turn",
+        "narration": "Tarald was a boat builder at Aurland, and did not believe a word of it.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2
+      },
+      {
+        "mode": "turn",
+        "narration": "It came up through the bottom of the boat before it came through the air.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3
+      },
+      {
+        "mode": "speech",
+        "narration": "\"Then go and look,\" it said. \"We did not know either.\"",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4
+      },
+      {
+        "mode": "tell",
+        "narration": "He rowed back with the light coming up behind him and did not look down once.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4
+      },
+      {
+        "mode": "close",
+        "narration": "He said that was the point, and people who had not been there thought he was being modest.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 5
+      },
+      {
+        "mode": "moral",
+        "narration": "They still tell it at Aurland, and they still cover the spring, and both of those are the same story.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 5
+      },
+      {
+        "mode": "source",
+        "narration": "A tale from the Norwegian fjords.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 5
+      }
+    ],
+    "source": "local",
+    "key": "the-night-the-water-came-to-aurland-short",
+    "format": "folklore",
+    "shorts": true,
+    "scenes": [
+      {
+        "setting": "lake",
+        "time": "overcast",
+        "weather": "none",
+        "caption": "Aurland",
+        "subjects": [
+          {
+            "draw": "church",
+            "x": 0.3,
+            "scale": 0.15,
+            "depth": 0.78
+          },
+          {
+            "draw": "rowboat",
+            "x": 0.68,
+            "scale": 0.06,
+            "depth": 0.92
+          }
+        ]
+      },
+      {
+        "setting": "village",
+        "time": "dusk",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "cottage",
+            "x": 0.26,
+            "scale": 0.13,
+            "depth": 0.82
+          },
+          {
+            "draw": "well",
+            "x": 0.58,
+            "scale": 0.08,
+            "depth": 0.9
+          }
+        ]
+      },
+      {
+        "setting": "lake",
+        "time": "storm",
+        "weather": "rain",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "church",
+            "x": 0.42,
+            "scale": 0.13,
+            "depth": 0.76
+          }
+        ]
+      },
+      {
+        "setting": "lake",
+        "time": "night",
+        "weather": "mist",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "rowboat",
+            "x": 0.46,
+            "scale": 0.07,
+            "depth": 0.72
+          },
+          {
+            "draw": "man",
+            "x": 0.46,
+            "scale": 0.05,
+            "depth": 0.7
+          }
+        ]
+      },
+      {
+        "setting": "lake",
+        "time": "underworld",
+        "weather": "none",
+        "caption": "Under the water",
+        "subjects": [
+          {
+            "draw": "child",
+            "x": 0.5,
+            "scale": 0.1,
+            "depth": 0.8
+          },
+          {
+            "draw": "ruin",
+            "x": 0.2,
+            "scale": 0.12,
+            "depth": 0.86
+          }
+        ]
+      },
+      {
+        "setting": "lake",
+        "time": "dawn",
+        "weather": "mist",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "rowboat",
+            "x": 0.52,
+            "scale": 0.06,
+            "depth": 0.88
+          }
+        ]
+      }
+    ],
+    "status": "produced",
+    "video_id": null,
+    "created_at": "2026-12-10T11:22:58+00:00",
+    "published_at": null
+  },
+  {
     "idea": "The Russian tale of Snegurochka, the Snow Maiden: an old childless couple build a girl out of snow, she comes alive and lives with them through the winter, and she cannot survive the summer.",
     "title": "The Snow Maiden — a folk tale from Russia",
     "description": "An old man and his wife, childless for forty years, build a girl out of snow in their yard one deep winter. She steps out of the drift alive, and for one season they have a daughter. Then the roof begins to drip. A quiet retelling of Snegurochka, a Russian folk tale known from Afanasyev's nineteenth-century collections and from Ostrovsky's play and Rimsky-Korsakov's opera.",
