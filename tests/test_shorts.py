@@ -194,3 +194,14 @@ def test_bij_liggend_beeld_blijft_het_bijschrift_waar_het_stond():
     met = render_frame(spec, (640, 360), seed=1)
     vak = ImageChops.difference(zonder.convert("L"), met.convert("L")).getbbox()
     assert vak is not None and vak[3] / 360 > 0.85
+
+
+def test_een_short_die_op_de_clou_stopt_krijgt_geen_waarschuwing(short_cfg):
+    """Een Short noemt de herkomst in het verhaal en de beschrijving, niet in
+    een slotzin; een lang verhaal zonder bronvermelding valt wel op."""
+    bp = write_short(short_cfg, seed=3)
+    bp.beats = [b for b in bp.beats if b.mode not in ("moral", "source")]
+    assert not any("bronvermelding" in w for w in check_blueprint(short_cfg, bp).warnings)
+
+    bp.shorts = False
+    assert any("bronvermelding" in w for w in check_blueprint(short_cfg, bp).warnings)

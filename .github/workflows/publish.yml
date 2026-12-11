@@ -112,12 +112,13 @@ jobs:
           pip install -e ".[voice]"
 
       # De stemmodellen (Kokoro ~350 MB) veranderen alleen als je in
-      # channel.yaml een andere stem kiest. Eén keer ophalen is genoeg.
+      # channel.yaml een andere stem kiest, of als kokoro.py een ander
+      # modelbestand gaat gebruiken. Eén keer ophalen is genoeg.
       - name: Stemmodel uit de cache
         uses: actions/cache@v4
         with:
           path: assets/voices
-          key: voices-${{ hashFiles('config/channel.yaml') }}
+          key: voices-${{ hashFiles('config/channel.yaml', 'src/ytauto/tts/kokoro.py') }}
 
       # Zonder YouTube-sleutels wordt er wel gemaakt en niet geupload. Dan
       # staat de video onder de downloads van deze run.

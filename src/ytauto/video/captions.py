@@ -6,11 +6,11 @@ alleen verteld wordt is dan een reeks landschappen zonder betekenis. Met
 tekst in beeld blijft het een verhaal.
 
 Hoe het werkt: elke gesproken zin wordt in stukjes van een paar woorden
-geknipt, en die stukjes krijgen tijd naar rato van hun lengte. Dat is geen
-echte uitlijning op de stem — daarvoor zou je het audiobestand moeten
-analyseren — maar bij een verteller die gelijkmatig spreekt zit het er dicht
-genoeg tegenaan, en het loopt nooit uit de pas omdat elke zin opnieuw begint
-op zijn eigen starttijd.
+geknipt. Gaf de stem woordtijden mee (Kokoro doet dat), dan verschijnt elk
+stukje precies op het moment dat zijn eerste woord klinkt. Zonder die tijden
+krijgen de stukjes tijd naar rato van hun lengte: bij een verteller die
+gelijkmatig spreekt zit dat er dicht genoeg tegenaan, en het loopt nooit uit
+de pas omdat elke zin opnieuw begint op zijn eigen starttijd.
 """
 
 from __future__ import annotations
@@ -35,6 +35,8 @@ class Chunk:
     start: float
     end: float
     text: str
+    # (woord, begin, eind) op de tijdlijn, als de stem de tijden gaf
+    words: list[tuple[str, float, float]] | None = None
 
     @property
     def duration(self) -> float:
@@ -83,16 +85,20 @@ def split_text(zin: str, max_chars: int = MAX_CHARS) -> list[str]:
 
 
 def time_chunks(zin: str, start: float, duration: float,
-                max_chars: int = MAX_CHARS) -> list[Chunk]:
+                max_chars: int = MAX_CHARS,
+                words: list[tuple[str, float, float]] | None = None) -> list[Chunk]:
     """Verdeelt de spreektijd van een zin over zijn stukjes.
 
-    Naar rato van het aantal tekens: een stukje van vijf letters staat korter
-    in beeld dan een van vijfentwintig, en dat is ongeveer hoe iemand het ook
-    uitspreekt.
+    Met `words` (per woord de tijd vanaf het begin van de audio) komt elk
+    stukje op het moment dat zijn eerste woord klinkt. Zonder: naar rato van
+    het aantal tekens. Een stukje van vijf letters staat dan korter in beeld
+    dan een van vijfentwintig, en dat is ongeveer hoe iemand het uitspreekt.
     """
     stukjes = split_text(zin, max_chars)
     if not stukjes or duration <= 0:
         return []
+    if words and len(words) == len(zin.split()):
+        return _chunks_on_words(stukjes, start, duration, words)
 
     totaal = sum(len(s) for s in stukjes)
     chunks: list[Chunk] = []
@@ -102,6 +108,34 @@ def time_chunks(zin: str, start: float, duration: float,
         einde = start + duration if index == len(stukjes) - 1 else verstreken + deel
         chunks.append(Chunk(start=verstreken, end=einde, text=stukje))
         verstreken = einde
+    return chunks
+
+
+def _chunks_on_words(stukjes: list[str], start: float, duration: float,
+                     words: list[tuple[str, float, float]]) -> list[Chunk]:
+    """Legt de stukjes op de echte woordtijden.
+
+    Een stukje blijft staan tot het volgende begint, zodat er tussen twee
+    adempauzes geen lege plek valt; het laatste tot de zin uit is.
+    """
+    eind_zin = start + duration
+    groepen: list[list[tuple[str, float, float]]] = []
+    i = 0
+    for stukje in stukjes:
+        aantal = len(stukje.split())
+        groepen.append([(w, start + b, start + e) for w, b, e in words[i:i + aantal]])
+        i += aantal
+
+    chunks: list[Chunk] = []
+    for index, (stukje, groep) in enumerate(zip(stukjes, groepen)):
+        begin = groep[0][1] if index else start
+        if index + 1 < len(groepen):
+            einde = groepen[index + 1][0][1]
+        else:
+            einde = max(eind_zin, groep[-1][2])
+        begin = min(max(begin, start), eind_zin)
+        einde = max(einde, begin)
+        chunks.append(Chunk(start=begin, end=einde, text=stukje, words=groep))
     return chunks
 
 

@@ -560,17 +560,38 @@ def balance_lines(d: ImageDraw.ImageDraw, woorden: list[str], regels: list[list[
     return beste
 
 
+def spoken_index(tijden: list[tuple[str, float, float]], t: float) -> int:
+    """Welk woord er nu klinkt: het laatste dat al begonnen is.
+
+    In een adempauze blijft het vorige woord oplichten tot het volgende
+    begint; voor het eerste woord is er nog niets (-1).
+    """
+    actief = -1
+    for i, (_, begin, _) in enumerate(tijden):
+        if begin <= t:
+            actief = i
+        else:
+            break
+    return actief
+
+
 def draw_kinetic_caption(frame: Image.Image, text: str, start: float, end: float,
-                         t: float, y_frac: float = 0.61) -> None:
+                         t: float, y_frac: float = 0.61,
+                         words: list[tuple[str, float, float]] | None = None) -> None:
     """Ondertitel in Shorts-stijl: de regel springt op, het woord licht op.
 
     Groot, vet, wit met een dikke donkere rand: leesbaar op een telefoon in
     de zon. Het woord dat nu gesproken wordt kleurt goud, zodat het oog de
-    stem kan volgen, ook als het geluid uit staat.
+    stem kan volgen, ook als het geluid uit staat. Met `words` licht het op
+    precies wanneer de stem het zegt; zonder wordt dat geschat.
     """
     w, h = frame.size
-    tijden = word_times(text, start, end)
+    if words and len(words) == len(text.split()):
+        tijden = list(words)
+    else:
+        tijden = word_times(text, start, end)
     woorden = [x[0] for x in tijden]
+    nu = max(0, spoken_index(tijden, t))
 
     pop = ease_out_back((t - start) / 0.18)
     alpha = clamp((t - start) / 0.08)
@@ -602,9 +623,8 @@ def draw_kinetic_caption(frame: Image.Image, text: str, start: float, end: float
         x = w / 2 - totaal / 2
         y = y0 + r * regelhoogte
         for i, breedte in zip(regel, breedtes):
-            _, w_start, w_end = tijden[i]
-            actief = w_start <= t < w_end or (i == len(tijden) - 1 and t >= w_end)
-            gezegd = t >= w_start
+            actief = i == nu
+            gezegd = i < nu
             if actief:
                 kleur = (*HIGHLIGHT, a)
             elif gezegd:
@@ -914,7 +934,8 @@ class Plan:
     windows: list[Window]
     groups: list[Group]
     scene_group: list[int]
-    captions: list[tuple[float, float, str]]
+    # (begin, eind, tekst, woordtijden of None)
+    captions: list[tuple[float, float, str, list | None]]
     caption_y: float
     grain: bool
     encoder: list[str]
@@ -972,9 +993,9 @@ class Renderer:
         else:
             beeld = self.look(groep).frame(t)
 
-        for start, end, tekst in plan.captions:
+        for start, end, tekst, woorden in plan.captions:
             if start <= t < end:
-                draw_kinetic_caption(beeld, tekst, start, end, t, plan.caption_y)
+                draw_kinetic_caption(beeld, tekst, start, end, t, plan.caption_y, woorden)
                 break
 
         if self._grain:
@@ -995,10 +1016,10 @@ def build_plan(cfg: Config, timeline, seed: int = 0) -> Plan:
         for i in range(groep.first, groep.last + 1):
             scene_group[i] = groep.index
 
-    captions: list[tuple[float, float, str]] = []
+    captions: list[tuple[float, float, str, list | None]] = []
     if cfg.video.get("captions"):
         for chunks in caption_plan(cfg, timeline):
-            captions += [(c.start, c.end, c.text) for c in chunks]
+            captions += [(c.start, c.end, c.text, c.words) for c in chunks]
 
     return Plan(
         size=cfg.resolution, fps=cfg.fps, seed=seed, windows=windows,

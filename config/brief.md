@@ -39,6 +39,10 @@ of iemand blijft, en daarna moet er steeds iets gebeuren.
    níét zegt.
 7. **source** — waar het verhaal vandaan komt en wie het opschreef
 
+Dit is de opbouw van een lang verhaal. Een Short eindigt op de clou: de
+herkomst staat dan in de tweede of derde zin en in de beschrijving, en na de
+clou komt niets meer.
+
 ## Beeld
 
 Vier tot acht scenes per verhaal. Laat het weer meevertellen: een verhaal

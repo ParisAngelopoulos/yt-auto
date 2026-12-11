@@ -31,6 +31,7 @@ from ..render.frame import render_frame
 from ..script_builder import Scene
 from ..scripting.blueprint import Blueprint, to_scenes, visual_stamp
 from ..tts import synthesize
+from ..tts.timing import word_times_for
 
 LEAD_IN = 0.35        # stilte voor de zin begint
 TAIL = 0.45           # stilte na de zin, voor de overgang
@@ -97,6 +98,7 @@ def prepare_assets(
                             pace=scene.pace)
         scene.audio_path = str(mp3)
         scene.duration = spoken
+        scene.words = word_times_for(scene.narration, mp3)
 
         # Bij een Short is de adem voor en na de zin korter; daar is stilte
         # geen rust maar dode tijd.
@@ -303,12 +305,14 @@ class Shot:
 
 def caption_plan(cfg: Config, timeline: Timeline) -> list[list]:
     """Per beat de stukjes tekst met hun tijd op de tijdlijn."""
-    from .captions import time_chunks
+    from .captions import MAX_CHARS, time_chunks
 
     lead = float(cfg.video.get("lead_in", LEAD_IN))
+    tekens = int(cfg.video.get("caption_chars", MAX_CHARS))
     plan = []
     for scene, start in zip(timeline.scenes, timeline.starts):
-        plan.append(time_chunks(scene.narration, start + lead, scene.duration))
+        plan.append(time_chunks(scene.narration, start + lead, scene.duration,
+                                max_chars=tekens, words=scene.words))
     return plan
 
 

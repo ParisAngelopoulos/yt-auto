@@ -161,7 +161,9 @@ def check_blueprint(cfg: Config, bp: Blueprint) -> SafetyReport:
             report.warnings.append(
                 "geen traditie vermeld; noem waar het verhaal vandaan komt"
             )
-        if not any(b.mode == "source" for b in bp.beats):
+        # Een Short eindigt op de clou; daar staat de herkomst in het verhaal
+        # zelf en in de beschrijving, niet in een slotzin.
+        if not bp.shorts and not any(b.mode == "source" for b in bp.beats):
             report.warnings.append(
                 "geen bronvermelding aan het eind; dat hoort bij een hervertelling"
             )
