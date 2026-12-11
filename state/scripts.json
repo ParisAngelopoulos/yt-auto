@@ -1,5 +1,286 @@
 [
   {
+    "idea": "Vikings never wore horned helmets: the image comes from 19th-century Romantic painting and Carl Emil Doepler's 1876 costumes for Wagner's Ring at Bayreuth. The only near-complete Viking helmet, found at Gjermundbu in Norway in 1943, has no horns. Real horned helmets do exist, from the Bronze Age bog find at Veksø in Denmark, around 900 BC.",
+    "title": "The Horned Helmets Were Real, Just 1,700 Years Early",
+    "description": "Vikings never wore horned helmets. The image grew out of 19th-century Romantic painting and Carl Emil Doepler's costumes for Wagner's Ring cycle at Bayreuth in 1876. Real horned helmets do exist: the Bronze Age pair from the bog at Veksø in Denmark, made centuries before the first Viking raid. Which history myth did you believe the longest?\n\n#Shorts",
+    "tags": [
+      "shorts",
+      "vikings",
+      "horned helmets",
+      "myth busting",
+      "wagner",
+      "gjermundbu helmet",
+      "veksø helmets",
+      "norse history",
+      "bronze age",
+      "archaeology"
+    ],
+    "lesson_kind": "facts",
+    "backdrop_top": "#0B1026",
+    "backdrop_bottom": "#2A2B52",
+    "items": [],
+    "beats": [
+      {
+        "mode": "hook",
+        "narration": "No Viking ever went into battle with horns on his helmet.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "The horned Viking was invented in the nineteenth century, a thousand years too late.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "a 19th-century painter in a waistcoat at an easel in a candlelit studio, seen from behind, painting a Norse hero with a winged and horned helmet",
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "Romantic painters in Sweden and Germany gave Norse heroes horns and wings to look wild.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "close",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "turn",
+        "narration": "Then, in 1876, Carl Emil Doepler dressed Wagner's Ring cycle at Bayreuth, horns and all.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "Audiences across Europe took that picture home.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "close",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "close view of an opera singer in a long fur cloak and a tall horned helmet, arms raised under hot gaslight",
+        "chapter": null
+      },
+      {
+        "mode": "turn",
+        "narration": "In 1943, on a farm at Gjermundbu in Norway, diggers opened a Viking warrior's grave.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "Inside lay an iron helmet: round, with a guard around the eyes, and no horns.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "close",
+        "focus": 0,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": "a rusted, rounded iron helmet with a spectacle-shaped eye guard resting on dark earth, no horns, a worker's gloved hand beside it",
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "It is still the only near-complete Viking helmet ever found.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "turn",
+        "narration": "But horned helmets did exist in Scandinavia.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "wide",
+        "focus": null,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "In 1942, peat cutters at Veksø in Denmark pulled two horned bronze helmets from a bog.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "two greenish bronze helmets with long curving horns lying on wet black peat in morning mist, a peat cutter in a flat cap looking down at them",
+        "chapter": null
+      },
+      {
+        "mode": "close",
+        "narration": "They were made around 900 BC, seventeen centuries before the first Viking raid.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "close",
+        "focus": 0,
+        "pace": "slow",
+        "pause": "long",
+        "picture": null,
+        "chapter": null
+      }
+    ],
+    "source": "claude",
+    "key": "the-horned-helmets-were-real-just-1-700-years-early-short",
+    "format": "folklore",
+    "shorts": true,
+    "scenes": [
+      {
+        "setting": "coast",
+        "time": "dusk",
+        "weather": "mist",
+        "caption": "Norway",
+        "subjects": [
+          {
+            "draw": "man",
+            "x": 0.45,
+            "scale": 0.24,
+            "depth": 0.9
+          },
+          {
+            "draw": "ship",
+            "x": 0.72,
+            "scale": 0.3,
+            "depth": 0.6
+          }
+        ],
+        "illustration": "the Viking warrior standing on a rocky northern shore at dusk, a longship drawn up behind him in sea mist, his plain rounded iron helmet catching the last light"
+      },
+      {
+        "setting": "village",
+        "time": "night",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "man",
+            "x": 0.5,
+            "scale": 0.22,
+            "depth": 0.88
+          },
+          {
+            "draw": "castle",
+            "x": 0.3,
+            "scale": 0.3,
+            "depth": 0.5
+          }
+        ],
+        "illustration": "a gaslit 19th-century opera stage at night, singers in long cloaks and horned helmets posed before a painted backdrop of a mountain fortress, an audience in frock coats seen from behind"
+      },
+      {
+        "setting": "hills",
+        "time": "overcast",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "man",
+            "x": 0.42,
+            "scale": 0.2,
+            "depth": 0.88
+          },
+          {
+            "draw": "standing_stones",
+            "x": 0.65,
+            "scale": 0.24,
+            "depth": 0.7
+          }
+        ],
+        "illustration": "a grassy burial mound on a Norwegian farm under an overcast sky in 1943, two men in wool caps and work jackets digging with spades beside an earth trench"
+      },
+      {
+        "setting": "moor",
+        "time": "dawn",
+        "weather": "mist",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "man",
+            "x": 0.5,
+            "scale": 0.22,
+            "depth": 0.9
+          },
+          {
+            "draw": "dead_tree",
+            "x": 0.25,
+            "scale": 0.22,
+            "depth": 0.6
+          }
+        ],
+        "illustration": "a flat Danish peat bog at misty dawn in 1942, a peat cutter in a flat cap and work clothes kneeling at a dark cut in the ground"
+      }
+    ],
+    "genre": "facts",
+    "thumbnail_text": "",
+    "thumbnail_picture": "",
+    "period": "Viking-age and Bronze Age Scandinavia, and 19th-century Europe, wool tunics and gaslit theatres",
+    "cast": [
+      {
+        "name": "the Viking warrior",
+        "look": "a broad-shouldered man of thirty-five with a braided fair beard, wool tunic, round shield and a plain rounded iron helmet"
+      }
+    ],
+    "status": "uploaded",
+    "video_id": "swV2CBA9q-k",
+    "created_at": "2026-12-11T19:48:54+00:00",
+    "published_at": "2026-12-12T07:00:00+00:00"
+  },
+  {
     "idea": "The Ring of Polycrates, from Herodotus' Histories (Book III): the tyrant of Samos, warned by Amasis of Egypt that his luck is too great, throws his emerald signet ring into the sea, and it comes back to him days later inside a fisherman's gift. Amasis breaks off the friendship, and the daughter's dream foretells Polycrates' end at the hands of Oroetes.",
     "title": "He Threw Away His Luck. The Sea Gave It Back",
     "description": "A king rowed out to sea and threw away the thing he loved most, to make himself less lucky. Six days later it was served to him at dinner. This is The Ring of Polycrates, a tale told by the Greek historian Herodotus about a real ruler of the island of Samos, his cautious friend the king of Egypt, and a daughter who dreamed too clearly. Later it became one of Schiller's best-known ballads. If your luck never broke, would you start to worry?",
