@@ -15,6 +15,7 @@
     ytauto export     alles als JSON wegschrijven
     ytauto status     wat is er gemaakt en wat staat er klaar
     ytauto voice      de gratis stem bekijken en testen
+    ytauto beeldproef dezelfde beelden met twee modellen naast elkaar
     ytauto check      controleer de sleutels en de omgeving
 """
 
@@ -122,6 +123,33 @@ def cmd_stats(args) -> int:
         print(f"  {r['views']:>7} weergaven  {r['genre']:<8} {soort:<5}  {r['title']}")
     print("\n  Kans per soort bij de volgende keer:")
     print(describe_weights(cfg, store.published_videos()))
+    return 0
+
+
+def cmd_beeldproef(args) -> int:
+    """Zet de beelden van de huidige aflevering per model naast elkaar."""
+    from .pipeline import episode_seed, shorts_config
+    from .render import illustrate
+    from .render.compare import KLEIN, compare_models
+
+    cfg = load_config()
+    if not illustrate.available(cfg):
+        print("  Geen FAL_KEY: er kunnen geen beelden gemaakt worden.")
+        return 1
+    episode = load_current(cfg)
+    if episode is None:
+        print("  Nog geen aflevering. Maak er eerst een, bijvoorbeeld met: ytauto short")
+        return 1
+    bp = episode.blueprint
+    if bp.shorts:
+        cfg = shorts_config(cfg)
+    modellen = [m.strip() for m in (args.modellen or "").split(",") if m.strip()]
+    if not modellen:
+        modellen = list(dict.fromkeys([illustrate.settings(cfg)["model"], KLEIN]))
+    pad = compare_models(cfg, bp, modellen, seed=episode_seed(bp.key),
+                         cache_dir=episode.workdir.parent / "image-cache",
+                         out_path=episode.workdir / "beeldproef.jpg", aantal=args.aantal)
+    print(f"  Beeldproef: {pad}")
     return 0
 
 
@@ -556,6 +584,13 @@ def main() -> int:
                        help="dezelfde zin in elke voorgestelde Engelse stem inspreken")
     voice.add_argument("text", nargs="?", help="eigen zin om in te spreken")
     voice.set_defaults(func=cmd_voice)
+
+    proef = subparsers.add_parser("beeldproef",
+                                  help="dezelfde beelden met twee modellen naast elkaar")
+    proef.add_argument("--modellen", help="komma-gescheiden fal-modellen "
+                                          "(standaard: het huidige en FLUX 3 Klein)")
+    proef.add_argument("--aantal", type=int, default=8, help="hoeveel beelden per model")
+    proef.set_defaults(func=cmd_beeldproef)
 
     subparsers.add_parser("status", help="wat is er gemaakt").set_defaults(func=cmd_status)
     subparsers.add_parser("check", help="controleer sleutels en omgeving").set_defaults(func=cmd_check)

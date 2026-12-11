@@ -37,6 +37,10 @@ on:
         type: choice
         options: [standaard, private, unlisted, public]
         default: standaard
+      beeldproef:
+        description: "Alleen zonder upload: dezelfde beelden ook met FLUX 3 Klein, naast elkaar"
+        type: boolean
+        default: false
 
 jobs:
   # Licht: alleen de database en channel.yaml lezen. Bij het schema beslist
@@ -168,6 +172,14 @@ jobs:
             ytauto run ${SLOT:+--slot "$SLOT"}
           fi
 
+      # Een proef kost een paar cent: alleen de beelden van het tweede model
+      # worden gemaakt, die van het huidige komen uit de cache.
+      - name: Beeldproef
+        if: inputs.beeldproef && !inputs.publish
+        env:
+          FAL_KEY: ${{ secrets.FAL_KEY }}
+        run: ytauto beeldproef
+
       - name: Video bewaren als download
         if: always()
         uses: actions/upload-artifact@v4
@@ -177,6 +189,9 @@ jobs:
             out/**/video.mp4
             out/**/thumbnail.jpg
             out/**/blueprint.json
+            out/**/beschrijving.txt
+            out/**/beeldproef.jpg
+            out/**/beeldproef.txt
           retention-days: 14
           if-no-files-found: ignore
 

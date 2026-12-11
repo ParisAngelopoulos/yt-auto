@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import random
+import re
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -131,6 +132,7 @@ class Beat:
     pace: str | None = None          # verhaal: slow | normal | fast
     pause: str | None = None         # verhaal: normal | long
     picture: str | None = None       # verhaal: nieuw geschilderd beeld vanaf hier
+    chapter: str | None = None       # lang verhaal: hier begint een hoofdstuk met deze titel
 
 
 @dataclass
@@ -154,6 +156,12 @@ class Blueprint:
     genre: str = "folklore"         # folklore | mystery | facts
     thumbnail_text: str = ""        # twee tot vier woorden voor de thumbnail
     thumbnail_picture: str = ""     # wat er op de thumbnail te zien is (Engels)
+    # Voor de beelden: waar en wanneer het verhaal speelt, en hoe de
+    # personages eruitzien. Komt achter elke beeldopdracht, zodat niemand in
+    # het oude Griekenland een koksmuts draagt en de koning in elk beeld
+    # dezelfde baard heeft.
+    period: str = ""
+    cast: list[dict[str, str]] = field(default_factory=list)   # [{name, look}]
 
     # -- opslag --
 
@@ -180,6 +188,10 @@ class Blueprint:
             genre=data.get("genre") or "folklore",
             thumbnail_text=data.get("thumbnail_text") or "",
             thumbnail_picture=data.get("thumbnail_picture") or "",
+            period=str(data.get("period") or "").strip(),
+            cast=[{"name": str(lid.get("name") or "").strip(),
+                   "look": str(lid.get("look") or "").strip()}
+                  for lid in (data.get("cast") or []) if isinstance(lid, dict)],
         )
 
     @classmethod
@@ -381,9 +393,9 @@ def _story_scenes(bp: Blueprint, seed: int = 0) -> list[Scene]:
         # en bij een nieuwe plek het beeld van die plek. Of het er echt komt,
         # beslist het maken van de video (sleutel, budget).
         if beat.picture:
-            schilderij = beat.picture
+            schilderij = picture_prompt(bp, beat.picture)
         elif _first_beat_of_scene(bp, index) or not schilderij:
-            schilderij = plek.illustration
+            schilderij = picture_prompt(bp, plek.illustration)
         if schilderij:
             visual["picture"] = schilderij
         if plek.weather and plek.weather != "none":
@@ -417,6 +429,43 @@ def _story_scenes(bp: Blueprint, seed: int = 0) -> list[Scene]:
             pace=round(tempo, 3),
         ))
     return scenes
+
+
+# Hoeveel woorden een beeldopdracht hooguit wordt voordat de stijl erachter
+# komt. FLUX schnell leest ongeveer 256 tokens; wat daarna komt valt weg, en
+# dat zou juist de stijl zijn, met "geen tekst" en "geen randen".
+MAX_PICTURE_WORDS = 120
+
+
+def picture_prompt(bp: Blueprint, text: str | None) -> str | None:
+    """Een beeldopdracht met de vaste uiterlijken en de tijd erbij.
+
+    Het script noemt een personage in een beeld alleen bij naam; hier komt
+    de vaste beschrijving achter de eerste keer dat de naam valt. Zo ziet de
+    tekenaar in elk beeld dezelfde persoon, ook als Claude het uiterlijk de
+    tweede keer anders zou omschrijven. Daarna volgt in welke tijd het
+    speelt, met de kleding en bouwstijl van toen. Dat heet bewust 'Period'
+    en niet 'Setting': bij een plaats tekent het model die plaats in elk beeld.
+    """
+    if not text or not text.strip():
+        return text
+    uit = text.strip()
+    for lid in bp.cast:
+        naam, look = lid.get("name", "").strip(), lid.get("look", "").strip()
+        if not naam or not look or look.lower() in uit.lower():
+            continue
+        # Niet bij een bezitsvorm: in "Polycrates' ring" staat de ring in
+        # beeld, niet de koning.
+        patroon = re.compile(rf"(?<![\w-]){re.escape(naam)}(?![\w'’-])", re.IGNORECASE)
+        nieuw = patroon.sub(lambda m: f"{m.group(0)} ({look.rstrip('.')})", uit, count=1)
+        if len(nieuw.split()) <= MAX_PICTURE_WORDS:
+            uit = nieuw
+    tijd = bp.period.strip().rstrip(".")
+    if tijd and tijd.lower() not in uit.lower():
+        met_tijd = f"{uit.rstrip('. ')}. Period: {tijd}"
+        if len(met_tijd.split()) <= MAX_PICTURE_WORDS:
+            uit = met_tijd
+    return uit
 
 
 def _shot_for(beat: Beat, plek: StoryScene) -> dict[str, Any] | None:

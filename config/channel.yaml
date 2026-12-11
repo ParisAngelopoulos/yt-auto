@@ -74,7 +74,7 @@ illustrations:
   # Geen "cinematic": daar tekent FLUX zwarte filmbalken bij.
   style: >-
     painterly storybook illustration, muted earthy colours, soft light,
-    textured gouache brushwork, balanced wide composition, full-bleed artwork
+    textured gouache brushwork, balanced composition, full-bleed artwork
     filling the whole frame, no borders, no text, no letters, no signature,
     no watermark
   max_per_video: 60             # bovengrens per lange video (~$0,18)
@@ -149,6 +149,18 @@ publish:
   max_per_week: 21              # 1 video + 2 Shorts per dag; rem tegen spam-detectie
                                 # van YouTube. Verlaag als het kanaal nog nieuw is.
   min_hours_between: 3          # tussen twee Shorts of twee video's; een Short en een video mogen vlak na elkaar
+  # Elke openbare upload komt in de afspeellijst van zijn soort; bestaat die
+  # nog niet, dan wordt hij aangemaakt. Een naam weghalen = geen lijst.
+  # Werkt pas met een token dat afspeellijsten mag beheren (draai opnieuw
+  # scripts/get_youtube_token.py); tot dan wordt de lijst overgeslagen.
+  playlists:
+    video:
+      folklore: "Folk Tales & Legends"
+      mystery: "True Mysteries"
+    short:
+      folklore: "Folk Tales in a Minute"
+      mystery: "Mysteries in a Minute"
+      facts: "Strange but True"
   # Vaste dagplanning, in UTC (Nederlandse wintertijd = UTC+1, zomertijd UTC+2).
   # Elke plek wordt ruim van tevoren gemaakt en ingepland geüpload: YouTube
   # zet hem zelf precies op tijd online. Mislukt het maken, dan probeert de

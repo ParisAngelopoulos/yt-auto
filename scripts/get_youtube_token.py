@@ -7,7 +7,8 @@ jou uploaden.
 Vooraf, in de Google Cloud Console (console.cloud.google.com):
 
   1. Maak een project.
-  2. Zet 'YouTube Data API v3' aan bij APIs & Services > Library.
+  2. Zet 'YouTube Data API v3' aan bij APIs & Services > Library, en ook
+     'YouTube Analytics API' (voor kijkduur per video).
   3. Vul het OAuth consent screen in. Kies User Type 'External'.
   4. Zet de publishing status op 'In production' en niet op 'Testing'.
      Dit is de belangrijkste stap. Bij 'Testing' verloopt het refresh
@@ -32,8 +33,14 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+# Uploaden, cijfers lezen, afspeellijsten beheren (force-ssl) en kijkduur
+# lezen (yt-analytics). Dezelfde lijst staat in src/ytauto/youtube/upload.py.
+# Had je al een token van voor afspeellijsten? Dan werkt dat gewoon door;
+# draai dit script opnieuw om de afspeellijsten aan te zetten.
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload",
-          "https://www.googleapis.com/auth/youtube.readonly"]
+          "https://www.googleapis.com/auth/youtube.readonly",
+          "https://www.googleapis.com/auth/youtube.force-ssl",
+          "https://www.googleapis.com/auth/yt-analytics.readonly"]
 
 
 def main() -> int:

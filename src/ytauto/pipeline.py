@@ -400,6 +400,13 @@ def make_video(cfg: Config, episode: Episode, progress: Progress = _noop) -> Epi
     build_thumbnail(episode.blueprint, episode.thumbnail_path,
                     background=omslag if omslag.exists() else None)
 
+    # Wat er bij het uploaden in de beschrijving komt, met de hoofdstukken.
+    # Handig bij een proef zonder upload: dan staat het bij de downloads.
+    from .youtube.chapters import for_upload
+
+    (episode.workdir / "beschrijving.txt").write_text(
+        for_upload(episode.blueprint, episode.workdir).description, encoding="utf-8")
+
     Store().mark_produced(episode.blueprint.key, probe_duration(video))
     return episode
 
@@ -449,8 +456,12 @@ def publish(cfg: Config, episode: Episode, store: Store | None = None,
     if slot is not None and privacy_status(cfg) == "public":
         if slot > datetime.now(timezone.utc) + timedelta(minutes=10):
             publish_at = slot
-    video_id = upload_video(cfg, episode.blueprint, episode.video_path, thumbnail,
-                            publish_at=publish_at)
+    # Bij een lange video komen de hoofdstukken met de echte tijden onderaan
+    # de beschrijving; de blueprint zelf blijft zoals Claude hem schreef.
+    from .youtube.chapters import for_upload
+
+    video_id = upload_video(cfg, for_upload(episode.blueprint, getattr(episode, "workdir", None)),
+                            episode.video_path, thumbnail, publish_at=publish_at)
     store.mark_uploaded(episode.blueprint.key, video_id, published_at=publish_at, slot=slot)
     return video_id
 
