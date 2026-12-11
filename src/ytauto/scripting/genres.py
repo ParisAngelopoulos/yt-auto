@@ -206,15 +206,46 @@ def feedback_lines(rows: list[Any], kind: str, now: datetime | None = None,
         return ""
     gemeten.sort(key=lambda paar: paar[0], reverse=True)
     top = min(top, len(gemeten) // 2)       # goed en minder goed overlappen nooit
-    goed = [_regel(r) for _, r in gemeten[:top]]
-    slecht = [_regel(r) for _, r in gemeten[top:][-top:]]
-    regels = ["\nZo deden eerdere video's het op het kanaal, met hun eerste zin. Leer ervan:",
+    goed = [r for _, r in gemeten[:top]]
+    slecht = [r for _, r in gemeten[top:][-top:]]
+    vast = _held_longest([r for _, r in gemeten], skip=goed)
+    if any(watch_time(r) for r in goed + slecht + vast):
+        kop = "met hun eerste zin en hoe lang kijkers gemiddeld bleven"
+    else:
+        kop = "met hun eerste zin"
+    regels = [f"\nZo deden eerdere video's het op het kanaal, {kop}. Leer ervan:",
               "kies onderwerpen, haken en titels die lijken op wat goed liep, zonder ze",
               "te herhalen.",
-              "Liep goed:\n- " + "\n- ".join(goed)]
+              "Liep goed:\n- " + "\n- ".join(_regel(r) for r in goed)]
     if slecht:
-        regels.append("Liep minder:\n- " + "\n- ".join(slecht))
+        regels.append("Liep minder:\n- " + "\n- ".join(_regel(r) for r in slecht))
+    if vast:
+        regels.append("Hield kijkers het langst vast:\n- " + "\n- ".join(_regel(r) for r in vast))
     return "\n".join(regels)
+
+
+def watch_time(row: Any) -> tuple[float, float] | None:
+    """Gemiddeld bekeken seconden en percentage, zodra YouTube Analytics ze gaf."""
+    try:
+        seconden, deel = row["avg_view_seconds"], row["avg_view_percent"]
+    except (KeyError, IndexError, TypeError):
+        return None
+    if seconden is None or deel is None:
+        return None
+    return float(seconden), float(deel)
+
+
+def _held_longest(rows: list[Any], skip: list[Any], top: int = 3) -> list[Any]:
+    """De bovenste helft naar kijkduur, voor zover niet al bij 'Liep goed'.
+
+    Pas vanaf vier video's met kijkduur: met minder zegt de volgorde weinig.
+    """
+    met = [r for r in rows if watch_time(r)]
+    if len(met) < 4:
+        return []
+    met.sort(key=lambda r: watch_time(r)[1], reverse=True)
+    beste = met[:min(top, len(met) // 2)]
+    return [r for r in beste if not any(r is s for s in skip)]
 
 
 def first_line(row: Any) -> str:
@@ -228,9 +259,18 @@ def first_line(row: Any) -> str:
 
 
 def _regel(row: Any) -> str:
-    regel = f'"{row["title"]}" ({row["views"]} weergaven)'
+    regel = f'"{row["title"]}" ({row["views"]} weergaven{_watch_text(row)})'
     zin = first_line(row)
     return f'{regel}, begint met: "{zin}"' if zin else regel
+
+
+def _watch_text(row: Any) -> str:
+    kijk = watch_time(row)
+    if kijk is None:
+        return ""
+    seconden, deel = kijk
+    tel = int(round(seconden))
+    return f", gemiddeld {tel // 60}:{tel % 60:02d} bekeken, {deel:.0f}% van de video"
 
 
 def describe_weights(cfg: Config, rows: list[Any]) -> str:

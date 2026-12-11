@@ -103,8 +103,8 @@ def cmd_short(args) -> int:
 
 def cmd_stats(args) -> int:
     """Haalt de YouTube-cijfers op en laat zien welke soort er vaker komt."""
-    from .scripting.genres import describe_weights, score
-    from .youtube.stats import refresh_stats
+    from .scripting.genres import describe_weights, score, watch_time
+    from .youtube.stats import refresh_stats, refresh_watch_time, watch_time_problem
 
     cfg = load_config()
     store = Store()
@@ -113,6 +113,10 @@ def cmd_stats(args) -> int:
             print(f"  cijfers bijgewerkt voor {refresh_stats(cfg, store)} video's")
         except Exception as exc:                                # noqa: BLE001
             print(f"  cijfers ophalen lukte niet: {exc}")
+        try:
+            print(f"  kijkduur bijgewerkt voor {refresh_watch_time(cfg, store)} video's")
+        except Exception as exc:                                # noqa: BLE001
+            print(f"  kijkduur overgeslagen: {watch_time_problem(exc)}")
     else:
         print("  Geen YouTube-sleutels; de bestaande cijfers worden getoond.")
 
@@ -120,7 +124,9 @@ def cmd_stats(args) -> int:
     rijen.sort(key=lambda r: score(r) or 0, reverse=True)
     for r in rijen[:args.top]:
         soort = "short" if r["shorts"] else "video"
-        print(f"  {r['views']:>7} weergaven  {r['genre']:<8} {soort:<5}  {r['title']}")
+        kijk = watch_time(r)
+        deel = f"{kijk[1]:>4.0f}%" if kijk else "    -"
+        print(f"  {r['views']:>7} weergaven {deel}  {r['genre']:<8} {soort:<5}  {r['title']}")
     print("\n  Kans per soort bij de volgende keer:")
     print(describe_weights(cfg, store.published_videos()))
     return 0
