@@ -33,6 +33,7 @@ shorts:
   width: 1080
   height: 1920
   captions: true                # tekst in beeld; de meesten kijken zonder geluid
+  caption_chars: 20             # per stukje hooguit zoveel tekens: 2 tot 4 woorden die meelopen met de stem
   crossfade_seconds: 0.30       # korter dan bij een lang verhaal
   encoder_preset: veryfast      # vlak beeld; sneller zonder zichtbaar verlies
   lead_in: 0.30                 # stilte voor de zin; even lang als de overgang

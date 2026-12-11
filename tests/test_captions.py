@@ -190,3 +190,49 @@ def test_inbranden_laat_het_landschap_heel():
     assert vak is not None
     assert vak[1] / 640 > 0.45, "de tekst zit te hoog"
     assert vak[3] / 640 < 0.80, "de tekst zit te laag"
+
+
+# ---------------------------------------------------------------------------
+#  Op de echte woordtijden
+# ---------------------------------------------------------------------------
+
+
+def _woordtijden(zin, stap=0.3, pauze_na=None):
+    """Elk woord `stap` seconden, met een adempauze na het woord op index pauze_na."""
+    uit, t = [], 0.05
+    for i, woord in enumerate(zin.split()):
+        uit.append((woord, t, t + stap * 0.8))
+        t += stap + (0.6 if i == pauze_na else 0.0)
+    return uit
+
+
+def test_met_woordtijden_begint_elk_stukje_op_zijn_eerste_woord():
+    zin = "The horse found the green vine on the bell rope, and began to eat."
+    woorden = _woordtijden(zin, pauze_na=9)
+    chunks = time_chunks(zin, 10.0, 5.5, max_chars=20, words=woorden)
+
+    assert " ".join(c.text for c in chunks) == zin
+    assert all(len(c.text) <= 28 for c in chunks)
+    assert chunks[0].start == pytest.approx(10.0)
+    i = 0
+    for chunk in chunks:
+        eerste = woorden[i]
+        if i:
+            assert chunk.start == pytest.approx(10.0 + eerste[1])
+        assert [w for w, _, _ in chunk.words] == chunk.text.split()
+        i += len(chunk.text.split())
+    for vorige, volgende in zip(chunks, chunks[1:]):
+        assert vorige.end == pytest.approx(volgende.start)
+    assert chunks[-1].end == pytest.approx(15.5)
+
+
+def test_woordtijden_die_niet_bij_de_zin_passen_worden_genegeerd():
+    zin = "The bell rang out over Atri, again and again."
+    chunks = time_chunks(zin, 2.0, 3.0, max_chars=20, words=_woordtijden("too few words"))
+    assert chunks and all(c.words is None for c in chunks)
+    assert chunks[0].start == pytest.approx(2.0) and chunks[-1].end == pytest.approx(5.0)
+
+
+def test_een_short_knipt_korter_dan_de_standaard(story_cfg):
+    staand = shorts_config(story_cfg)
+    assert staand.video["caption_chars"] < MAX_CHARS

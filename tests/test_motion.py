@@ -321,3 +321,36 @@ def test_een_shotbeeld_rendert_scherp_en_op_maat():
     assert look.layers["mid"].size[1] > 160 * motion.MARGIN   # groter getekend
     for t in (0.1, 2.5, groep.end - 0.05):
         assert look.frame(t).size == (90, 160)
+
+
+def test_in_een_adempauze_blijft_het_vorige_woord_oplichten():
+    tijden = [("into", 1.0, 1.2), ("the", 1.25, 1.35), ("dark", 2.0, 2.4)]
+    assert motion.spoken_index(tijden, 0.9) == -1
+    assert motion.spoken_index(tijden, 1.1) == 0
+    assert motion.spoken_index(tijden, 1.6) == 1      # pauze: 'the' blijft aan
+    assert motion.spoken_index(tijden, 2.1) == 2
+    assert motion.spoken_index(tijden, 9.0) == 2
+
+
+def test_de_woordtijden_van_de_stem_komen_in_het_plan():
+    cfg = _small(shorts_config(load_config()))
+    timeline = _timeline([3.0, 3.0])
+    zin = timeline.scenes[0].narration
+    timeline.scenes[0].words = [(w, 0.1 + i * 0.3, 0.35 + i * 0.3)
+                                for i, w in enumerate(zin.split())]
+    plan = motion.build_plan(cfg, timeline)
+
+    lead = float(cfg.video["lead_in"])
+    eerste = [c for c in plan.captions if c[0] < 3.0]
+    tweede = [c for c in plan.captions if c[0] >= 3.0]
+    assert eerste and all(c[3] is not None for c in eerste)
+    assert eerste[0][3][0][1] == pytest.approx(lead + 0.1)
+    assert tweede and all(c[3] is None for c in tweede)
+
+
+def test_met_woordtijden_tekent_de_ondertitel_net_als_zonder():
+    leeg = Image.new("RGBA", (180, 320), (20, 30, 40, 255))
+    beeld = leeg.copy()
+    motion.draw_kinetic_caption(beeld, "into the dark", 1.0, 2.0, 1.5,
+                                words=[("into", 1.0, 1.2), ("the", 1.3, 1.4), ("dark", 1.6, 1.9)])
+    assert beeld.tobytes() != leeg.tobytes()

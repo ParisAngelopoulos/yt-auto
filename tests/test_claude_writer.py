@@ -242,7 +242,8 @@ def short_van_claude() -> dict:
     return {
         "idea": "The drowned bell of Aurland",
         "title": "The Bell Under Aurland Fjord",
-        "description": "A Norwegian tale of a church bell that sank in the fjord.",
+        "description": ("A Norwegian tale of a church bell that sank in the fjord. "
+                        "Would you have rowed out to listen?"),
         "tags": ["norse folklore", "fjord legend"],
         "tradition": "norse",
         "scenes": [
@@ -254,13 +255,13 @@ def short_van_claude() -> dict:
         "beats": [
             {"mode": "hook", "narration": "Tarald rowed out to prove the bell was a lie.",
              "scene": 0, "title": None, "subtitle": None},
-            {"mode": "tell", "narration": "Tarald was a boat builder at Aurland.",
+            {"mode": "tell", "narration": "Tarald was a boat builder at Aurland, on a Norwegian fjord.",
              "scene": 0, "title": None, "subtitle": None},
             {"mode": "turn", "narration": "Under the boat, the bell began to ring.",
              "scene": 1, "title": None, "subtitle": None},
-            {"mode": "close", "narration": "He rowed home and never mocked it again.",
+            {"mode": "tell", "narration": "It rang until his oars shook in his hands.",
              "scene": 1, "title": None, "subtitle": None},
-            {"mode": "source", "narration": "A tale from the Norwegian fjords.",
+            {"mode": "close", "narration": "He rowed home and never mocked it again.",
              "scene": 1, "title": None, "subtitle": None},
         ],
     }
@@ -306,14 +307,17 @@ def test_claude_schrijft_een_short_als_eigen_verhaal(monkeypatch, story_cfg):
 
     assert bp.shorts is True and bp.source == "claude"
     assert bp.key == "the-bell-under-aurland-fjord-short"
-    assert bp.beats[0].mode == "hook" and bp.beats[-1].mode == "source"
-    assert bp.description.endswith("#Shorts") and bp.tags[0] == "shorts"
+    assert bp.beats[0].mode == "hook" and bp.beats[-1].mode == "close"
+    assert bp.description.endswith("listen?\n\n#Shorts") and bp.tags[0] == "shorts"
     assert bp.lesson_kind == "norse"
     # Het schema laat alleen de korte beats toe, en de prompt vraagt om een
     # verhaal dat te volgen is, niet om een samenvatting.
     modes = gebruikt["output_config"]["format"]["schema"]["properties"]["beats"]["items"]
     assert "hook" in modes["properties"]["mode"]["enum"]
     assert "title" not in modes["properties"]["mode"]["enum"]
+    # Een Short eindigt op de clou: moraal en bronzin kan Claude niet kiezen.
+    assert "moral" not in modes["properties"]["mode"]["enum"]
+    assert "source" not in modes["properties"]["mode"]["enum"]
     assert "bij naam" in gebruikt["system"]
     assert "The Snow Maiden" in gebruikt["messages"][0]["content"]
 
@@ -513,3 +517,20 @@ def test_de_schrijver_ziet_de_nieuwste_afleveringen_met_hun_verhaal():
     # Bij een lange lijst vallen de oudste weg, niet de nieuwste.
     prompt = claude_writer.build_user_prompt([f"verhaal {i}" for i in range(100)])
     assert "- verhaal 0\n" in prompt and "verhaal 99" not in prompt
+
+
+def test_een_short_stopt_op_de_clou_en_noemt_de_herkomst_vooraan(story_cfg):
+    prompt = claude_writer.build_short_prompt(story_cfg)
+    assert "na de clou komt niets meer" in prompt
+    assert "tweede of derde beat" in prompt and "waar het verhaal vandaan komt" in prompt
+    assert "precies één `source`" not in prompt
+    # Een lang verhaal houdt zijn moraal en bronvermelding.
+    lang = claude_writer.story_schema()["properties"]["beats"]["items"]["properties"]["mode"]["enum"]
+    assert "moral" in lang and "source" in lang
+
+
+def test_de_beschrijving_eindigt_met_een_vraag_aan_de_kijker(story_cfg):
+    for prompt in (claude_writer.build_story_prompt(story_cfg),
+                   claude_writer.build_short_prompt(story_cfg)):
+        assert "Sluit de beschrijving af met één korte vraag aan de kijker" in prompt
+        assert "like and subscribe" in prompt

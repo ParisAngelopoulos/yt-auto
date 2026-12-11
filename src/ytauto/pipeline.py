@@ -261,6 +261,8 @@ def shorts_config(cfg: Config) -> Config:
         # pas begint als het vorige beeld helemaal weg is.
         "lead_in": float(shorts.get("lead_in", shorts.get("crossfade_seconds", 0.30))),
         "captions": bool(shorts.get("captions", True)),
+        # Korte stukjes die meelopen met de stem, zoals op een telefoon gelezen wordt.
+        "caption_chars": int(shorts.get("caption_chars", 20)),
         "tail": float(shorts.get("tail", 0.25)),
         # Het beeld is vlak getekend werk; tussen 'medium' en 'veryfast' zit
         # bij deze crf geen zichtbaar verschil, wel de helft van de tijd.

@@ -38,6 +38,11 @@ def output_schema(format: str = "kids") -> dict:
     return kids_schema()
 
 
+# Een Short eindigt op de clou: moraal en bronzin bestaan nog voor oude
+# scripts en de eigen schrijver, maar Claude krijgt ze niet aangeboden.
+SHORT_BEATS = [mode for mode in SHORT_MODES if mode not in ("moral", "source")]
+
+
 def story_schema(short: bool = False) -> dict:
     """Schema voor een volksverhaal, lang of als Short.
 
@@ -72,7 +77,7 @@ def story_schema(short: bool = False) -> dict:
     beat = {
         "type": "object",
         "properties": {
-            "mode": {"type": "string", "enum": list(SHORT_MODES if short else STORY_MODES)},
+            "mode": {"type": "string", "enum": SHORT_BEATS if short else list(STORY_MODES)},
             "narration": {"type": "string"},
             "scene": {"type": "integer"},
             "title": {"type": ["string", "null"]},
@@ -176,6 +181,15 @@ def build_system_prompt(cfg: Config, genre: str = "folklore") -> str:
 # Hoeveel woorden de verteller per minuut video haalt, pauzes en titelkaart
 # meegerekend. Gemeten: 1034 woorden werden 8:09 (127 per minuut).
 WORDS_PER_MINUTE = 125
+
+
+# Reacties tellen mee in hoe vaak YouTube een video laat zien, en een vraag
+# aan het eind van de beschrijving is de plek waar mensen ze achterlaten.
+REACTIEVRAAG = """Sluit de beschrijving af met één korte vraag aan de kijker, onder de vijftien
+woorden, die uitnodigt om te reageren: persoonlijk of iets om over van mening
+te verschillen, geen quizvraag en geen "like and subscribe". Bijvoorbeeld
+"Would you have rung the bell for the horse?" of "What would you have
+wished for?"."""
 
 
 def build_story_prompt(cfg: Config) -> str:
@@ -382,6 +396,7 @@ waarmaken. Geen hoofdletters door elkaar, geen emoji, geen "you won't
 believe".
 `description` begint met een zin die nieuwsgierig maakt en noemt daarna de
 naam van het verhaal en waar het vandaan komt; drie tot vijf zinnen.
+{REACTIEVRAAG}
 `idea` noemt het verhaal bij zijn gewone naam, zodat later te zien is welk
 verhaal het was. `tags` zijn zes tot twaalf korte zoektermen."""
 
@@ -449,15 +464,20 @@ Een blueprint met `scenes` en `beats`, net als bij een lang verhaal, maar kleine
     de kijker, geen "wist je dat".
   - de tweede beat maakt het erger of roept de vraag op waar de Short om
     draait. Na vijf seconden moet de kijker willen weten hoe het afloopt.
+  - noem in de tweede of derde beat terloops waar het verhaal vandaan komt,
+    in de zin zelf: "In the Italian town of Atri, ..." of "Norwegian
+    fishermen tell of ...". Zo staat de herkomst erin zonder een bronzin
+    aan het eind.
   - `open`, `tell`, `turn` en `speech` voor het verhaal zelf. Wissel van
     scene waar het verhaal van plek of tijd wisselt, en alleen dan.
-  - `close`: de clou. De onthulling of wending waar alles naartoe werkte,
-    zo kort mogelijk. Liefst een zin die terugslaat op de haak, zodat wie
-    hem opnieuw kijkt de eerste zin anders hoort.
-  - `moral`: één korte zin, niet belerend. Mag weg als het verhaal voor zich
-    spreekt; bij een mysterie mag het een open vraag zijn.
-  - precies één `source` als laatste: hooguit acht woorden, bv. "A tale from
-    the Norwegian fjords."
+  - precies één `close` als laatste: de clou. De onthulling of wending waar
+    alles naartoe werkte, zo kort mogelijk. Liefst een zin die terugslaat op
+    de haak, zodat wie hem opnieuw kijkt de eerste zin anders hoort. Bij een
+    mysterie mag de clou de open vraag zelf zijn.
+  - na de clou komt niets meer: geen moraal, geen samenvatting, geen
+    bronvermelding, geen afsluiter als "and the legend lives on to this
+    day", "some say ..." of "we may never know". Een Short die stopt op de
+    clou wordt afgekeken en opnieuw gekeken; een uitloper wordt weggeswipet.
 
 Eén zin per beat, hooguit twee, en kort: de kijker leest mee op een telefoon.
 `scene` is de index (0-gebaseerd) in `scenes`. `title` en `subtitle` zijn null.
@@ -522,7 +542,9 @@ betekenis in een levende cultuur laat je staan.
 nieuwsgierig maakt dan de naam van het verhaal ("The Horse That Rang the Bell
 of Justice" in plaats van "The Bell of Atri"). Waar, geen clickbait, geen
 hoofdletters door elkaar, geen hashtags.
-`description` is twee of drie zinnen over het verhaal en waar het vandaan komt.
+`description` is twee of drie zinnen over het verhaal; noem daarin de naam
+van het verhaal en waar het vandaan komt, en wie het opschreef als dat bekend is.
+{REACTIEVRAAG}
 `idea` noemt het verhaal bij zijn gewone naam.
 `tags` zijn zes tot tien korte zoektermen."""
 
@@ -738,7 +760,8 @@ def write_short(
     data["title"] = str(data.get("title", ""))[:100]
     beschrijving = str(data.get("description", "")).strip()
     if "#shorts" not in beschrijving.lower():
-        data["description"] = f"{beschrijving} #Shorts".strip()
+        # Op een eigen regel, zodat de vraag aan de kijker de laatste zin blijft.
+        data["description"] = f"{beschrijving}\n\n#Shorts".strip()
     tags = [t for t in data.get("tags", []) if t]
     data["tags"] = list(dict.fromkeys(["shorts", *tags]))[:12]
 

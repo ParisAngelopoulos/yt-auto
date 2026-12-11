@@ -41,7 +41,8 @@ FREE = {"kokoro", "piper", "offline"}
 
 # Ophogen als de manier van inspreken verandert (nabewerking, uitspraak),
 # zodat oude zinnen in de cache opnieuw ingesproken worden.
-VOICE_VERSION = 2
+# 3: Kokoro geeft woordtijden mee, en zet na een komma een korte adempauze.
+VOICE_VERSION = 3
 
 
 class TTSError(RuntimeError):
@@ -115,6 +116,8 @@ def synthesize(cfg: Config, text: str, out_path: Path, cache_dir: Path | None = 
 
     De tekst gaat eerst door text.prepare_for_speech (jaartallen, afkortingen,
     uitspraak van namen); de ondertitels houden de tekst zoals hij er staat.
+    Geeft de stem woordtijden mee, dan staan die naast het bestand
+    (timing.sidecar); timing.word_times_for leest ze terug.
     Bestaat het bestand al met dezelfde tekst en instellingen, dan wordt de
     cache gebruikt en gebeurt er geen enkele aanroep.
     """
@@ -138,8 +141,16 @@ def synthesize(cfg: Config, text: str, out_path: Path, cache_dir: Path | None = 
     cache_dir.mkdir(parents=True, exist_ok=True)
     cached = cache_dir / f"{_cache_key(spoken, settings)}.mp3"
 
+    # Woordtijden staan in een eigen bestand naast de audio. Een oud bestand
+    # van een andere zin mag nooit blijven staan.
+    from .timing import sidecar
+
+    sidecar(out_path).unlink(missing_ok=True)
+
     if cached.exists() and cached.stat().st_size > 512:
         out_path.write_bytes(cached.read_bytes())
+        if sidecar(cached).exists():
+            sidecar(out_path).write_bytes(sidecar(cached).read_bytes())
         return audio_duration(out_path)
 
     if provider == "elevenlabs":
@@ -155,4 +166,6 @@ def synthesize(cfg: Config, text: str, out_path: Path, cache_dir: Path | None = 
 
     speak(cfg, spoken, out_path)
     cached.write_bytes(out_path.read_bytes())
+    if sidecar(out_path).exists():
+        sidecar(cached).write_bytes(sidecar(out_path).read_bytes())
     return audio_duration(out_path)

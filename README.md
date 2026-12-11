@@ -138,7 +138,11 @@ klinkt: geen sleutel, geen tegoed, geen limiet op het aantal tekens. Ook bij
 een video en twee Shorts per dag kost het niets. Het model valt onder de
 Apache-2.0-licentie, dus je mag er geld mee verdienen op YouTube. Het wordt bij
 de eerste video eenmalig opgehaald (ongeveer 350 MB) en werkt daarna zonder
-internet. Inspreken gaat ongeveer vijf keer sneller dan afspelen.
+internet. Inspreken gaat ongeveer vijf keer sneller dan afspelen. yt-auto
+gebruikt een uitvoering van het model die bij elke klank zegt wanneer die
+klinkt (van onnx-community op Hugging Face; de stem is precies dezelfde),
+zodat de ondertiteling met de stem meeloopt. Is die niet op te halen, dan
+wordt het gewone model gebruikt en schat de ondertiteling de tijden.
 
 De stem kies je met `tts.kokoro_voice`. Dit kanaal gebruikt `bm_george`, een
 diepe Britse mannenstem; zonder keuze wordt het `af_heart`, een warme
@@ -213,12 +217,13 @@ zeventig, en de stiltes ertussen zijn korter.
 
 **De tekst staat in beeld.** Het grootste deel van de Shorts wordt zonder
 geluid bekeken; een verhaal dat alleen verteld wordt is dan een reeks
-landschappen zonder betekenis. Elke zin wordt daarom in stukjes van een paar
-woorden geknipt — op de leestekens, want daar ademt de verteller — en die
-stukjes staan in beeld zolang ze ongeveer duren. Elke regel springt op en
-het woord dat de verteller op dat moment uitspreekt licht goud op, zodat je
-de stem met je ogen kunt volgen. Uitzetten kan met `captions: false` onder
-`shorts:`.
+landschappen zonder betekenis. Elke zin wordt daarom in stukjes van twee tot
+vier woorden geknipt — op de leestekens, want daar ademt de verteller — en
+elk stukje verschijnt op het moment dat de stem zijn eerste woord zegt. Elke
+regel springt op en het woord dat de verteller op dat moment uitspreekt licht
+goud op, zodat je de stem met je ogen kunt volgen. De lengte van de stukjes
+stel je in met `caption_chars`, uitzetten kan met `captions: false`, beide
+onder `shorts:`.
 
 **Het beeld beweegt.** Zie [Beweging](#beweging) hieronder: een camera die
 langzaam door het landschap glijdt, lagen die met hun eigen snelheid
@@ -425,6 +430,7 @@ shorts:
   width: 1080                   # staand formaat voor Shorts en Reels
   height: 1920
   captions: true                # tekst in beeld
+  caption_chars: 20             # stukjes van 2 tot 4 woorden
 tts:
   provider: kokoro              # kokoro (gratis) | piper (gratis) | elevenlabs | offline
   kokoro_voice: bm_george
@@ -682,7 +688,7 @@ kan.
 | `Script afgekeurd door de veiligheidscontrole` | De melding noemt het woord. Pas `config/brief.md` aan |
 | `thumbnail niet geplaatst` | Een eigen thumbnail vereist een geverifieerd YouTube-kanaal |
 | Video duurt lang om te maken | Normaal is 8–15 minuten. Sneller: `encoder_preset: veryfast` |
-| Tekst in beeld loopt niet gelijk met de stem | De stukjes krijgen tijd naar rato van hun lengte, niet op de stem uitgelijnd. Bij een gelijkmatige verteller valt dat weg; klopt het echt niet, zet `captions: false` |
+| Tekst in beeld loopt niet gelijk met de stem | Met Kokoro volgen de stukjes de woordtijden van de stem. Bij Piper of ElevenLabs, of als het model met klanktijden niet op te halen was, krijgen ze tijd naar rato van hun lengte; staat `assets/voices/kokoro-v1.0-timed.onnx` er niet, haal hem dan opnieuw op met `ytauto voice` |
 | `Alle verhalen zijn gemaakt` | Kan alleen nog bij `provider: template`. Zet hem op `auto` of `local`; de verteller raakt niet op |
 
 Tests draaien: `pytest -q`

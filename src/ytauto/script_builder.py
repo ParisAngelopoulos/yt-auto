@@ -74,6 +74,9 @@ class Scene:
     audio_path: str | None = None
     duration: float = 0.0        # ingevuld na het genereren van de stem
     pace: float = 1.0            # factor op tts.speed voor deze zin
+    # (woord, begin, eind) per geschreven woord, in seconden vanaf het begin
+    # van de audio. Alleen als de stem die tijden gaf; anders None.
+    words: list[tuple[str, float, float]] | None = None
 
     @property
     def estimated_seconds(self) -> float:

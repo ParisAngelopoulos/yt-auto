@@ -17,7 +17,7 @@ google-auth-httplib2>=0.1.1
 # --- stem ---
 # Kokoro (en Piper als reserve) spreekt de video in op je eigen computer: gratis, geen sleutel, geen
 # limiet. Het stemmodel zelf wordt bij de eerste video opgehaald.
-kokoro-onnx>=0.4
+kokoro-onnx>=0.6.1
 piper-tts>=1.6
 
 # --- scriptschrijver ---

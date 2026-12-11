@@ -23,13 +23,23 @@ from ..config import Config
 from . import piper
 from .piper import VOICES_DIR, _download
 
-MODEL_FILE = VOICES_DIR / "kokoro-v1.0.onnx"
+# Hetzelfde model in twee uitvoeringen. De eerste zegt bij elke klank wanneer
+# die klinkt, zodat de ondertiteling precies met de stem meeloopt; de stem is
+# tot op de laatste sample dezelfde. De tweede is de reserve, voor als de
+# eerste niet op te halen is: dan schat de ondertiteling de tijden.
+MODEL_FILE = VOICES_DIR / "kokoro-v1.0-timed.onnx"
+PLAIN_MODEL_FILE = VOICES_DIR / "kokoro-v1.0.onnx"
 VOICES_FILE = VOICES_DIR / "kokoro-voices-v1.0.bin"
 
+TIMED_URL = ("https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/"
+             "resolve/main/onnx/model.onnx")
 RELEASE = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
 DOWNLOADS = {
-    MODEL_FILE: RELEASE + "kokoro-v1.0.onnx",
     VOICES_FILE: RELEASE + "voices-v1.0.bin",
+}
+MODELS = {
+    MODEL_FILE: TIMED_URL,
+    PLAIN_MODEL_FILE: RELEASE + "kokoro-v1.0.onnx",
 }
 
 DEFAULT_VOICE = "af_heart"
@@ -84,24 +94,43 @@ def language(voice: str) -> str:
     return LANGUAGES.get(voice[:1], "en-us")
 
 
+def _complete(pad: Path, minimum: int) -> bool:
+    return pad.exists() and pad.stat().st_size > minimum
+
+
+def model_path() -> Path | None:
+    """Het model dat er staat, het liefst dat met klanktijden."""
+    return next((pad for pad in MODELS if _complete(pad, 100_000_000)), None)
+
+
 def is_downloaded() -> bool:
-    return (MODEL_FILE.exists() and MODEL_FILE.stat().st_size > 100_000_000
-            and VOICES_FILE.exists() and VOICES_FILE.stat().st_size > 1_000_000)
+    return model_path() is not None and _complete(VOICES_FILE, 1_000_000)
 
 
 def ensure_model(log=print) -> Path:
-    if is_downloaded():
+    if _complete(MODEL_FILE, 100_000_000) and _complete(VOICES_FILE, 1_000_000):
         return MODEL_FILE
     log("  Stemmodel Kokoro wordt eenmalig opgehaald (ongeveer 350 MB)...")
     for doel, url in DOWNLOADS.items():
-        if not (doel.exists() and doel.stat().st_size > 1_000_000):
+        if not _complete(doel, 1_000_000):
             try:
                 _download(url, doel)
             except piper.PiperUnavailable as exc:
                 raise KokoroUnavailable(f"Het Kokoro-model kon niet opgehaald worden ({doel.name}). "
                                         "Staat je internet aan? Dit is eenmalig.") from exc
-    log(f"  Opgeslagen in {VOICES_DIR}. Dit gebeurt maar één keer.")
-    return MODEL_FILE
+    # Eerst het model met klanktijden. Lukt dat niet, dan het gewone: zelfde
+    # stem, alleen schat de ondertiteling dan zelf wanneer elk woord valt.
+    for doel, url in MODELS.items():
+        if _complete(doel, 100_000_000):
+            return doel
+        try:
+            _download(url, doel)
+            log(f"  Opgeslagen in {VOICES_DIR}. Dit gebeurt maar één keer.")
+            return doel
+        except piper.PiperUnavailable as exc:
+            log(f"  {doel.name} niet op te halen ({exc}); de reserve wordt geprobeerd.")
+    raise KokoroUnavailable("Het Kokoro-model kon niet opgehaald worden. "
+                            "Staat je internet aan? Dit is eenmalig.")
 
 
 def load_model():
@@ -110,8 +139,13 @@ def load_model():
     if "model" not in _LOADED:
         from kokoro_onnx import Kokoro
 
-        ensure_model()
-        _LOADED["model"] = Kokoro(str(MODEL_FILE), str(VOICES_FILE))
+        model = Kokoro(str(ensure_model()), str(VOICES_FILE))
+        # kokoro-onnx herkent klanktijden aan een uitgang die "duration"
+        # heet; deze uitvoering noemt hem "durations". Het is dezelfde uitgang.
+        uitgangen = {o.name for o in model.sess.get_outputs()} if hasattr(model, "sess") else set()
+        if "durations" in uitgangen and hasattr(model, "create_timed"):
+            model.has_timings = True
+        _LOADED["model"] = model
     return _LOADED["model"]
 
 
@@ -129,12 +163,17 @@ def speak(cfg: Config, text: str, out_path: Path) -> None:
     if stem not in model.get_voices():
         raise KokoroUnavailable(f"Kokoro kent geen stem {stem!r}. Kies er een uit 'ytauto voice'.")
 
-    samples, rate = model.create(
-        text, voice=stem, speed=_speed(cfg), lang=language(stem),
+    instellingen = dict(
+        voice=stem, speed=_speed(cfg), lang=language(stem),
         # Een verteller laat tussen zinnen iets meer ruimte dan een
         # nieuwslezer; het model zelf zit op 0,25 s.
         sentence_pause=float(cfg.tts.get("sentence_pause", 0.35)),
     )
+    klanken = []
+    if getattr(model, "has_timings", False):
+        samples, rate, klanken = model.create_timed(text, **instellingen)
+    else:
+        samples, rate = model.create(text, **instellingen)
 
     import numpy as np
 
@@ -148,6 +187,25 @@ def speak(cfg: Config, text: str, out_path: Path) -> None:
         piper.encode(wav_pad, out_path, piper.enhance_enabled(cfg), chain=ENHANCE_CHAIN)
     finally:
         wav_pad.unlink(missing_ok=True)
+    _save_word_times(text, klanken, out_path)
+
+
+def _save_word_times(text: str, klanken: list, out_path: Path) -> None:
+    """Zet naast het audiobestand wanneer elk woord gezegd wordt.
+
+    Lukt dat niet, dan staat er niets en schat de ondertiteling het zelf;
+    de stem zelf mag hier nooit op stuklopen.
+    """
+    from . import timing
+
+    if not klanken:
+        return
+    try:
+        woorden = timing.spoken_word_times(text, [(k.phoneme, k.start, k.end) for k in klanken])
+        if woorden:
+            timing.save(timing.sidecar(out_path), text, woorden)
+    except Exception as exc:                                    # noqa: BLE001
+        print(f"  Woordtijden niet te bepalen ({exc}); de ondertiteling schat ze.")
 
 
 def check_voice(cfg: Config, download: bool = False) -> dict:
