@@ -1,5 +1,296 @@
 [
   {
+    "idea": "The Bell of Atri: a king hangs a bell of justice for anyone wronged; years later, a starving old horse, cast out by its miserly knight, chews the vine tied to the frayed rope and rings the bell. The judges rule for the horse.",
+    "title": "The Bell of Atri",
+    "description": "In the Italian town of Atri, a king hung a bell that anyone who had been wronged could ring. Years later, it was rung by a starving old horse. A legend from the Abruzzo, retold by Henry Wadsworth Longfellow in Tales of a Wayside Inn. #Shorts",
+    "tags": [
+      "shorts",
+      "bell of atri",
+      "italian legend",
+      "folklore",
+      "longfellow",
+      "justice",
+      "horse",
+      "abruzzo",
+      "short story",
+      "myths and legends"
+    ],
+    "lesson_kind": "italian",
+    "backdrop_top": "#0B1026",
+    "backdrop_bottom": "#2A2B52",
+    "items": [],
+    "beats": [
+      {
+        "mode": "hook",
+        "narration": "In the town of Atri, the bell of justice was once rung by a starving horse.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "open",
+        "narration": "Long ago, King John of Atri hung a great bell in the town tower.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "open",
+        "narration": "Anyone wronged could pull its rope, and the judges would come.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "close",
+        "focus": 1,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "a king in a long blue robe and simple gold crown resting his hand on a thick bell rope hanging from a stone tower, bright daylight"
+      },
+      {
+        "mode": "tell",
+        "narration": "Years passed, the rope wore thin, and someone tied a length of wild vine to it.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "tell",
+        "narration": "In the hills above lived an old knight who loved nothing now but gold.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "an old knight with a grey beard and a faded red cloak counting coins by candlelight at a wooden table inside a bare stone hall, seen from the side"
+      },
+      {
+        "mode": "tell",
+        "narration": "His horse, which had carried him through every war, he simply turned out to starve.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "medium",
+        "focus": 1,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": "a thin old grey warhorse with visible ribs standing alone outside a closed castle gate on dry hills at dusk"
+      },
+      {
+        "mode": "turn",
+        "narration": "One evening, that thin old horse wandered down into the empty square.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "wide",
+        "focus": null,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "tell",
+        "narration": "The horse found the green vine on the bell rope, and began to eat.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "close",
+        "focus": 1,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": "close view of a thin old grey warhorse with visible ribs chewing green vine leaves knotted to a frayed bell rope, warm dusk light"
+      },
+      {
+        "mode": "tell",
+        "narration": "The bell rang out over Atri, again and again.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "slow",
+        "pause": "long",
+        "picture": "the great bronze bell swinging in the stone tower against a glowing dusk sky, the roofs of Atri below"
+      },
+      {
+        "mode": "close",
+        "narration": "The judges heard the case, and ordered the knight to feed his horse until it died.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "moral",
+        "narration": "The bell did not ask who was pulling.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4,
+        "shot": "close",
+        "focus": 1,
+        "pace": "slow",
+        "pause": "long",
+        "picture": "a thin old grey warhorse with visible ribs eating from a full manger of hay beneath the bell tower in soft dawn light"
+      },
+      {
+        "mode": "source",
+        "narration": "A legend of Atri in Italy, retold by Longfellow.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 4,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      }
+    ],
+    "source": "claude",
+    "key": "the-bell-of-atri-short",
+    "format": "folklore",
+    "shorts": true,
+    "scenes": [
+      {
+        "setting": "village",
+        "time": "day",
+        "weather": "none",
+        "caption": "Atri, Italy",
+        "subjects": [
+          {
+            "draw": "tower",
+            "x": 0.55,
+            "scale": 0.42,
+            "depth": 0.85
+          },
+          {
+            "draw": "man",
+            "x": 0.32,
+            "scale": 0.2,
+            "depth": 0.92
+          }
+        ],
+        "illustration": "a medieval Italian hill town square in bright daylight, a tall stone bell tower with a great bronze bell, a king in a long blue robe and simple gold crown standing below it, townsfolk small in the distance"
+      },
+      {
+        "setting": "village",
+        "time": "overcast",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "tower",
+            "x": 0.5,
+            "scale": 0.45,
+            "depth": 0.85
+          }
+        ],
+        "illustration": "the same stone bell tower under a grey overcast sky, years later, its long bell rope worn thin and frayed, a length of green wild vine knotted to the end of the rope, the square empty"
+      },
+      {
+        "setting": "hills",
+        "time": "dusk",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "castle",
+            "x": 0.66,
+            "scale": 0.32,
+            "depth": 0.8
+          },
+          {
+            "draw": "horse",
+            "x": 0.4,
+            "scale": 0.22,
+            "depth": 0.9
+          }
+        ],
+        "illustration": "a small stone castle on dry hills at dusk, and outside its closed gate a thin old grey warhorse with visible ribs standing alone on the parched slope"
+      },
+      {
+        "setting": "village",
+        "time": "dusk",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "tower",
+            "x": 0.58,
+            "scale": 0.42,
+            "depth": 0.85
+          },
+          {
+            "draw": "horse",
+            "x": 0.4,
+            "scale": 0.22,
+            "depth": 0.92
+          }
+        ],
+        "illustration": "the empty town square of Atri in warm dusk light, a thin old grey warhorse with visible ribs walking slowly toward the stone bell tower, long shadows across the cobbles"
+      },
+      {
+        "setting": "village",
+        "time": "dawn",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "man",
+            "x": 0.36,
+            "scale": 0.22,
+            "depth": 0.9
+          },
+          {
+            "draw": "horse",
+            "x": 0.6,
+            "scale": 0.24,
+            "depth": 0.9
+          }
+        ],
+        "illustration": "the town square at dawn, an old knight with a grey beard and a faded red cloak standing with bowed head before the bell tower, beside him a thin old grey warhorse with visible ribs, townsfolk gathered at a distance"
+      }
+    ],
+    "genre": "folklore",
+    "thumbnail_text": "",
+    "thumbnail_picture": "",
+    "status": "uploaded",
+    "video_id": "8HysXX16nvs",
+    "created_at": "2026-12-11T00:27:31+00:00",
+    "published_at": "2026-12-11T07:00:00+00:00"
+  },
+  {
     "idea": "The City of Brass from the Thousand and One Nights: a caliph's whim sends an aging governor across the western desert to fetch jars that hold imprisoned jinn. On the way he finds a city with no gate, where everyone sits dead at their stalls and a queen with quicksilver eyes guards her pearls. He brings back the jars, but it is the city he cannot put down.",
     "title": "The City of Brass — a tale from the Thousand and One Nights",
     "description": "A caliph in Damascus hears of brass jars at the bottom of a far western sea, each holding a jinni sealed away long ago. He sends his governor Musa ibn Nusayr and an old desert guide to bring one back. Their road leads past a black palace, a brass horseman and a city of brass with no gate, where the whole city sits silent. This tale is found in the later Egyptian manuscripts of the Thousand and One Nights and was translated into English by Edward William Lane and Richard Burton.",
