@@ -92,6 +92,16 @@ def story_schema(short: bool = False) -> dict:
                      "shot", "focus", "pace", "pause", "picture"],
         "additionalProperties": False,
     }
+    if not short:
+        # Hoofdstukken in de tijdbalk; een Short van een minuut heeft er geen.
+        beat["properties"]["chapter"] = {"type": ["string", "null"]}
+        beat["required"].append("chapter")
+    cast = {
+        "type": "object",
+        "properties": {"name": {"type": "string"}, "look": {"type": "string"}},
+        "required": ["name", "look"],
+        "additionalProperties": False,
+    }
     schema = {
         "type": "object",
         "properties": {
@@ -100,11 +110,13 @@ def story_schema(short: bool = False) -> dict:
             "description": {"type": "string"},
             "tags": {"type": "array", "items": {"type": "string"}},
             "tradition": {"type": "string"},
+            "period": {"type": "string"},
+            "cast": {"type": "array", "items": cast},
             "scenes": {"type": "array", "items": scene, "minItems": 1},
             "beats": {"type": "array", "items": beat, "minItems": 1},
         },
         "required": ["idea", "title", "description", "tags", "tradition",
-                     "scenes", "beats"],
+                     "period", "cast", "scenes", "beats"],
         "additionalProperties": False,
     }
     if not short:
@@ -190,6 +202,51 @@ woorden, die uitnodigt om te reageren: persoonlijk of iets om over van mening
 te verschillen, geen quizvraag en geen "like and subscribe". Bijvoorbeeld
 "Would you have rung the bell for the horse?" of "What would you have
 wished for?"."""
+
+
+def cast_rules(thumbnail: bool) -> str:
+    """Hoe Claude tijd en personages vastlegt voor de tekenaar.
+
+    FLUX kent de oudheid niet vanzelf: "cooks in a kitchen" worden koks met
+    een koksmuts, en wie twee keer net anders omschreven wordt, krijgt twee
+    gezichten. Daarom één vaste beschrijving per personage en per tijd, die
+    de code achter elke beeldopdracht zet.
+    """
+    velden = "`illustration`, `picture` en `thumbnail_picture`" if thumbnail \
+        else "`illustration` en `picture`"
+    return f"""  - `period`: in het Engels, waar en wanneer het verhaal speelt en hoe dat
+    eruitzag: kleding, gebouwen, voorwerpen. Hooguit 30 woorden. Bijvoorbeeld
+    "the Greek island of Samos, 6th century BC: linen chitons and wool cloaks,
+    sandals, bronze and clay vessels, oil lamps, whitewashed stone houses".
+    Dit komt onder elk beeld, zodat de tekenaar niets uit een andere tijd tekent.
+  - `cast`: wie en wat in meer dan één beeld terugkomt, hooguit vijf:
+    personages, maar ook een schip, huis of dier. `name` is hoe je ze in de
+    beeldbeschrijvingen noemt ("Polycrates", "the old fisherman"); `look` is
+    in het Engels een vaste beschrijving van hooguit 20 woorden: leeftijd,
+    gestalte, haar, gezicht, kleding en één herkenbaar detail ("a heavyset
+    man of fifty with a short black beard, a purple-bordered white chiton and
+    a gold ring").
+  - Noem wie of wat uit `cast` in beeld is altijd bij precies die `name`
+    (in {velden}), en beschrijf het uiterlijk dan niet
+    opnieuw: de vaste beschrijving komt er vanzelf bij. Gebruik de naam alleen
+    als die persoon of dat ding echt in beeld is.
+  - Geef iedereen in beeld kleding en spullen uit die tijd, ook bijfiguren:
+    "two cooks in plain linen tunics", niet "two cooks". Bij "cook" tekent de
+    tekenaar een koksmuts, bij "reading" een bril, bij "a cup" een koffiemok."""
+
+
+# Hoofdstukken in de tijdbalk van een lange video. De code zet ze met de
+# echte tijden in de beschrijving.
+HOOFDSTUKKEN = """# Hoofdstukken
+
+YouTube toont hoofdstukken in de tijdbalk; kijkers zien zo hoe het verhaal
+loopt en springen terug naar een moment. Geef vijf tot acht beats een
+`chapter`: een titel van twee tot vijf woorden in de taal van de video, op de
+beat waar een nieuw deel van het verhaal begint. De eerste beat krijgt altijd
+een hoofdstuk. Een hoofdstuk duurt minstens een minuut, ongeveer acht beats.
+De titels maken nieuwsgierig maar verklappen de afloop niet: "The Stranger at
+the Door", niet "The Stranger Was Death". Alle andere beats krijgen null. De
+verteller zegt `chapter` niet."""
 
 
 def build_story_prompt(cfg: Config) -> str:
@@ -323,11 +380,7 @@ vanzelf achter; beschrijf alleen wat er te zien is.
     beeld, en laat nooit meer dan drie beats achter elkaar hetzelfde beeld
     staan, ook niet aan het slot: na tien seconden zonder nieuw beeld haakt
     een kijker af.
-  - Beschrijf de hoofdpersoon elke keer met precies dezelfde woorden
-    ("Gudrun, a young woman with long dark braids and a grey wool cloak"),
-    zodat hij of zij in elk beeld herkenbaar is. Dat geldt ook voor een
-    schip, huis of voorwerp dat vaker terugkomt: elke keer dezelfde
-    beschrijving, met de details die het herkenbaar maken.
+{cast_rules(thumbnail=True)}
   - Geen tekst, letters, logo's of bestaande merken en figuren in het beeld.
     Een open boek, logboek, brief, krant, kaart of bord vult de tekenaar
     altijd met nepletters, ook als je "blank" of "unreadable" schrijft. Laat
@@ -385,6 +438,8 @@ voor een kanaal; laat die staan.
 # Lengte
 Rond de {woorden} woorden narration (zie boven), verdeeld over ongeveer
 {int(minuten) * 9} beats.
+
+{HOOFDSTUKKEN}
 
 # Titel en beschrijving
 `title` is de YouTube-titel. Die bepaalt samen met de thumbnail of iemand
@@ -495,9 +550,7 @@ vanzelf achter; beschrijf alleen wat er te zien is.
   - Een beat mag `picture` hebben: een nieuw beeld vanaf die zin, als er
     iets anders te zien moet zijn dan op het vorige beeld. Anders null; dan
     blijft het vorige beeld staan. Geef ongeveer elke één of twee beats een nieuw beeld.
-  - Beschrijf de hoofdpersoon elke keer met precies dezelfde woorden
-    ("Gudrun, a young woman with long dark braids and a grey wool cloak"),
-    zodat hij of zij in elk beeld herkenbaar is.
+{cast_rules(thumbnail=False)}
   - Geen tekst, letters, logo's of bestaande merken en figuren in het beeld.
     Een open boek, logboek, brief, krant, kaart of bord vult de tekenaar
     altijd met nepletters, ook als je "blank" of "unreadable" schrijft. Laat

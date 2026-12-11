@@ -16,10 +16,14 @@ from ..config import Config
 from ..scripting.blueprint import Blueprint
 
 TOKEN_URI = "https://oauth2.googleapis.com/token"
-# Dezelfde twee als in scripts/get_youtube_token.py. Ze moeten gelijk zijn:
-# readonly is nodig om te controleren of het kanaal bereikbaar is.
+# Wat scripts/get_youtube_token.py vraagt. upload en readonly zijn genoeg om
+# te uploaden en cijfers op te halen; force-ssl is nodig voor afspeellijsten
+# en yt-analytics.readonly voor kijkduur. Een token van voor die laatste twee
+# blijft werken: dan slaat de pipeline de afspeellijst over.
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload",
-          "https://www.googleapis.com/auth/youtube.readonly"]
+          "https://www.googleapis.com/auth/youtube.readonly",
+          "https://www.googleapis.com/auth/youtube.force-ssl",
+          "https://www.googleapis.com/auth/yt-analytics.readonly"]
 MAX_ATTEMPTS = 4
 
 
@@ -44,13 +48,16 @@ def build_client(cfg: Config):
             "scripts/get_youtube_token.py om ze op te halen."
         )
 
+    # Bewust zonder scopes: dan vraagt het vernieuwen geen bepaalde rechten
+    # en krijgt het toegangstoken alles wat het refresh token mag. Met een
+    # vaste lijst zou een oud token (zonder afspeellijsten) niet meer
+    # vernieuwen, en een nieuw token alleen de rechten uit die lijst krijgen.
     credentials = Credentials(
         token=None,
         refresh_token=secrets.youtube_refresh_token,
         client_id=secrets.youtube_client_id,
         client_secret=secrets.youtube_client_secret,
         token_uri=TOKEN_URI,
-        scopes=SCOPES,
     )
     return build("youtube", "v3", credentials=credentials, cache_discovery=False)
 
@@ -73,8 +80,9 @@ def build_body(cfg: Config, bp: Blueprint, publish_at: datetime | None = None) -
 
     body = {
         "snippet": {
-            "title": bp.title[:100],
-            "description": description[:4900],
+            # YouTube weigert < en > in titel en beschrijving.
+            "title": _no_brackets(bp.title)[:100],
+            "description": _no_brackets(description)[:4900],
             "tags": [t[:30] for t in bp.tags][:15],
             "categoryId": str(publish.get("category_id", "27")),
             "defaultLanguage": cfg.channel.get("language", "en"),
@@ -95,6 +103,69 @@ def build_body(cfg: Config, bp: Blueprint, publish_at: datetime | None = None) -
         body["status"]["publishAt"] = publish_at.astimezone(timezone.utc).strftime(
             "%Y-%m-%dT%H:%M:%SZ")
     return body
+
+
+def _no_brackets(tekst: str) -> str:
+    return tekst.replace("<", "").replace(">", "")
+
+
+def playlist_title(cfg: Config, bp: Blueprint) -> str:
+    """In welke afspeellijst deze upload hoort (publish.playlists), of leeg."""
+    lijsten = cfg.publish.get("playlists") or {}
+    per_soort = lijsten.get("short" if bp.shorts else "video") or {}
+    return _no_brackets(str(per_soort.get(bp.genre or "folklore") or "")).strip()[:150]
+
+
+def _find_playlist(youtube, titel: str) -> str | None:
+    pagina = None
+    while True:
+        antwoord = youtube.playlists().list(part="snippet", mine=True, maxResults=50,
+                                            pageToken=pagina).execute()
+        for lijst in antwoord.get("items", []):
+            if lijst.get("snippet", {}).get("title", "").strip() == titel:
+                return lijst["id"]
+        pagina = antwoord.get("nextPageToken")
+        if not pagina:
+            return None
+
+
+def add_to_playlist(cfg: Config, youtube, bp: Blueprint, video_id: str) -> str | None:
+    """Zet de upload in de afspeellijst van zijn soort; maakt die zo nodig aan.
+
+    Mag nooit een upload laten mislukken. Een token zonder de rechten voor
+    afspeellijsten, een vol quotum of een haperende verbinding: dan staat
+    de video er gewoon, alleen niet in de lijst.
+    """
+    titel = playlist_title(cfg, bp)
+    if not titel:
+        return None
+    if privacy_status(cfg) != "public":
+        # Een proef of privé-upload hoort niet in een openbare lijst.
+        return None
+    try:
+        lijst_id = _find_playlist(youtube, titel)
+        if lijst_id is None:
+            lijst_id = youtube.playlists().insert(part="snippet,status", body={
+                "snippet": {"title": titel,
+                            "defaultLanguage": cfg.channel.get("language", "en")},
+                "status": {"privacyStatus": "public"},
+            }).execute()["id"]
+            print(f"  nieuwe afspeellijst: {titel}")
+        youtube.playlistItems().insert(part="snippet", body={"snippet": {
+            "playlistId": lijst_id,
+            "resourceId": {"kind": "youtube#video", "videoId": video_id},
+        }}).execute()
+    except Exception as exc:                                    # noqa: BLE001
+        melding = str(exc)
+        if "insufficient" in melding.lower() or "scope" in melding.lower():
+            print("  afspeellijst overgeslagen: het YouTube-token mag nog geen "
+                  "afspeellijsten beheren. Haal een nieuw token op met "
+                  "scripts/get_youtube_token.py.")
+        else:
+            print(f"  afspeellijst niet bijgewerkt: {melding.splitlines()[0][:160]}")
+        return None
+    print(f"  in afspeellijst: {titel}")
+    return lijst_id
 
 
 def upload_video(
@@ -147,6 +218,7 @@ def upload_video(
             print(f"  thumbnail niet geplaatst ({exc.resp.status}). "
                   "Kanaal moet daarvoor geverifieerd zijn.")
 
+    add_to_playlist(cfg, youtube, bp, video_id)
     return video_id
 
 

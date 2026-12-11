@@ -394,6 +394,14 @@ instellen*, of zet ze in `.env`.
 
 Controleren of het werkt: `ytauto check` toont de naam van je kanaal.
 
+**Afspeellijsten.** Elke openbare upload komt vanzelf in de afspeellijst van
+zijn soort (`publish.playlists` in `config/channel.yaml`). Daarvoor vraagt het
+script sinds december 2026 ook de rechten om afspeellijsten te beheren en
+kijkduur te lezen. Heb je je token van daarvoor? Dan werkt uploaden gewoon
+door, zonder afspeellijsten. Draai het script één keer opnieuw en vervang
+`YOUTUBE_REFRESH_TOKEN` (in `.env` of bij de GitHub-secrets) door het nieuwe
+token; daarna gaan de afspeellijsten vanzelf aan.
+
 **Hoeveel kun je uploaden?** Google geeft je 10.000 eenheden per dag en een
 upload kost er 1.600. Dat zijn zes video's per dag — ruim boven de drie per
 week waar de pipeline op staat.
@@ -632,6 +640,7 @@ ytauto sql "..."   # een eigen SELECT op de database
 ytauto export      # alles als JSON wegschrijven
 ytauto status      # wat is er gemaakt, wat staat er online
 ytauto voice       # de gratis stem bekijken, ophalen en testen
+ytauto beeldproef  # de beelden van de laatste aflevering met twee modellen naast elkaar
 ytauto check       # wie er schrijft, wie er inspreekt, en wat het kost
 ```
 

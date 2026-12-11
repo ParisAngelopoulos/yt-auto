@@ -14,6 +14,7 @@ anders te proberen leer je niets nieuws.
 
 from __future__ import annotations
 
+import json
 import math
 import random
 from datetime import datetime, timezone
@@ -205,14 +206,31 @@ def feedback_lines(rows: list[Any], kind: str, now: datetime | None = None,
         return ""
     gemeten.sort(key=lambda paar: paar[0], reverse=True)
     top = min(top, len(gemeten) // 2)       # goed en minder goed overlappen nooit
-    goed = [f'"{r["title"]}" ({r["views"]} weergaven)' for _, r in gemeten[:top]]
-    slecht = [f'"{r["title"]}" ({r["views"]} weergaven)' for _, r in gemeten[top:][-top:]]
-    regels = ["\nZo deden eerdere video's het op het kanaal. Leer ervan: kies onderwerpen,",
-              "haken en titels die lijken op wat goed liep, zonder ze te herhalen.",
+    goed = [_regel(r) for _, r in gemeten[:top]]
+    slecht = [_regel(r) for _, r in gemeten[top:][-top:]]
+    regels = ["\nZo deden eerdere video's het op het kanaal, met hun eerste zin. Leer ervan:",
+              "kies onderwerpen, haken en titels die lijken op wat goed liep, zonder ze",
+              "te herhalen.",
               "Liep goed:\n- " + "\n- ".join(goed)]
     if slecht:
         regels.append("Liep minder:\n- " + "\n- ".join(slecht))
     return "\n".join(regels)
+
+
+def first_line(row: Any) -> str:
+    """De eerste zin van het script: daar beslist een kijker of hij blijft."""
+    try:
+        data = json.loads(row["raw_json"] or "{}")
+    except (KeyError, IndexError, TypeError, ValueError):
+        return ""
+    beats = data.get("beats") or []
+    return str(beats[0].get("narration") or "").strip() if beats else ""
+
+
+def _regel(row: Any) -> str:
+    regel = f'"{row["title"]}" ({row["views"]} weergaven)'
+    zin = first_line(row)
+    return f'{regel}, begint met: "{zin}"' if zin else regel
 
 
 def describe_weights(cfg: Config, rows: list[Any]) -> str:

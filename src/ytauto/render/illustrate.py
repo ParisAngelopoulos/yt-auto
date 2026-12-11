@@ -1,7 +1,7 @@
 """Illustraties: per beeld een geschilderde afbeelding in plaats van silhouetten.
 
-De afbeeldingen komen van FLUX schnell bij fal.ai: snel en goedkoop (rond de
-$0,003 per afbeelding). De scriptschrijver beschrijft wat er te zien is; hier
+De afbeeldingen komen van FLUX bij fal.ai: schnell is snel en goedkoop (rond de
+$0,003 per afbeelding), FLUX 3 Klein is nieuwer en kost $0,009. De scriptschrijver beschrijft wat er te zien is; hier
 komt er een vaste stijl achter, zodat alle beelden van een kanaal bij elkaar
 passen.
 
@@ -65,18 +65,46 @@ def request_size(size: tuple[int, int]) -> tuple[int, int]:
     return SIZE_PORTRAIT if size[1] > size[0] else SIZE_LANDSCAPE
 
 
+def request_body(model: str, prompt: str, size: tuple[int, int], seed: int,
+                 steps: int) -> dict[str, Any]:
+    """Wat fal per model wil horen.
+
+    FLUX schnell neemt een aantal stappen; FLUX 3 Klein kent dat veld niet,
+    maar herschrijft de opdracht standaard zelf tot een lange beschrijving.
+    Dat zetten we uit: de tijd en de personages staan er al in, en een
+    herschrijving kan die er ongemerkt weer uit halen.
+    """
+    body: dict[str, Any] = {
+        "prompt": prompt,
+        "image_size": {"width": size[0], "height": size[1]},
+        "seed": int(seed) % 2**31,
+        "num_images": 1,
+        "enable_safety_checker": True,
+        "output_format": "jpeg",
+    }
+    if "flux-3" in model:
+        body["enable_prompt_expansion"] = False
+    else:
+        body["num_inference_steps"] = steps
+    return body
+
+
 def _cache_path(cache_dir: Path, prompt: str, size: tuple[int, int], seed: int, model: str) -> Path:
     sleutel = json.dumps({"p": prompt, "s": size, "seed": seed, "m": model}, sort_keys=True)
     return cache_dir / f"{hashlib.sha256(sleutel.encode()).hexdigest()[:20]}.jpg"
 
 
 def generate(cfg: Config, prompt: str, size: tuple[int, int], seed: int,
-             cache_dir: Path) -> Path:
-    """Maakt één afbeelding, of haalt hem uit de cache."""
+             cache_dir: Path, model: str | None = None) -> Path:
+    """Maakt één afbeelding, of haalt hem uit de cache.
+
+    `model` gaat voor wat er in channel.yaml staat; dat is voor de beeldproef,
+    die dezelfde opdrachten met twee modellen naast elkaar zet.
+    """
     import requests
 
     instelling = settings(cfg)
-    model = instelling["model"]
+    model = model or instelling["model"]
     tekst = full_prompt(cfg, prompt)
     breed, hoog = request_size(size)
     cache_dir.mkdir(parents=True, exist_ok=True)
@@ -88,13 +116,7 @@ def generate(cfg: Config, prompt: str, size: tuple[int, int], seed: int,
         ENDPOINT.format(model=model),
         headers={"Authorization": f"Key {cfg.secrets.fal_api_key}",
                  "Content-Type": "application/json"},
-        json={"prompt": tekst,
-              "image_size": {"width": breed, "height": hoog},
-              "num_inference_steps": int(instelling["steps"]),
-              "seed": int(seed) % 2**31,
-              "num_images": 1,
-              "enable_safety_checker": True,
-              "output_format": "jpeg"},
+        json=request_body(model, tekst, (breed, hoog), seed, int(instelling["steps"])),
         timeout=120,
     )
     if antwoord.status_code != 200:

@@ -29,7 +29,7 @@ from ..media import duration as media_duration
 from ..media import ffmpeg_bin
 from ..render.frame import render_frame
 from ..script_builder import Scene
-from ..scripting.blueprint import Blueprint, to_scenes, visual_stamp
+from ..scripting.blueprint import Blueprint, picture_prompt, to_scenes, visual_stamp
 from ..tts import synthesize
 from ..tts.timing import word_times_for
 
@@ -117,6 +117,21 @@ def prepare_assets(
     return Timeline(scenes=scenes, starts=starts, holds=holds, total=running)
 
 
+# Wanneer elke zin in beeld komt. Het uploaden leest dit om de hoofdstukken
+# met de echte tijden in de beschrijving te zetten.
+TIMELINE_FILE = "tijdlijn.json"
+
+
+def save_timeline(timeline: Timeline, workdir: Path) -> Path:
+    pad = workdir / TIMELINE_FILE
+    pad.write_text(json.dumps({
+        "starts": [round(t, 3) for t in timeline.starts],
+        "total": round(timeline.total, 3),
+        "ids": [scene.id for scene in timeline.scenes],
+    }), encoding="utf-8")
+    return pad
+
+
 def attach_illustrations(cfg: Config, blueprint: Blueprint, scenes: list[Scene],
                          workdir: Path, seed: int, progress: Progress = _noop) -> int:
     """Hangt geschilderde beelden aan de scenes, als dat kan.
@@ -139,6 +154,7 @@ def attach_illustrations(cfg: Config, blueprint: Blueprint, scenes: list[Scene],
     # Het beeld voor de thumbnail gaat in dezelfde ronde mee, als laatste:
     # komt het boven de grens uit, dan valt alleen dat beeld weg.
     duim = "" if blueprint.shorts else (getattr(blueprint, "thumbnail_picture", "") or "").strip()
+    duim = picture_prompt(blueprint, duim) or ""
     lijst = [p for p in prompts if p] + ([duim] if duim else [])
     progress("illustraties maken", 0.02)
     beelden = illustrate.illustrate_all(cfg, lijst, cfg.resolution, seed,
@@ -526,6 +542,7 @@ def assemble(
             scene.caption = None
 
     timeline = prepare_assets(cfg, blueprint, workdir, seed=seed, progress=progress)
+    save_timeline(timeline, workdir)
 
     # De flitscontrole kijkt naar de stilstaande beelden, en die zijn er nu
     # al. Afkeuren kan dus voordat er een half uur gerenderd is.

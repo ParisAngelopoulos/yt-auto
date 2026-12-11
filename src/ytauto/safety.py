@@ -142,7 +142,12 @@ def check_blueprint(cfg: Config, bp: Blueprint) -> SafetyReport:
     # Wat er geschilderd wordt telt net zo goed: een merkfiguur in beeld is
     # even riskant als in de tekst.
     beschrijvingen = [s.illustration or "" for s in bp.scenes] + [b.picture or "" for b in bp.beats]
+    beschrijvingen += [bp.thumbnail_picture, bp.period]
+    beschrijvingen += [lid.get("look", "") for lid in bp.cast]
     report.issues += check_text(" ".join(beschrijvingen), vorm).issues
+    # Hoofdstuktitels komen in de beschrijving op YouTube.
+    hoofdstukken = [b.chapter or "" for b in bp.beats]
+    report.issues += check_text(" ".join(hoofdstukken), vorm).issues
 
     made_for_kids = bool(cfg.publish.get("made_for_kids", True))
     if vorm == "kids" and not made_for_kids:
