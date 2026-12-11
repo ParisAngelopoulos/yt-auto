@@ -400,6 +400,11 @@ def cmd_check(args) -> int:
 
         info = yt_check(cfg)
         print(f"  YouTube-kanaal: {info.get('channel') or info.get('reason')}")
+        if "rights" in info:
+            print(f"  YouTube-rechten: {', '.join(info['rights']) or 'geen'}")
+            if info["missing"]:
+                print(f"  Ontbreekt     : {', '.join(info['missing'])} — haal een nieuw "
+                      "token op met scripts/get_youtube_token.py")
 
     from .media import MediaError, describe
 

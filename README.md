@@ -420,6 +420,12 @@ titels die goed en minder goed liepen, plus de video's die kijkers het langst
 vasthielden. Zet daarvoor in Google Cloud ook de *YouTube Analytics API* aan.
 Zonder nieuw token slaat de pipeline de kijkduur gewoon over.
 
+**Werkt het token?** Kies in GitHub *Actions* → *Nieuwe video publiceren* →
+*Run workflow* de soort **controle**. Die run maakt en uploadt niets, maar laat
+zien bij welk kanaal het token hoort, wat het mag (uploaden, cijfers lezen,
+afspeellijsten beheren, kijkduur lezen) en of weergaven en kijkduur binnenkomen.
+Lokaal doet `ytauto check` hetzelfde.
+
 **Hoeveel kun je uploaden?** Google geeft je 10.000 eenheden per dag en een
 upload kost er 1.600. Dat zijn zes video's per dag — ruim boven de drie per
 week waar de pipeline op staat.
