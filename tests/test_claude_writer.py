@@ -457,3 +457,59 @@ def test_short_wacht_op_de_weeklimiet(monkeypatch, story_cfg, tmp_path):
     story_cfg.raw["publish"]["min_hours_between"] = 4
 
     assert pipeline.run_short(story_cfg)["status"] == "skipped"
+
+
+# ---------------------------------------------------------------------------
+#  Aandacht: koude opening, titels en wat al gemaakt is
+# ---------------------------------------------------------------------------
+
+
+def test_een_lang_verhaal_mag_met_een_koude_opening_beginnen(story_cfg):
+    prompt = claude_writer.build_story_prompt(story_cfg)
+    assert "koude opening" in prompt and "twee tot vier `hook`-beats" in prompt
+    beats = claude_writer.story_schema()["properties"]["beats"]["items"]
+    assert "hook" in beats["properties"]["mode"]["enum"]
+
+    bp = validate(Blueprint.from_dict({
+        "idea": "The Dream Under the Pagoda Tree", "title": "He Lived Twenty Years in One Afternoon",
+        "description": "", "tags": [], "lesson_kind": "chinese", "format": "folklore",
+        "backdrop_top": "#0B1026", "backdrop_bottom": "#2A2B52", "items": [],
+        "scenes": [{"setting": "coast", "time": "night"}],
+        "beats": [
+            {"mode": "hook", "narration": "One afternoon, a man fell asleep under an old tree.", "scene": 0},
+            {"mode": "hook", "narration": "When he woke, twenty years had passed in his dream.", "scene": 0},
+            {"mode": "title", "narration": "The Dream Under the Pagoda Tree.", "scene": 0,
+             "title": "The Dream Under the Pagoda Tree", "subtitle": "A tale from Tang China"},
+            {"mode": "tell", "narration": "His friends were still washing their feet.", "scene": 0},
+            {"mode": "close", "narration": "He never drank again.", "scene": 0},
+            {"mode": "source", "narration": "Written down by Li Gongzuo.", "scene": 0},
+        ],
+    }))
+    scenes = to_scenes(bp, seed=1)
+    assert [s.id.split("-")[1] for s in scenes[:3]] == ["hook", "hook", "title"]
+    # De titelkaart toont de naam van het verhaal, niet de YouTube-titel.
+    assert scenes[2].visual["title"]["text"] == "The Dream Under the Pagoda Tree"
+
+
+def test_een_short_opent_kort_en_zonder_jaartal(story_cfg):
+    prompt = claude_writer.build_short_prompt(story_cfg)
+    assert "hooguit twaalf woorden" in prompt and "niet met een jaartal" in prompt
+    assert "110 tot 140 woorden" in prompt
+
+
+def test_de_schrijver_ziet_de_nieuwste_afleveringen_met_hun_verhaal():
+    from ytauto.pipeline import already_made
+
+    class NepStore:
+        def all_episodes(self):           # nieuwste eerst, zoals de database
+            return [{"title": "He Lived Twenty Years in One Afternoon",
+                     "idea": "The Dream Under the Pagoda Tree"},
+                    {"title": "The Bell of Atri", "idea": None}]
+
+    gemaakt = already_made(NepStore())
+    assert gemaakt == ["He Lived Twenty Years in One Afternoon (The Dream Under the Pagoda Tree)",
+                       "The Bell of Atri"]
+
+    # Bij een lange lijst vallen de oudste weg, niet de nieuwste.
+    prompt = claude_writer.build_user_prompt([f"verhaal {i}" for i in range(100)])
+    assert "- verhaal 0\n" in prompt and "verhaal 99" not in prompt

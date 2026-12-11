@@ -45,6 +45,7 @@ MODES = {
 # Beats van een volksverhaal. Anders dan bij de les zit hier geen oefening
 # in; het ritme komt van de stiltes tussen de zinnen.
 STORY_MODES = {
+    "hook":    {"pause": 0.7, "min": 3.0},   # koude opening, vóór de titelkaart
     "title":   {"pause": 1.2, "min": 5.0},   # titelkaart
     "open":    {"pause": 0.8, "min": 4.0},   # de plek en de tijd
     "tell":    {"pause": 0.5, "min": 3.0},   # het verhaal zelf
@@ -75,8 +76,8 @@ SHOTS = ("wide", "medium", "close")
 
 # Dezelfde beats, maar strakker. Een Short van een minuut heeft geen ruimte
 # voor de stiltes die een verhaal van tien minuten juist dragen: daar is de
-# stilte rust, hier is het iemand die wegklikt. `hook` bestaat alleen hier;
-# dat is de eerste zin, die de kijker moet vasthouden.
+# stilte rust, hier is het iemand die wegklikt. De `hook` is de eerste zin,
+# die de kijker moet vasthouden.
 SHORT_MODES = {
     "hook":   {"pause": 0.25, "min": 2.6},
     "open":   {"pause": 0.30, "min": 2.4},

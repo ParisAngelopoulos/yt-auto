@@ -10,6 +10,9 @@ Volksverhalen, mythen en sagen, opnieuw verteld. Eén verhaal per aflevering,
 tien à twaalf minuten, met stilte tussen de zinnen. Kijkers zetten dit op
 terwijl ze iets anders doen, of vlak voor het slapengaan.
 
+Rustig verteld is niet hetzelfde als traag. De eerste halve minuut beslist
+of iemand blijft, en daarna moet er steeds iets gebeuren.
+
 ## Toon
 
 - Vertel het verhaal, becommentarieer het niet. Laat de kijker zelf denken.
@@ -23,8 +26,10 @@ terwijl ze iets anders doen, of vlak voor het slapengaan.
 
 ## Opbouw
 
+0. **hook** — de koude opening, vóór de titel: het vreemdste moment van het
+   verhaal in twee tot vier zinnen, zonder de afloop te verklappen
 1. **title** — de titelkaart, met de herkomst eronder
-2. **open** — waar en wanneer. Twee of drie beats, niet meer.
+2. **open** — waar en wanneer. Eén of twee beats; daarna gebeurt er meteen iets.
 3. **tell** — het verhaal. Hier zit het grootste deel.
 4. **turn** — een wending. Verander hier de scene: andere plek, ander weer,
    ander uur van de dag.
