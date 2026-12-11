@@ -227,8 +227,10 @@ blijven staan terwijl er verteld wordt. Elke scene heeft:
 `beats` zijn de scenes op volgorde. Elke beat heeft een `mode`, de gesproken
 tekst, en `scene`: de index (0-gebaseerd) van de plek waar hij speelt.
 
-  - `title`  de titelkaart. Vul `title` en `subtitle` in; de subtitle noemt
-             de herkomst, bijvoorbeeld "Een sage uit Noorwegen".
+  - `hook`   de koude opening, vóór de titelkaart (zie "De eerste minuut")
+  - `title`  de titelkaart. Vul `title` en `subtitle` in: `title` is de naam
+             van het verhaal, de subtitle noemt de herkomst, bijvoorbeeld
+             "Een sage uit Noorwegen". De verteller zegt alleen die twee.
   - `open`   waar en wanneer het verhaal begint
   - `tell`   het verhaal zelf; hier zitten de meeste beats
   - `turn`   een wending. Laat de scene hier veranderen.
@@ -237,7 +239,40 @@ tekst, en `scene`: de index (0-gebaseerd) van de plek waar hij speelt.
   - `moral`  wat het verhaal wil zeggen, zonder belerend te worden
   - `source` één beat aan het eind over de herkomst van het verhaal
 
-Begin met precies één `title` en eindig met `close`, dan `moral`, dan `source`.
+Begin met twee tot vier `hook`-beats, dan precies één `title`, en eindig met
+`close`, dan `moral`, dan `source`.
+
+# De eerste minuut
+
+Op YouTube beslist een kijker in de eerste dertig seconden of hij blijft.
+Een verhaal dat begint met "Long ago, in a village by the sea" verliest daar
+de helft. Daarom:
+
+  - De `hook`-beats (samen hooguit 25 seconden) laten het vreemdste, meest
+    geladen moment van het verhaal zien, of de tegenstelling waar het om
+    draait. Concreet en zichtbaar, in de verleden tijd, zonder de afloop
+    te verklappen. Bijvoorbeeld: "One afternoon, a man fell asleep under
+    an old tree. In his dream he ruled a kingdom for twenty years. When
+    he woke, his friends were still washing their feet." De laatste zin
+    laat een vraag open die de kijker beantwoord wil zien.
+  - Geen inleiding over het kanaal of de video, geen "in this story", geen
+    vraag aan de kijker, geen "did you know".
+  - Na de titelkaart hooguit twee `open`-beats voor plek en tijd, en dan
+    meteen de hoofdpersoon die iets wil of iets overkomt. Binnen een minuut
+    na de titel moet het verhaal in beweging zijn.
+
+# Aandacht vasthouden
+
+  - Maak vroeg duidelijk wat de hoofdpersoon wil en wat er op het spel staat.
+  - Laat een vraag uit het begin open tot het eind; de koude opening is er
+    zo een. Beantwoord hem pas bij de afloop, zodat het einde terugverwijst
+    naar het begin.
+  - Elke anderhalve à twee minuten (zo'n vijftien beats) iets nieuws: een
+    ontdekking, een tegenslag, een vreemde ontmoeting, of een zin die
+    vooruitwijst ("He would not see the village again for seven years.").
+    Alleen wat in het verhaal zelf zit; verzin geen gebeurtenissen.
+  - Snijd wat het verhaal niet verder brengt. Lange beschrijvingen van een
+    plek zonder dat er iets gebeurt zijn het moment waarop mensen wegklikken.
 
 # Camera en tempo, per zin
 
@@ -334,15 +369,21 @@ voor een kanaal; laat die staan.
 "norse", "japanese", "irish", "slavic", "greek".
 
 # Lengte
-De verteller spreekt ongeveer 140 woorden per minuut. Voor {minuten} minuten
-heb je dus rond de {int(minuten) * 140} woorden nodig, verdeeld over ongeveer
+Rond de {woorden} woorden narration (zie boven), verdeeld over ongeveer
 {int(minuten) * 9} beats.
 
 # Titel en beschrijving
-`title` is de YouTube-titel: de naam van het verhaal, eventueel met de
-herkomst erachter. Geen clickbait, geen hoofdletters door elkaar.
-`description` is drie tot vijf zinnen over het verhaal en waar het vandaan
-komt. `tags` zijn zes tot twaalf korte zoektermen."""
+`title` is de YouTube-titel. Die bepaalt samen met de thumbnail of iemand
+klikt, dus niet de naam van het verhaal (die staat op de titelkaart), maar
+wat het verhaal vreemd of spannend maakt, in hooguit 60 tekens. Bijvoorbeeld
+"He Lived Twenty Years in One Afternoon" of "The Wife Who Wished for Too
+Much". Wat de titel belooft moet waar zijn en het verhaal moet het
+waarmaken. Geen hoofdletters door elkaar, geen emoji, geen "you won't
+believe".
+`description` begint met een zin die nieuwsgierig maakt en noemt daarna de
+naam van het verhaal en waar het vandaan komt; drie tot vijf zinnen.
+`idea` noemt het verhaal bij zijn gewone naam, zodat later te zien is welk
+verhaal het was. `tags` zijn zes tot twaalf korte zoektermen."""
 
 
 def build_short_prompt(cfg: Config) -> str:
@@ -400,14 +441,23 @@ Een blueprint met `scenes` en `beats`, net als bij een lang verhaal, maar kleine
     `draw` UITSLUITEND uit deze lijst: {", ".join(available_silhouettes())}
 
 `beats`: negen tot twaalf, in deze volgorde:
-  - precies één `hook` als eerste: één zin die de kijker vasthoudt én al zegt
-    waar het over gaat. Geen vraag aan de kijker, geen "wist je dat".
+  - precies één `hook` als eerste: één zin van hooguit twaalf woorden die de
+    kijker vasthoudt én al zegt waar het over gaat. Begin met het vreemdste
+    concrete ding, niet met een jaartal, een plaatsnaam of "long ago": niet
+    "In January 1921, a schooner ran aground with no one aboard", wel "A
+    ship ran aground with every sail set, and no one aboard." Geen vraag aan
+    de kijker, geen "wist je dat".
+  - de tweede beat maakt het erger of roept de vraag op waar de Short om
+    draait. Na vijf seconden moet de kijker willen weten hoe het afloopt.
   - `open`, `tell`, `turn` en `speech` voor het verhaal zelf. Wissel van
     scene waar het verhaal van plek of tijd wisselt, en alleen dan.
-  - `close`: hoe het afloopt.
-  - `moral`: één korte zin, niet belerend. Mag weg als het verhaal voor zich spreekt.
-  - precies één `source` als laatste: herkomst in een paar woorden, bv.
-    "A tale from the Norwegian fjords."
+  - `close`: de clou. De onthulling of wending waar alles naartoe werkte,
+    zo kort mogelijk. Liefst een zin die terugslaat op de haak, zodat wie
+    hem opnieuw kijkt de eerste zin anders hoort.
+  - `moral`: één korte zin, niet belerend. Mag weg als het verhaal voor zich
+    spreekt; bij een mysterie mag het een open vraag zijn.
+  - precies één `source` als laatste: hooguit acht woorden, bv. "A tale from
+    the Norwegian fjords."
 
 Eén zin per beat, hooguit twee, en kort: de kijker leest mee op een telefoon.
 `scene` is de index (0-gebaseerd) in `scenes`. `title` en `subtitle` zijn null.
@@ -458,7 +508,8 @@ beat hoe de camera kijkt en hoe de verteller spreekt:
     dood, de laatste woorden); anders `normal`. Spaarzaam gebruiken.
 
 # Lengte
-Samen 130 tot 160 woorden. De verteller spreekt 140 woorden per minuut.
+Samen 110 tot 140 woorden, zo'n 45 tot 55 seconden. Korter is beter dan
+langer: een Short die mensen afkijken (en opnieuw kijken) wordt vaker getoond.
 
 # Herkomst en respect
 Vertel bestaande verhalen na, in je eigen woorden. Noem de traditie juist en
@@ -467,9 +518,12 @@ betekenis in een levende cultuur laat je staan.
 `tradition` is een kort kenmerk in kleine letters, zoals "norse", "irish".
 
 # Titel en beschrijving
-`title` is de titel van de Short: kort, de naam van het verhaal of de kern
-ervan. Geen clickbait, geen hoofdletters door elkaar, geen hashtags.
+`title` is de titel van de Short: hooguit 50 tekens, en liever de kern die
+nieuwsgierig maakt dan de naam van het verhaal ("The Horse That Rang the Bell
+of Justice" in plaats van "The Bell of Atri"). Waar, geen clickbait, geen
+hoofdletters door elkaar, geen hashtags.
 `description` is twee of drie zinnen over het verhaal en waar het vandaan komt.
+`idea` noemt het verhaal bij zijn gewone naam.
 `tags` zijn zes tot tien korte zoektermen."""
 
 
@@ -554,7 +608,9 @@ def build_user_prompt(already_made: list[str], hint: str | None = None,
     if hint:
         lines.append(f"\nDe eigenaar vraagt specifiek om: {hint}")
     if already_made:
-        recent = already_made[-25:]
+        # Nieuwste eerst, zoals de database ze aanlevert: een herhaling van
+        # iets van vorige week valt het meest op.
+        recent = already_made[:60]
         lines.append(
             "\nDeze afleveringen bestaan al. Kies een duidelijk ander onderwerp "
             "(en niet dezelfde soort les als de laatste twee):\n- "

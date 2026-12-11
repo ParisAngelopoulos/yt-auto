@@ -92,7 +92,8 @@ illustrations:
 # ------------------------------------------------------------
 tts:
   provider: kokoro              # kokoro | piper | elevenlabs | offline
-  kokoro_voice: af_heart        # alleen voor kokoro; 'ytauto voice' toont de keuzes
+  kokoro_voice: bm_george       # Britse man, diep; gekozen na een stemproef (11-12-2026).
+                                # Alleen voor kokoro; 'ytauto voice' toont de keuzes
   voice_model: en_GB-alan-medium     # alleen voor piper (reserve)
   voice_id: "onwK4e9ZLuTAKqWW03F9"   # alleen voor elevenlabs ('Daniel')
   model_id: "eleven_multilingual_v2"

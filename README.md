@@ -140,7 +140,8 @@ Apache-2.0-licentie, dus je mag er geld mee verdienen op YouTube. Het wordt bij
 de eerste video eenmalig opgehaald (ongeveer 350 MB) en werkt daarna zonder
 internet. Inspreken gaat ongeveer vijf keer sneller dan afspelen.
 
-De stem kies je met `tts.kokoro_voice`; standaard is dat `af_heart`, een warme
+De stem kies je met `tts.kokoro_voice`. Dit kanaal gebruikt `bm_george`, een
+diepe Britse mannenstem; zonder keuze wordt het `af_heart`, een warme
 Amerikaanse vrouwenstem. De eerste letter is de uitspraak (`a` Amerikaans, `b`
 Brits), de tweede man (`m`) of vrouw (`f`). Is Kokoro niet geïnstalleerd, dan
 valt de studio terug op [Piper](https://github.com/OHF-Voice/piper1-gpl): ook
@@ -426,7 +427,7 @@ shorts:
   captions: true                # tekst in beeld
 tts:
   provider: kokoro              # kokoro (gratis) | piper (gratis) | elevenlabs | offline
-  kokoro_voice: af_heart
+  kokoro_voice: bm_george
   enhance: true                 # nabewerking van de stem
 publish:
   privacy_status: public        # zet op 'unlisted' zolang je nog meekijkt

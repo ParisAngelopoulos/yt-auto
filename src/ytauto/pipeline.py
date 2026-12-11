@@ -119,20 +119,33 @@ def plan_genre(cfg: Config, store: Store, kind: str) -> tuple[str, str]:
     return soort, feedback_lines(online, kind)
 
 
+def already_made(store: Store) -> list[str]:
+    """Eerdere afleveringen voor de schrijver, nieuwste eerst.
+
+    Met het idee erbij: een titel als "He Lived Twenty Years in One
+    Afternoon" zegt niet welk verhaal het was, het idee wel.
+    """
+    uit = []
+    for row in store.all_episodes():
+        idee = (row["idea"] or "").strip()
+        uit.append(f'{row["title"]} ({idee})' if idee else row["title"])
+    return uit
+
+
 def _write_with(cfg: Config, provider: str, store: Store,
                 hint: str | None) -> Blueprint:
     """Laat één schrijver het proberen. Kan hij niet, dan volgt de volgende."""
     if provider == "claude":
         from .scripting.claude_writer import write_blueprint as claude_write
 
-        made = [row["title"] for row in store.all_episodes()]
+        made = already_made(store)
         soort, lessen = plan_genre(cfg, store, "video")
         return claude_write(cfg, already_made=made, hint=hint, genre=soort, feedback=lessen)
 
     if provider == "ollama":
         from .scripting.ollama_writer import write_blueprint as ollama_write
 
-        made = [row["title"] for row in store.all_episodes()]
+        made = already_made(store)
         return ollama_write(cfg, already_made=made, hint=hint)
 
     verhalen = cfg.channel.get("format", "kids") == "folklore"
@@ -284,7 +297,7 @@ def make_short(cfg: Config, hint: str | None = None,
         from .scripting.claude_writer import write_short as claude_short
 
         try:
-            made = [row["title"] for row in store.all_episodes()]
+            made = already_made(store)
             soort, lessen = plan_genre(cfg, store, "short")
             blueprint = claude_short(staand, already_made=made, hint=hint,
                                      genre=soort, feedback=lessen)
