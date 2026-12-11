@@ -795,6 +795,49 @@ def grain_tiles(size: tuple[int, int], count: int = 4, strength: int = 6,
     return tegels
 
 
+class ClipFrames:
+    """Een bewegend openingsbeeld: de beeldjes van een filmpje, op tijd.
+
+    De beeldjes staan al op het formaat en tempo van de video klaar (zie
+    render/animate.py). Is het filmpje korter dan het beeld in beeld is, dan
+    blijft het laatste beeldje staan en duwt de camera rustig verder.
+    """
+
+    def __init__(self, folder: Path, size: tuple[int, int], fps: int) -> None:
+        self.paths = sorted(Path(folder).glob("*.jpg"))
+        self.size = size
+        self.fps = max(1, int(fps))
+        self._last: Image.Image | None = None
+
+    @property
+    def seconds(self) -> float:
+        return len(self.paths) / self.fps
+
+    def _open(self, path: Path) -> Image.Image:
+        with Image.open(path) as beeld:
+            beeld = beeld.convert("RGB")
+            if beeld.size != self.size:
+                beeld = beeld.resize(self.size, Image.LANCZOS)
+            return beeld
+
+    def at(self, lokaal: float) -> Image.Image | None:
+        """Het beeldje op `lokaal` seconden na het begin, of None zonder beeldjes."""
+        if not self.paths:
+            return None
+        from ..render.animate import HOLD_MAX, HOLD_PUSH
+
+        index = int(max(0.0, lokaal) * self.fps + 1e-6)
+        if index < len(self.paths):
+            return self._open(self.paths[index]).convert("RGBA")
+        if self._last is None:
+            self._last = self._open(self.paths[-1])
+        zoom = 1 + min(HOLD_MAX, HOLD_PUSH * (lokaal - self.seconds))
+        w, h = self.size
+        vw, vh = w / zoom, h / zoom
+        box = ((w - vw) / 2, (h - vh) / 2, (w + vw) / 2, (h + vh) / 2)
+        return self._last.resize(self.size, Image.BILINEAR, box=box).convert("RGBA")
+
+
 class Look:
     """Alles wat één beeld nodig heeft om te bewegen, één keer klaargezet."""
 
@@ -838,6 +881,11 @@ class Look:
         self.title = (visual.get("title") or {}).get("text")
         self.subtitle = (visual.get("subtitle") or {}).get("text", "")
         self.place = visual.get("caption")
+
+        # Een bewegend openingsbeeld speelt af in plaats van de camera.
+        klip = visual.get("clip") or {}
+        self.clip = (ClipFrames(Path(klip["frames"]), size, int(klip.get("fps", 30)))
+                     if klip.get("frames") else None)
 
     def _view(self, layer: str, zoom: float, px: float, py: float) -> tuple[float, float, float, float]:
         """Welk stuk van een laag in beeld is: links, boven, breedte, hoogte."""
@@ -888,8 +936,15 @@ class Look:
         g = self.group
         lokaal = t - g.start
         soort, zoom, px, py = self.camera_at(t)
+        filmpje = self.clip.at(lokaal) if self.clip is not None else None
 
-        if "back" in self.layers:
+        if filmpje is not None:
+            # Zoals bij een schilderij: alleen het weer komt eroverheen, de
+            # rest van de sfeer zou achter het beeld vallen.
+            beeld = filmpje
+            if self.ambience:
+                self.ambience.draw_weather(beeld, t)
+        elif "back" in self.layers:
             beeld = self._project("back", zoom, px, py, soort)
             if self.ambience and self.ambience.stars:
                 x, y, vw, vh = self.view_at("back", (soort, zoom, px, py))

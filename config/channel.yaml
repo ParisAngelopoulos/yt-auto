@@ -38,6 +38,7 @@ shorts:
   encoder_preset: veryfast      # vlak beeld; sneller zonder zichtbaar verlies
   lead_in: 0.30                 # stilte voor de zin; even lang als de overgang
   tail: 0.25                    # stilte erna
+  opening_clip: true            # het eerste beeld beweegt echt (zie 'clips' hieronder)
   # motion en grain volgen 'video' hierboven; zet ze hier om alleen de
   # Shorts anders te laten doen, bijvoorbeeld:  motion: false
 
@@ -79,6 +80,19 @@ illustrations:
     no watermark
   max_per_video: 60             # bovengrens per lange video (~$0,18)
   max_per_short: 14             # bovengrens per Short (~$0,04)
+
+# ------------------------------------------------------------
+#  BEWEGEND OPENINGSBEELD
+#  Het eerste geschilderde beeld van een Short komt tot leven
+#  via Kling 4.0 Flash bij fal.ai: $0,094 per seconde, zo lang
+#  als het beeld in beeld is (3 tot 5 s, dus hooguit $0,47 per
+#  Short). Aan of uit met 'opening_clip' bij shorts hierboven.
+#  Lukt het niet, duurt het te lang of flitst het filmpje, dan
+#  blijft het stilstaande schilderij. Zelfde sleutel: FAL_KEY.
+# ------------------------------------------------------------
+clips:
+  model: kling/v4/flash/image-to-video
+  max_seconds: 5                # bovengrens per filmpje (~$0,47)
 
 # ------------------------------------------------------------
 #  STEM
