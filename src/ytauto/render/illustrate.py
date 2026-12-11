@@ -26,7 +26,7 @@ DEFAULTS: dict[str, Any] = {
     "model": "fal-ai/flux/schnell",
     # Geen "cinematic": daar tekent FLUX zwarte filmbalken bij.
     "style": ("painterly storybook illustration, muted earthy colours, soft light, "
-              "textured gouache brushwork, balanced wide composition, full-bleed artwork "
+              "textured gouache brushwork, balanced composition, full-bleed artwork "
               "filling the whole frame, no borders, no text, no letters, no signature, "
               "no watermark"),
     "steps": 4,

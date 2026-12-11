@@ -214,18 +214,24 @@ def cast_rules(thumbnail: bool) -> str:
     """
     velden = "`illustration`, `picture` en `thumbnail_picture`" if thumbnail \
         else "`illustration` en `picture`"
-    return f"""  - `period`: in het Engels, waar en wanneer het verhaal speelt en hoe dat
-    eruitzag: kleding, gebouwen, voorwerpen. Hooguit 30 woorden. Bijvoorbeeld
-    "the Greek island of Samos, 6th century BC: linen chitons and wool cloaks,
-    sandals, bronze and clay vessels, oil lamps, whitewashed stone houses".
-    Dit komt onder elk beeld, zodat de tekenaar niets uit een andere tijd tekent.
+    return f"""  - `period`: in het Engels, kort wanneer en in welke wereld het verhaal
+    speelt, met de kleding en bouwstijl van toen. Hooguit 15 woorden en geen
+    losse voorwerpen of plaatsen uit één scène: wat hier staat, tekent de
+    tekenaar in elk beeld. Bijvoorbeeld "rural Ireland in the 1840s, wool
+    shawls and thatched stone cottages" of "Heian-era Japan, silk robes and
+    wooden temples"; dus niet "fishing boats, oil lamps, clay pots", want dan
+    staan die overal.
   - `cast`: wie en wat in meer dan één beeld terugkomt, hooguit vijf:
     personages, maar ook een schip, huis of dier. `name` is hoe je ze in de
-    beeldbeschrijvingen noemt ("Polycrates", "the old fisherman"); `look` is
+    beeldbeschrijvingen noemt ("Brigid", "the old miller"); `look` is
     in het Engels een vaste beschrijving van hooguit 20 woorden: leeftijd,
     gestalte, haar, gezicht, kleding en één herkenbaar detail ("a heavyset
-    man of fifty with a short black beard, a purple-bordered white chiton and
-    a gold ring").
+    man of fifty with a short black beard, curly greying hair and a patched
+    brown wool coat").
+  - `look` beschrijft alleen wat het hele verhaal hetzelfde blijft. Een
+    voorwerp dat onderweg verdwijnt of verandert, zoals een ring die
+    kwijtraakt, hoort er niet in: geef het een eigen plek in `cast` of noem
+    het in het beeld waar het te zien is.
   - Noem wie of wat uit `cast` in beeld is altijd bij precies die `name`
     (in {velden}), en beschrijf het uiterlijk dan niet
     opnieuw: de vaste beschrijving komt er vanzelf bij. Gebruik de naam alleen

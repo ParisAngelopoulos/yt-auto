@@ -36,14 +36,14 @@ def test_een_naam_krijgt_één_keer_het_vaste_uiterlijk_en_de_tijd():
     tekst = picture_prompt(bp, "The fisherman carries a huge fish to Polycrates")
     assert tekst.startswith("The fisherman (a wiry old man in a patched brown tunic) carries")
     assert "Polycrates (a heavyset man of fifty with a short black beard)" in tekst
-    assert tekst.endswith("Setting: the Greek island of Samos, 6th century BC: "
+    assert tekst.endswith("Period: the Greek island of Samos, 6th century BC: "
                           "linen chitons, sandals, clay lamps")
     assert tekst.count("short black beard") == 1
 
 
 def test_bij_een_bezitsvorm_komt_de_persoon_niet_in_beeld():
     tekst = picture_prompt(_samos(), "Polycrates' ring glinting in the belly of the fish")
-    assert "black beard" not in tekst and "Setting:" in tekst
+    assert "black beard" not in tekst and "Period:" in tekst
 
 
 def test_een_uiterlijk_dat_er_al_staat_komt_er_niet_dubbel_bij():
@@ -70,7 +70,7 @@ def test_de_scenes_gebruiken_de_aangevulde_opdrachten():
     beelden = [s.visual.get("picture") for s in to_scenes(bp)]
     assert beelden[0].startswith("Polycrates (a heavyset man")
     assert beelden[1].startswith("The fisherman (a wiry old man")
-    assert all("Setting: the Greek island of Samos" in b for b in beelden)
+    assert all("Period: the Greek island of Samos" in b for b in beelden)
 
 
 def test_oude_scripts_zonder_personages_laden_nog():
@@ -100,6 +100,9 @@ def test_de_prompts_leggen_personages_en_hoofdstukken_uit(story_cfg):
     kort = claude_writer.build_short_prompt(story_cfg)
     for prompt in (lang, kort):
         assert "`cast`" in prompt and "`period`" in prompt and "koksmuts" in prompt
+        # Geen voorwerpenlijst in de tijd, en geen spullen die verdwijnen in het uiterlijk.
+        assert "losse voorwerpen" in prompt
+        assert "hetzelfde blijft" in prompt
     assert "`thumbnail_picture`" in lang.split("# Thumbnail")[0]
     assert "# Hoofdstukken" in lang and "# Hoofdstukken" not in kort
 

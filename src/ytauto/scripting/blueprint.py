@@ -443,8 +443,9 @@ def picture_prompt(bp: Blueprint, text: str | None) -> str | None:
     Het script noemt een personage in een beeld alleen bij naam; hier komt
     de vaste beschrijving achter de eerste keer dat de naam valt. Zo ziet de
     tekenaar in elk beeld dezelfde persoon, ook als Claude het uiterlijk de
-    tweede keer anders zou omschrijven. Daarna volgt waar en wanneer het
-    speelt, met de kleding en voorwerpen van die tijd.
+    tweede keer anders zou omschrijven. Daarna volgt in welke tijd het
+    speelt, met de kleding en bouwstijl van toen. Dat heet bewust 'Period'
+    en niet 'Setting': bij een plaats tekent het model die plaats in elk beeld.
     """
     if not text or not text.strip():
         return text
@@ -461,7 +462,7 @@ def picture_prompt(bp: Blueprint, text: str | None) -> str | None:
             uit = nieuw
     tijd = bp.period.strip().rstrip(".")
     if tijd and tijd.lower() not in uit.lower():
-        met_tijd = f"{uit.rstrip('. ')}. Setting: {tijd}"
+        met_tijd = f"{uit.rstrip('. ')}. Period: {tijd}"
         if len(met_tijd.split()) <= MAX_PICTURE_WORDS:
             uit = met_tijd
     return uit
