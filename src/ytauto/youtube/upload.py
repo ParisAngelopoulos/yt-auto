@@ -25,6 +25,14 @@ SCOPES = ["https://www.googleapis.com/auth/youtube.upload",
           "https://www.googleapis.com/auth/youtube.force-ssl",
           "https://www.googleapis.com/auth/yt-analytics.readonly"]
 MAX_ATTEMPTS = 4
+# Wat elk recht in gewone taal betekent, voor 'ytauto check'.
+RIGHTS = {
+    "https://www.googleapis.com/auth/youtube.upload": "uploaden",
+    "https://www.googleapis.com/auth/youtube.readonly": "cijfers lezen",
+    "https://www.googleapis.com/auth/youtube.force-ssl": "afspeellijsten beheren",
+    "https://www.googleapis.com/auth/yt-analytics.readonly": "kijkduur lezen",
+}
+TOKENINFO_URL = "https://oauth2.googleapis.com/tokeninfo"
 
 
 class UploadError(RuntimeError):
@@ -263,4 +271,28 @@ def check_credentials(cfg: Config) -> dict:
     items = response.get("items", [])
     if not items:
         return {"ok": False, "reason": "Geen kanaal gevonden bij dit account"}
-    return {"ok": True, "channel": items[0]["snippet"]["title"]}
+    info = {"ok": True, "channel": items[0]["snippet"]["title"]}
+    try:
+        heeft = token_scopes(cfg)
+    except Exception:                                           # noqa: BLE001
+        return info                     # de rechten zijn extra; het kanaal werkt
+    info["rights"] = [naam for scope, naam in RIGHTS.items() if scope in heeft]
+    info["missing"] = [naam for scope, naam in RIGHTS.items() if scope not in heeft]
+    return info
+
+
+def token_scopes(cfg: Config) -> set[str]:
+    """Welke rechten het refresh token echt geeft, volgens Google zelf.
+
+    Vernieuwt het toegangstoken en vraagt Google welke rechten erbij horen.
+    Zo zie je zonder iets te uploaden of afspeellijsten werken.
+    """
+    import requests
+    from google.auth.transport.requests import Request
+
+    credentials = _credentials(cfg)
+    credentials.refresh(Request())
+    antwoord = requests.get(TOKENINFO_URL, params={"access_token": credentials.token},
+                            timeout=30)
+    antwoord.raise_for_status()
+    return set(str(antwoord.json().get("scope", "")).split())

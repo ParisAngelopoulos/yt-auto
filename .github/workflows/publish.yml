@@ -13,15 +13,19 @@ run-name: "${{ github.event_name == 'schedule' && 'Uurcontrole dagplanning' || f
 #
 # Met de hand starten kan altijd: Actions -> Nieuwe video publiceren ->
 # Run workflow. Uitzetten: zet een # voor de cron-regel.
+#
+# Kies "controle" om alleen het YouTube-token te testen: welk kanaal, welke
+# rechten, en of weergaven en kijkduur binnenkomen. Er wordt niets gemaakt,
+# geüpload of teruggeschreven.
 on:
   schedule:
     - cron: "17 * * * *"  # elk uur; GitHub start ze vaak laat of slaat er een over
   workflow_dispatch:
     inputs:
       soort:
-        description: "Wat maken: een lange video, een Short, of wat de dagplanning nu nodig heeft"
+        description: "Wat maken: een lange video, een Short, wat de dagplanning nu nodig heeft, of alleen het YouTube-token controleren"
         type: choice
-        options: [video, short, dagplanning]
+        options: [video, short, dagplanning, controle]
         default: video
       publish:
         description: "Ook echt uploaden naar YouTube"
@@ -78,6 +82,40 @@ jobs:
           fi
           echo "soort=$soort" >> "$GITHUB_OUTPUT"
           echo "slot=$slot" >> "$GITHUB_OUTPUT"
+
+  # Alleen kijken, niets maken: kanaal, rechten van het token, weergaven en
+  # kijkduur. Schrijft niets terug, dus hij botst nooit met een productie.
+  controle:
+    needs: plan
+    if: needs.plan.outputs.soort == 'controle'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Afhankelijkheden installeren
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: YouTube-token controleren
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          ytauto check
+          echo
+          ytauto stats --top 5
 
   produce:
     needs: plan
