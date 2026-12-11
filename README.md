@@ -232,6 +232,17 @@ daarmee in anderhalve minuut klaar op een laptop met vier kernen. Met
 `motion: false` krijg je de oude diavoorstelling terug; die is in een halve
 minuut klaar.
 
+**Het eerste beeld leeft.** In de eerste seconden beslist een kijker of hij
+doorveegt. Daarom wordt het eerste geschilderde beeld van een Short een echt
+filmpje: Kling 4.0 Flash bij fal.ai laat het schilderij bewegen (stof en haar,
+water, rook, een langzame camera) zo lang als het in beeld is, drie tot vijf
+seconden. Dat kost $0,094 per seconde, dus hooguit $0,47 per Short, en gaat
+met dezelfde sleutel als de illustraties (`FAL_KEY`). Ondertitels, vignet en
+korrel komen er gewoon overheen. Lukt het niet, duurt het langer dan acht
+minuten of flitst of flikkert het filmpje, dan blijft het stilstaande
+schilderij staan. Uitzetten kan met `opening_clip: false` onder `shorts:`; het
+model en de bovengrens staan onder `clips:`.
+
 Het beeld is 1080×1920. Bijschriften staan hoger in beeld dan bij een lange
 video: onderin legt YouTube zijn eigen titel, kanaalnaam en knoppen neer, en
 wat daar staat leest niemand.

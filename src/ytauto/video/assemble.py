@@ -552,12 +552,21 @@ def assemble(
     if not rapport.ok:
         raise ValueError("Beeld afgekeurd:\n" + rapport.summary())
 
+    # Een Short opent met een bewegend beeld, als dat aan staat en lukt;
+    # anders blijft het het stilstaande schilderij.
+    from ..render.animate import attach_opening_clip
+
+    attach_opening_clip(cfg, timeline, workdir, seed=seed, progress=progress)
+
     audio = build_audio_track(cfg, timeline, workdir / "mix.wav", seed=seed, progress=progress)
     if cfg.video.get("motion", True):
         # Bewegend beeld: parallax, camera, sfeer en geanimeerde tekst.
         from .motion import build_motion_video
         video = build_motion_video(cfg, timeline, audio, workdir / "video.mp4", workdir,
                                    seed=seed, progress=progress)
+        # De losse beeldjes van het openingsfilmpje zijn nu verwerkt; het
+        # filmpje zelf blijft in de cache voor een volgende keer.
+        shutil.rmtree(workdir / "clip-frames", ignore_errors=True)
     else:
         video = build_video(cfg, timeline, audio, workdir / "video.mp4", workdir,
                             progress=progress)

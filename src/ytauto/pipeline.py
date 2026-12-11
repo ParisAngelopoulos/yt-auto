@@ -270,6 +270,8 @@ def shorts_config(cfg: Config) -> Config:
         # Beweging en korrel: wat de Short zegt, anders wat de lange video zegt.
         "motion": bool(shorts.get("motion", raw["video"].get("motion", True))),
         "grain": bool(shorts.get("grain", raw["video"].get("grain", True))),
+        # Een bewegend eerste beeld: alleen waar het aan staat.
+        "opening_clip": bool(shorts.get("opening_clip", raw["video"].get("opening_clip", False))),
     })
     return Config(raw=raw, curriculum=cfg.curriculum, secrets=cfg.secrets)
 
