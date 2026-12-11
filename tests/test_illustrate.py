@@ -66,7 +66,7 @@ def test_een_beeld_wordt_gevraagd_met_stijl_en_daarna_gecachet(cfg, nep_fal, tmp
     pad = illustrate.generate(cfg, "a fisherman on a fjord", (1920, 1080), 7, tmp_path)
     assert pad.exists()
     vraag = nep_fal[0]
-    assert vraag["url"].endswith("fal-ai/flux/schnell")
+    assert vraag["url"] == illustrate.ENDPOINT.format(model=illustrate.settings(cfg)["model"])
     assert vraag["headers"]["Authorization"] == "Key test-sleutel"
     assert "a fisherman on a fjord" in vraag["prompt"] and "gouache" in vraag["prompt"]
     assert (vraag["image_size"]["width"], vraag["image_size"]["height"]) == (1280, 720)

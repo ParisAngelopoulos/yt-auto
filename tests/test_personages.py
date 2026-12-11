@@ -173,3 +173,16 @@ def test_claude_ziet_ook_de_eerste_zin_van_wat_goed_liep():
     rijen[0]["raw_json"] = "kapot"                      # een kapot script breekt niets
     tekst = genres.feedback_lines(rijen, "short", now=nu)
     assert '"Titel 50" (50 weergaven)' in tekst and "Eerste zin 50" not in tekst
+
+
+def test_de_beeldproef_zet_het_huidige_model_naast_het_andere():
+    assert compare.default_models(compare.KLEIN) == [compare.KLEIN, compare.SCHNELL]
+    assert compare.default_models(compare.SCHNELL) == [compare.SCHNELL, compare.KLEIN]
+
+
+def test_het_kanaal_tekent_met_flux_3_klein():
+    cfg = load_config()
+    assert illustrate.settings(cfg)["model"] == compare.KLEIN
+    # Klein kent geen stappen en herschrijft de opdracht niet zelf.
+    body = illustrate.request_body(compare.KLEIN, "p", (720, 1280), 3, 4)
+    assert "num_inference_steps" not in body and body["enable_prompt_expansion"] is False

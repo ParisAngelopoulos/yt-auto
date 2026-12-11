@@ -63,14 +63,18 @@ genres:
 
 # ------------------------------------------------------------
 #  ILLUSTRATIES
-#  Geschilderde beelden in plaats van silhouetten, via FLUX
-#  schnell bij fal.ai (rond $0,003 per afbeelding). Nodig: de
-#  sleutel FAL_KEY in .env of als GitHub-secret. Zonder sleutel,
-#  of als fal faalt, worden het gewoon de silhouetten.
+#  Geschilderde beelden in plaats van silhouetten, via FLUX 3
+#  Klein bij fal.ai (rond $0,009 per afbeelding). Gekozen op
+#  11-12-2026 na een beeldproef tegen FLUX schnell ($0,003):
+#  bij Klein zien de personages er in elk beeld hetzelfde uit.
+#  Terug naar schnell: zet het model op fal-ai/flux/schnell.
+#  Vergelijken: ytauto beeldproef. Nodig: de sleutel FAL_KEY in
+#  .env of als GitHub-secret. Zonder sleutel, of als fal faalt,
+#  worden het gewoon de silhouetten.
 # ------------------------------------------------------------
 illustrations:
   provider: fal                 # fal | none
-  model: fal-ai/flux/schnell
+  model: blackforestlabs/flux-3/klein/text-to-image
   # Komt achter elke beschrijving, zodat alle beelden bij elkaar passen.
   # Geen "cinematic": daar tekent FLUX zwarte filmbalken bij.
   style: >-
@@ -78,8 +82,8 @@ illustrations:
     textured gouache brushwork, balanced composition, full-bleed artwork
     filling the whole frame, no borders, no text, no letters, no signature,
     no watermark
-  max_per_video: 60             # bovengrens per lange video (~$0,18)
-  max_per_short: 14             # bovengrens per Short (~$0,04)
+  max_per_video: 60             # bovengrens per lange video (~$0,54)
+  max_per_short: 14             # bovengrens per Short (~$0,13)
 
 # ------------------------------------------------------------
 #  BEWEGEND OPENINGSBEELD
