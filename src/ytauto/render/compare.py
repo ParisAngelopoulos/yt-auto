@@ -19,6 +19,12 @@ from . import illustrate
 
 FONT = ROOT / "assets" / "fonts" / "IBMPlexSans.ttf"
 KLEIN = "blackforestlabs/flux-3/klein/text-to-image"
+SCHNELL = "fal-ai/flux/schnell"
+
+
+def default_models(current: str) -> list[str]:
+    """Het huidige model en het andere van de twee, om naast elkaar te zetten."""
+    return [current, SCHNELL if current == KLEIN else KLEIN]
 
 
 def prompts_as_rendered(cfg: Config, bp: Blueprint, seed: int) -> list[str]:

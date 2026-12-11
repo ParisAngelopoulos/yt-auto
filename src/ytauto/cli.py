@@ -130,7 +130,7 @@ def cmd_beeldproef(args) -> int:
     """Zet de beelden van de huidige aflevering per model naast elkaar."""
     from .pipeline import episode_seed, shorts_config
     from .render import illustrate
-    from .render.compare import KLEIN, compare_models
+    from .render.compare import compare_models, default_models
 
     cfg = load_config()
     if not illustrate.available(cfg):
@@ -145,7 +145,7 @@ def cmd_beeldproef(args) -> int:
         cfg = shorts_config(cfg)
     modellen = [m.strip() for m in (args.modellen or "").split(",") if m.strip()]
     if not modellen:
-        modellen = list(dict.fromkeys([illustrate.settings(cfg)["model"], KLEIN]))
+        modellen = default_models(illustrate.settings(cfg)["model"])
     pad = compare_models(cfg, bp, modellen, seed=episode_seed(bp.key),
                          cache_dir=episode.workdir.parent / "image-cache",
                          out_path=episode.workdir / "beeldproef.jpg", aantal=args.aantal)
@@ -587,8 +587,8 @@ def main() -> int:
 
     proef = subparsers.add_parser("beeldproef",
                                   help="dezelfde beelden met twee modellen naast elkaar")
-    proef.add_argument("--modellen", help="komma-gescheiden fal-modellen "
-                                          "(standaard: het huidige en FLUX 3 Klein)")
+    proef.add_argument("--modellen", help="komma-gescheiden fal-modellen (standaard: "
+                                          "het huidige en het andere van schnell en Klein)")
     proef.add_argument("--aantal", type=int, default=8, help="hoeveel beelden per model")
     proef.set_defaults(func=cmd_beeldproef)
 
