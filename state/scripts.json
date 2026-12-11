@@ -1,5 +1,269 @@
 [
   {
+    "idea": "The Carroll A. Deering, a five-masted schooner found aground off Cape Hatteras in 1921 with her sails set and her crew gone. The turn is the Cape Lookout lightship keeper's account of a red-haired sailor who hailed him two days earlier.",
+    "title": "The Empty Schooner at Cape Hatteras",
+    "description": "In January 1921 the schooner Carroll A. Deering was found aground on Diamond Shoals with no one aboard. Days earlier, a lightship keeper had spoken with a strange sailor on her deck. A true mystery from the North Carolina coast, investigated by the United States government and never solved. #Shorts",
+    "tags": [
+      "shorts",
+      "true mystery",
+      "ghost ship",
+      "Carroll A. Deering",
+      "Cape Hatteras",
+      "Diamond Shoals",
+      "Graveyard of the Atlantic",
+      "maritime mystery",
+      "1921",
+      "unsolved"
+    ],
+    "lesson_kind": "mystery",
+    "backdrop_top": "#0B1026",
+    "backdrop_bottom": "#2A2B52",
+    "items": [],
+    "beats": [
+      {
+        "mode": "hook",
+        "narration": "In January 1921, a five-masted schooner ran aground off North Carolina with every sail set and no one on board.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "wide",
+        "focus": null,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "open",
+        "narration": "The ship was the Carroll A. Deering, stuck fast on Diamond Shoals near Cape Hatteras.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "tell",
+        "narration": "Rough seas kept the Coast Guard away from the schooner for days.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "tell",
+        "narration": "When they finally climbed aboard, the lifeboats were gone, and so were the logbook and the navigation instruments.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "an empty wooden deck of a schooner in grey rain, bare davits where lifeboats once hung, ropes trailing loose"
+      },
+      {
+        "mode": "tell",
+        "narration": "The crew of eleven had left no word at all.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "close",
+        "focus": 0,
+        "pace": "slow",
+        "pause": "long",
+        "picture": null
+      },
+      {
+        "mode": "turn",
+        "narration": "Then the keeper of the Cape Lookout lightship came forward with a story.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "wide",
+        "focus": null,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "tell",
+        "narration": "Days before the wreck, he said, the Deering had sailed right past his lightship.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "medium",
+        "focus": 1,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "speech",
+        "narration": "A red-haired man on her deck called across the water that the ship had lost her anchors.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "close",
+        "focus": 1,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": "seen from far off at dusk, a lone sailor's silhouette at the rail of a large schooner, one arm raised, calling across calm water toward a lightship"
+      },
+      {
+        "mode": "tell",
+        "narration": "The keeper said the man did not act like an officer, and the captain was nowhere to be seen.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "medium",
+        "focus": 1,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "close",
+        "narration": "Several government departments investigated. None of them found the men.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "wide",
+        "focus": null,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": null
+      },
+      {
+        "mode": "moral",
+        "narration": "Why was a sailor, not the captain, the one who called out?",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "close",
+        "focus": 0,
+        "pace": "slow",
+        "pause": "long",
+        "picture": null
+      },
+      {
+        "mode": "source",
+        "narration": "Recorded in the United States government inquiry of 1921.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null
+      }
+    ],
+    "source": "claude",
+    "key": "the-empty-schooner-at-cape-hatteras-short",
+    "format": "folklore",
+    "shorts": true,
+    "scenes": [
+      {
+        "setting": "coast",
+        "time": "overcast",
+        "weather": "mist",
+        "caption": "Cape Hatteras, 1921",
+        "subjects": [
+          {
+            "draw": "ship",
+            "x": 0.5,
+            "scale": 0.3,
+            "depth": 0.85
+          }
+        ],
+        "illustration": "a large five-masted wooden schooner stuck on a sandbar in grey surf, all sails still set, no people visible, low misty sky over the Atlantic off a flat sandy coast"
+      },
+      {
+        "setting": "coast",
+        "time": "storm",
+        "weather": "rain",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "ship",
+            "x": 0.55,
+            "scale": 0.3,
+            "depth": 0.85
+          },
+          {
+            "draw": "rowboat",
+            "x": 0.25,
+            "scale": 0.14,
+            "depth": 0.9
+          }
+        ],
+        "illustration": "heavy breakers crashing around a stranded five-masted schooner in driving rain, a small coast guard rowboat struggling toward it, dark storm clouds"
+      },
+      {
+        "setting": "coast",
+        "time": "dusk",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "ship",
+            "x": 0.35,
+            "scale": 0.18,
+            "depth": 0.85
+          },
+          {
+            "draw": "ship",
+            "x": 0.68,
+            "scale": 0.26,
+            "depth": 0.9
+          }
+        ],
+        "illustration": "a small red lightship anchored at sea at dusk with its lamp glowing, a five-masted schooner sailing past close by, calm water reflecting the last orange light"
+      },
+      {
+        "setting": "coast",
+        "time": "night",
+        "weather": "mist",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "ship",
+            "x": 0.5,
+            "scale": 0.28,
+            "depth": 0.85
+          }
+        ],
+        "illustration": "the dark silhouette of a stranded five-masted schooner at night, sails hanging slack, mist drifting across empty surf, no lights anywhere aboard"
+      }
+    ],
+    "genre": "mystery",
+    "thumbnail_text": "",
+    "thumbnail_picture": "",
+    "status": "uploaded",
+    "video_id": "ZzL9SRRy-IQ",
+    "created_at": "2026-12-11T06:22:36+00:00",
+    "published_at": "2026-12-11T18:00:00+00:00"
+  },
+  {
     "idea": "A Tang dynasty tale: a dismissed officer falls asleep drunk beneath an old pagoda tree, is carried into the Kingdom of Huai'an, marries a princess and governs a province for twenty years. Then he is sent home. He wakes on his veranda with the sun still up, digs beneath the tree, and finds the whole kingdom in an ants' nest.",
     "title": "The Dream Under the Pagoda Tree — a Tang dynasty tale from China",
     "description": "A dismissed officer named Chunyu Fen falls asleep drunk beside an old pagoda tree. Two men in purple carry him off to a kingdom where he marries a princess, governs a province for twenty years and loses everything. Then he wakes, and his friends are still washing their feet. This is a quiet retelling of 'The Governor of the Southern Branch', written by Li Gongzuo around the year 800, the tale behind the Chinese saying about a dream of the Southern Branch.",
