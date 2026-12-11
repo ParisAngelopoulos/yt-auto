@@ -159,6 +159,12 @@ MIGRATIONS: list[str] = [
     ALTER TABLE episodes ADD COLUMN slot TEXT;
     ALTER TABLE publish_attempts ADD COLUMN slot TEXT;
     """,
+    # 7 — kijkduur uit YouTube Analytics: hoe lang kijkers gemiddeld bleven,
+    #     in seconden en als percentage van de video
+    """
+    ALTER TABLE episodes ADD COLUMN avg_view_seconds REAL;
+    ALTER TABLE episodes ADD COLUMN avg_view_percent REAL;
+    """,
 ]
 
 
@@ -421,7 +427,8 @@ class Store:
         with connect(self.db_path) as conn:
             return conn.execute(
                 "SELECT key, title, genre, shorts, raw_json, video_id, published_at, "
-                "views, likes, comments, stats_at FROM episodes "
+                "views, likes, comments, stats_at, avg_view_seconds, avg_view_percent "
+                "FROM episodes "
                 "WHERE video_id IS NOT NULL AND published_at IS NOT NULL "
                 "AND published_at <= ? ORDER BY published_at", (_now(),),
             ).fetchall()
@@ -431,6 +438,14 @@ class Store:
             conn.execute(
                 "UPDATE episodes SET views=?, likes=?, comments=?, stats_at=? WHERE video_id=?",
                 (views, likes, comments, _now(), video_id),
+            )
+
+    def save_watch_time(self, video_id: str, seconds: float, percent: float) -> None:
+        """Hoe lang kijkers gemiddeld bleven: in seconden en als deel van de video."""
+        with connect(self.db_path) as conn:
+            conn.execute(
+                "UPDATE episodes SET avg_view_seconds=?, avg_view_percent=? WHERE video_id=?",
+                (seconds, percent, video_id),
             )
 
     def all_episodes(self) -> list[sqlite3.Row]:

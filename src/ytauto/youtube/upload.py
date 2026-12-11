@@ -32,9 +32,26 @@ class UploadError(RuntimeError):
 
 
 def build_client(cfg: Config):
+    """De YouTube Data API: uploaden, afspeellijsten, weergaven."""
+    credentials = _credentials(cfg)
+    from googleapiclient.discovery import build
+
+    return build("youtube", "v3", credentials=credentials, cache_discovery=False)
+
+
+def build_analytics_client(cfg: Config):
+    """YouTube Analytics: kijkduur per video. Hetzelfde token als het uploaden,
+    maar alleen bruikbaar als dat token yt-analytics.readonly mag."""
+    credentials = _credentials(cfg)
+    from googleapiclient.discovery import build
+
+    return build("youtubeAnalytics", "v2", credentials=credentials, cache_discovery=False)
+
+
+def _credentials(cfg: Config):
     try:
         from google.oauth2.credentials import Credentials
-        from googleapiclient.discovery import build
+        import googleapiclient.discovery  # noqa: F401
     except ImportError as exc:                                  # pragma: no cover
         raise UploadError(
             "Google-packages ontbreken. Draai: pip install -r requirements.txt"
@@ -52,14 +69,13 @@ def build_client(cfg: Config):
     # en krijgt het toegangstoken alles wat het refresh token mag. Met een
     # vaste lijst zou een oud token (zonder afspeellijsten) niet meer
     # vernieuwen, en een nieuw token alleen de rechten uit die lijst krijgen.
-    credentials = Credentials(
+    return Credentials(
         token=None,
         refresh_token=secrets.youtube_refresh_token,
         client_id=secrets.youtube_client_id,
         client_secret=secrets.youtube_client_secret,
         token_uri=TOKEN_URI,
     )
-    return build("youtube", "v3", credentials=credentials, cache_discovery=False)
 
 
 PRIVACY = ("public", "unlisted", "private")

@@ -413,6 +413,13 @@ door, zonder afspeellijsten. Draai het script één keer opnieuw en vervang
 `YOUTUBE_REFRESH_TOKEN` (in `.env` of bij de GitHub-secrets) door het nieuwe
 token; daarna gaan de afspeellijsten vanzelf aan.
 
+**Kijkduur.** Met datzelfde nieuwe token haalt `ytauto stats` vóór elke
+productie ook uit YouTube Analytics hoe lang kijkers gemiddeld bleven, in
+minuten en als percentage van de video. Claude krijgt dat te zien naast de
+titels die goed en minder goed liepen, plus de video's die kijkers het langst
+vasthielden. Zet daarvoor in Google Cloud ook de *YouTube Analytics API* aan.
+Zonder nieuw token slaat de pipeline de kijkduur gewoon over.
+
 **Hoeveel kun je uploaden?** Google geeft je 10.000 eenheden per dag en een
 upload kost er 1.600. Dat zijn zes video's per dag — ruim boven de drie per
 week waar de pipeline op staat.
