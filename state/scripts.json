@@ -1,5 +1,279 @@
 [
   {
+    "idea": "The word 'window' comes from Old Norse vindauga, 'wind-eye', the smoke hole in a longhouse roof; Old English had its own eye-words, eagthyrl and eagduru.",
+    "title": "Every Window Is Named After a Viking Wind-Eye",
+    "description": "The English word 'window' comes from Old Norse vindauga, 'wind-eye': the open smoke hole in the roof of a Viking Age house. Norse settlers brought it to England, where it pushed out the Old English words eagthyrl and eagduru, eye-hole and eye-door. Which everyday word would you never have guessed was Norse?\n\n#Shorts",
+    "tags": [
+      "shorts",
+      "etymology",
+      "old norse",
+      "vikings",
+      "word origins",
+      "window",
+      "old english",
+      "language facts",
+      "longhouse"
+    ],
+    "lesson_kind": "facts",
+    "backdrop_top": "#0B1026",
+    "backdrop_bottom": "#2A2B52",
+    "items": [],
+    "beats": [
+      {
+        "mode": "hook",
+        "narration": "Every window in English is named after a hole for the wind.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "open",
+        "narration": "The hole was in the roof of a Norse longhouse, a thousand years ago.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "close view of the turf roof of the longhouse at dusk, grey smoke curling out of the open square hole",
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "Viking Age houses in Scandinavia had no glass, only an opening above the hearth.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "Smoke went out through it, and wind came in.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "looking straight up from the hearth of the longhouse, smoke rising through the roof opening into a windy night sky",
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "The Norse called it vindauga: wind-eye.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "close",
+        "focus": 1,
+        "pace": "slow",
+        "pause": "long",
+        "picture": "the round roof opening of the longhouse seen from below, ringed by dark turf and timber, shaped like a single open eye against the moonlit sky",
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "From the ninth century, Norse settlers carried the word across the sea to England.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "There, vindauga slowly wore down into window.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "medium",
+        "focus": 1,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "Norse settlers in wool cloaks building a timber house on an English hillside, a small square opening left in its wall, the longship beached below",
+        "chapter": null
+      },
+      {
+        "mode": "turn",
+        "narration": "But English already had words of its own for the same thing.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "Old English scribes wrote eagthyrl, eye-hole, and eagduru, eye-door.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "medium",
+        "focus": 1,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "the scribe seen from behind, bent over a closed wooden writing desk by candlelight, rain on the narrow window opening in front of him",
+        "chapter": null
+      },
+      {
+        "mode": "close",
+        "narration": "Two peoples looked at a hole in the wall, and both saw an eye.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "close",
+        "focus": 1,
+        "pace": "slow",
+        "pause": "long",
+        "picture": "the scribe looking out through a small round opening in the timber wall, grey daylight on his face, rain beyond",
+        "chapter": null
+      }
+    ],
+    "source": "claude",
+    "key": "every-window-is-named-after-a-viking-wind-eye-short",
+    "format": "folklore",
+    "shorts": true,
+    "scenes": [
+      {
+        "setting": "valley",
+        "time": "dusk",
+        "weather": "mist",
+        "caption": "Norway, 10th century",
+        "subjects": [
+          {
+            "draw": "cottage",
+            "x": 0.5,
+            "scale": 0.3,
+            "depth": 0.88
+          },
+          {
+            "draw": "man",
+            "x": 0.72,
+            "scale": 0.17,
+            "depth": 0.85
+          }
+        ],
+        "illustration": "the longhouse alone in a misty green valley at dusk, a thin column of smoke rising from the hole in its turf roof, steep mountains behind, a man in a wool tunic standing near the door"
+      },
+      {
+        "setting": "village",
+        "time": "night",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "campfire",
+            "x": 0.5,
+            "scale": 0.2,
+            "depth": 0.9
+          },
+          {
+            "draw": "woman",
+            "x": 0.33,
+            "scale": 0.2,
+            "depth": 0.88
+          }
+        ],
+        "illustration": "inside the longhouse at night, a woman in a long wool dress and apron brooches kneels by the stone hearth fire, smoke drifting up toward a square opening in the roof where stars show through"
+      },
+      {
+        "setting": "coast",
+        "time": "overcast",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "ship",
+            "x": 0.5,
+            "scale": 0.32,
+            "depth": 0.85
+          },
+          {
+            "draw": "traveller",
+            "x": 0.75,
+            "scale": 0.16,
+            "depth": 0.92
+          }
+        ],
+        "illustration": "the longship running onto a grey English beach under an overcast sky, Norse settlers in wool cloaks wading ashore with bundles and tools"
+      },
+      {
+        "setting": "village",
+        "time": "day",
+        "weather": "rain",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "church",
+            "x": 0.62,
+            "scale": 0.3,
+            "depth": 0.82
+          },
+          {
+            "draw": "monk",
+            "x": 0.38,
+            "scale": 0.2,
+            "depth": 0.9
+          }
+        ],
+        "illustration": "a small Anglo-Saxon timber church in a rainy village, the scribe standing outside, a narrow round-topped opening in the church wall beside him"
+      }
+    ],
+    "genre": "facts",
+    "thumbnail_text": "",
+    "thumbnail_picture": "",
+    "period": "Viking Age Scandinavia and Anglo-Saxon England, wool tunics, turf longhouses and timber halls",
+    "cast": [
+      {
+        "name": "the longhouse",
+        "look": "a long low Norse house with curved turf-covered roof, timber walls, and one open smoke hole above the hearth"
+      },
+      {
+        "name": "the longship",
+        "look": "a slender Viking ship of dark oak with a striped square wool sail and a carved curling prow"
+      },
+      {
+        "name": "the scribe",
+        "look": "an Anglo-Saxon monk of forty, thin, tonsured brown hair, plain undyed wool habit with a rope belt"
+      }
+    ],
+    "status": "uploaded",
+    "video_id": "BPKS7AWOVsg",
+    "created_at": "2026-12-12T19:49:01+00:00",
+    "published_at": "2026-12-13T07:00:00+00:00"
+  },
+  {
     "idea": "Iemand krijgt hulp van een wezen bij het water en belooft er iets voor terug (Japan) — Short",
     "title": "The Bargain at Tanigawa",
     "description": "A fisherman at Tanigawa is helped out of a bad season by something that speaks to him from the river, and pays for the help with a promise made too quickly. Versions of it are told across Japan. This is a retelling in our own words, not a translation of any single version. #Shorts",
