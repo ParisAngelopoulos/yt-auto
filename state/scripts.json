@@ -1,5 +1,297 @@
 [
   {
+    "idea": "The Dancing Plague of 1518 in Strasbourg",
+    "title": "The City That Tried to Cure Dancing With Music",
+    "description": "In the summer of 1518, a woman in Strasbourg began to dance in the street, and soon dozens joined her. The Dancing Plague is recorded in the city council's records and in local chronicles, and the physician Paracelsus later wrote about it. What do you think kept them dancing?\n\n#Shorts",
+    "tags": [
+      "shorts",
+      "dancing plague",
+      "strasbourg 1518",
+      "true mystery",
+      "frau troffea",
+      "saint vitus",
+      "history mystery",
+      "unexplained",
+      "alsace"
+    ],
+    "lesson_kind": "mystery",
+    "backdrop_top": "#0B1026",
+    "backdrop_bottom": "#2A2B52",
+    "items": [],
+    "beats": [
+      {
+        "mode": "hook",
+        "narration": "A woman began dancing in the street, and could not stop.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "open",
+        "narration": "Strasbourg chroniclers of 1518 call her Frau Troffea, and they say she danced for days.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "close",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "a close view of the dancing woman's worn leather shoes on hot cobblestones, her grey gown swirling",
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "Within a week, dozens of others had joined her.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "the dancing woman among a dozen townsfolk in linen caps and wool tunics dancing in the narrow street, onlookers crowding the doorways",
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "Physicians blamed overheated blood, and the city council chose a cure.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "medium",
+        "focus": 1,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "robed councilmen in dark wool gowns and flat caps conferring on the steps of a stone hall, the dancers blurred behind them",
+        "chapter": null
+      },
+      {
+        "mode": "turn",
+        "narration": "More dancing.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "wide",
+        "focus": null,
+        "pace": "slow",
+        "pause": "long",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "The council cleared two guildhalls, built a wooden stage and paid musicians to play.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "medium",
+        "focus": 1,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "two musicians in plain doublets playing drum and fife at the edge of a wooden stage, the dancing woman whirling in front of them",
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "The dancers did not tire, and still more people joined them.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "close",
+        "focus": 0,
+        "pace": "fast",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "So the council reversed itself and banned music in the streets.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "turn",
+        "narration": "The dancers were carried by cart to a shrine of Saint Vitus in the hills.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "wide",
+        "focus": null,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "There, the records say, they were given red shoes and led around the altar.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "medium",
+        "focus": 1,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": "inside the dim stone chapel by candlelight, the dancing woman wearing small red shoes, led by a priest in a plain white surplice toward a simple altar, seen from behind",
+        "chapter": null
+      },
+      {
+        "mode": "close",
+        "narration": "And the dancing stopped. No one has ever explained why it began.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "close",
+        "focus": 1,
+        "pace": "slow",
+        "pause": "long",
+        "picture": "the dancing woman standing still at last on the misty hillside outside the chapel, red shoes on the wet grass",
+        "chapter": null
+      }
+    ],
+    "source": "claude",
+    "key": "the-city-that-tried-to-cure-dancing-with-music-short",
+    "format": "folklore",
+    "shorts": true,
+    "scenes": [
+      {
+        "setting": "village",
+        "time": "day",
+        "weather": "none",
+        "caption": "Strasbourg, 1518",
+        "subjects": [
+          {
+            "draw": "woman",
+            "x": 0.5,
+            "scale": 0.24,
+            "depth": 0.9
+          },
+          {
+            "draw": "church",
+            "x": 0.82,
+            "scale": 0.34,
+            "depth": 0.6
+          }
+        ],
+        "illustration": "the dancing woman alone in a narrow cobbled street under hot summer sun, arms raised mid-step, timber-framed houses on both sides, a cathedral spire far behind, neighbours in linen caps watching from doorways"
+      },
+      {
+        "setting": "village",
+        "time": "dusk",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "woman",
+            "x": 0.45,
+            "scale": 0.22,
+            "depth": 0.88
+          },
+          {
+            "draw": "man",
+            "x": 0.68,
+            "scale": 0.2,
+            "depth": 0.85
+          },
+          {
+            "draw": "woman",
+            "x": 0.25,
+            "scale": 0.18,
+            "depth": 0.8
+          }
+        ],
+        "illustration": "a crowd of townsfolk in wool gowns and tunics dancing on a rough wooden stage in a market square at dusk, two musicians in plain doublets playing a drum and a fife, timber-framed houses glowing orange"
+      },
+      {
+        "setting": "village",
+        "time": "overcast",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "man",
+            "x": 0.5,
+            "scale": 0.22,
+            "depth": 0.88
+          },
+          {
+            "draw": "church",
+            "x": 0.8,
+            "scale": 0.32,
+            "depth": 0.6
+          }
+        ],
+        "illustration": "an empty cobbled market square under a grey sky, a town crier in a dark wool cloak and cap standing alone by a dismantled wooden stage, shutters closed on the timber-framed houses"
+      },
+      {
+        "setting": "hills",
+        "time": "overcast",
+        "weather": "mist",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "church",
+            "x": 0.55,
+            "scale": 0.36,
+            "depth": 0.75
+          },
+          {
+            "draw": "woman",
+            "x": 0.38,
+            "scale": 0.22,
+            "depth": 0.9
+          },
+          {
+            "draw": "horse",
+            "x": 0.75,
+            "scale": 0.2,
+            "depth": 0.85
+          }
+        ],
+        "illustration": "a small stone chapel on a wooded hillside in drifting mist, a horse-drawn wooden cart halted on the muddy track below, tired townsfolk in wool cloaks being helped down toward the chapel door"
+      }
+    ],
+    "genre": "mystery",
+    "thumbnail_text": "",
+    "thumbnail_picture": "",
+    "period": "Strasbourg in 1518, late-medieval Alsace, linen caps, wool gowns, timber-framed houses",
+    "cast": [
+      {
+        "name": "the dancing woman",
+        "look": "a thin woman of about thirty in a plain grey wool gown, white linen cap, loose dark hair escaping, worn leather shoes"
+      }
+    ],
+    "status": "uploaded",
+    "video_id": "-d_30-8PrfU",
+    "created_at": "2026-12-13T19:48:56+00:00",
+    "published_at": "2026-12-14T07:00:00+00:00"
+  },
+  {
     "idea": "Simonides and the fallen roof: Cicero's story of how the poet Simonides of Ceos invented the memory palace",
     "title": "He Stepped Outside, and the Roof Fell on the Rest",
     "description": "The story of Simonides of Ceos, the Greek poet called out of a feast in Thessaly moments before the hall collapsed. Told by Cicero in De Oratore and by Quintilian, it is the legend behind the memory palace. Would you have gone to the door?\n\n#Shorts",
