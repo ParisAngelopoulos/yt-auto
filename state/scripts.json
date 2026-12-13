@@ -1,5 +1,293 @@
 [
   {
+    "idea": "Simonides and the fallen roof: Cicero's story of how the poet Simonides of Ceos invented the memory palace",
+    "title": "He Stepped Outside, and the Roof Fell on the Rest",
+    "description": "The story of Simonides of Ceos, the Greek poet called out of a feast in Thessaly moments before the hall collapsed. Told by Cicero in De Oratore and by Quintilian, it is the legend behind the memory palace. Would you have gone to the door?\n\n#Shorts",
+    "tags": [
+      "shorts",
+      "greek legend",
+      "simonides",
+      "cicero",
+      "memory palace",
+      "castor and pollux",
+      "ancient greece",
+      "folklore shorts",
+      "method of loci"
+    ],
+    "lesson_kind": "greek",
+    "backdrop_top": "#0B1026",
+    "backdrop_bottom": "#2A2B52",
+    "items": [],
+    "beats": [
+      {
+        "mode": "hook",
+        "narration": "A poet stepped outside, and the roof fell on everyone else.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "Two strangers had called him out, and they were never found.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "an empty moonlit road outside the doorway of the great hall, no one in sight, long shadows on the stones",
+        "chapter": null
+      },
+      {
+        "mode": "open",
+        "narration": "Cicero tells of Simonides, a Greek poet hired to sing at a feast in Thessaly.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "His poem praised the host, Scopas, but spent half its lines on the twin gods Castor and Pollux.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "speech",
+        "narration": "\"Then I'll pay half,\" said Scopas. \"Ask the twins for the rest.\"",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "close",
+        "focus": 1,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "Scopas grinning on his couch, pushing a small pouch of coins across a low table, guests in himations laughing behind him",
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "Later, a servant told Simonides that two young men were waiting at the door.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "a servant in a plain linen tunic bending to speak quietly to Simonides in the lamplit great hall",
+        "chapter": null
+      },
+      {
+        "mode": "turn",
+        "narration": "Simonides went out into the night. The road was empty.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "wide",
+        "focus": null,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "Behind him, the roof of the great hall came down.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "wide",
+        "focus": null,
+        "pace": "fast",
+        "pause": "long",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "No one inside survived, and the families could not tell who was who.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": "mourners in dark wool cloaks standing at the edge of the fallen great hall at dawn mist, faces hidden, broken columns before them",
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "Simonides closed his eyes and walked the hall in his mind, naming every guest by their seat.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "close",
+        "focus": 1,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": "Simonides with closed eyes before the ruins, and faintly around him a ghostly memory of the lamplit hall with its couches and guests",
+        "chapter": null
+      },
+      {
+        "mode": "close",
+        "narration": "And the twins, it seemed, had paid their half.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "wide",
+        "focus": null,
+        "pace": "slow",
+        "pause": "long",
+        "picture": "two faint young figures in pale chitons standing far off on the moonlit road, watching Simonides by the ruined great hall",
+        "chapter": null
+      }
+    ],
+    "source": "claude",
+    "key": "he-stepped-outside-and-the-roof-fell-on-the-rest-short",
+    "format": "folklore",
+    "shorts": true,
+    "scenes": [
+      {
+        "setting": "hills",
+        "time": "dusk",
+        "weather": "none",
+        "caption": "Thessaly, Greece",
+        "subjects": [
+          {
+            "draw": "castle",
+            "x": 0.55,
+            "scale": 0.42,
+            "depth": 0.7
+          },
+          {
+            "draw": "traveller",
+            "x": 0.35,
+            "scale": 0.2,
+            "depth": 0.9
+          }
+        ],
+        "illustration": "the great hall on a low hill at dusk, warm lamplight in its doorway, Simonides climbing the path toward it, olive trees and dry Thessalian hills behind"
+      },
+      {
+        "setting": "village",
+        "time": "night",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "man",
+            "x": 0.38,
+            "scale": 0.22,
+            "depth": 0.9
+          },
+          {
+            "draw": "man",
+            "x": 0.65,
+            "scale": 0.24,
+            "depth": 0.85
+          }
+        ],
+        "illustration": "inside the great hall at night, oil lamps glowing, guests in wool himations reclining on couches, Simonides standing with his lyre, Scopas on a couch nearby"
+      },
+      {
+        "setting": "village",
+        "time": "night",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "gate",
+            "x": 0.5,
+            "scale": 0.4,
+            "depth": 0.75
+          },
+          {
+            "draw": "man",
+            "x": 0.42,
+            "scale": 0.2,
+            "depth": 0.9
+          }
+        ],
+        "illustration": "the doorway of the great hall at night, Simonides stepping out onto an empty moonlit road, warm light spilling behind him"
+      },
+      {
+        "setting": "village",
+        "time": "moonlit",
+        "weather": "mist",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "ruin",
+            "x": 0.55,
+            "scale": 0.45,
+            "depth": 0.72
+          },
+          {
+            "draw": "man",
+            "x": 0.32,
+            "scale": 0.22,
+            "depth": 0.92
+          }
+        ],
+        "illustration": "the collapsed great hall under moonlight, broken columns and fallen roof tiles in rising dust and mist, Simonides standing alone before it"
+      }
+    ],
+    "genre": "folklore",
+    "thumbnail_text": "",
+    "thumbnail_picture": "",
+    "period": "Archaic Greece around 500 BC, wool chitons, himations and columned stone halls",
+    "cast": [
+      {
+        "name": "Simonides",
+        "look": "an elderly lean Greek poet with a short white beard, bald crown, cream wool chiton and himation, a small lyre"
+      },
+      {
+        "name": "Scopas",
+        "look": "a heavy Thessalian nobleman of forty with a curled black beard, rich purple chiton and gold rings on thick fingers"
+      },
+      {
+        "name": "the great hall",
+        "look": "a large Greek banquet hall of pale stone and timber, painted columns, a heavy red-tiled roof"
+      }
+    ],
+    "status": "uploaded",
+    "video_id": "erCDfSreyeU",
+    "created_at": "2026-12-13T06:48:54+00:00",
+    "published_at": "2026-12-13T18:00:00+00:00"
+  },
+  {
     "idea": "Godfather Death (Der Gevatter Tod), Brothers Grimm KHM 44: a poor man chooses Death as his son's godfather because Death treats everyone equally. Death makes the boy a physician who can see where Death stands at a sickbed. He cheats Death twice by turning the patient around in bed, first the king, then the princess, and is taken to the cave of life-candles, where his own stub goes out.",
     "title": "He Cheated Death by Turning the Bed Around",
     "description": "He could see Death at every sickbed, and twice he turned the bed around. This is Godfather Death, a folk tale from Germany collected by the Brothers Grimm in 1812 as number 44 of their Children's and Household Tales. A poor father turns down God and the Devil as godfather for his thirteenth child, and chooses Death instead. The gift that follows makes his son rich, famous, and very sure of himself. Would you have turned the bed for the princess?",
