@@ -42,7 +42,7 @@ class Onderdeel:
     wens: str | None = None
     genre: str | None = None        # None: zoals de dagplanning kiest
     effort: str | None = None       # None: zoals in channel.yaml
-    variant: str | None = None      # alleen Shorts: "kort" of "gewoon" (de proef)
+    variant: str | None = None      # alleen Shorts: "kort", "gewoon" of "cartoon" (de proeven)
 
     def naam(self) -> str:
         delen = [self.soort, self.genre or "", self.effort or "", self.variant or ""]
@@ -81,7 +81,7 @@ def lees_onderdelen(tekst: str) -> list[Onderdeel]:
         if deel.soort == "video" and deel.genre == "facts":
             raise ValueError("feiten bestaan alleen als Short, niet als lange video")
         if deel.soort == "video" and deel.variant:
-            raise ValueError("kort en gewoon horen bij de proef met Shorts, niet bij een lange video")
+            raise ValueError(f"{deel.variant} hoort bij de proef met Shorts, niet bij een lange video")
         uit.append(deel)
     if not uit:
         raise ValueError("geen onderdelen; bijvoorbeeld: short | video: Godfather Death")

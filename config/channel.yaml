@@ -45,6 +45,16 @@ shorts:
   # niet uitmaakt. Vergelijken: ytauto stats. Stoppen: aan: false.
   proef_kort:
     aan: true
+  # Stijlproef, met Paris afgesproken (14-12-2026): een Short als raadsel,
+  # getekend als bewegende cartoon met grote losse woorden in beeld. Elk
+  # beeld beweegt, dus rond $4 per Short; daarom hooguit 'max' stuks, één per
+  # dag (om en om 07:00 en 18:00). Pas toepassen als hij duidelijk beter
+  # loopt: ytauto stats. Stijl, ondertitels en budget staan in pipeline.py
+  # (CARTOON) en zijn hier te overschrijven. Met de hand proberen zonder
+  # upload: workflow met soort short, variant cartoon, publish uit.
+  proef_stijl:
+    aan: false
+    max: 8
   # motion en grain volgen 'video' hierboven; zet ze hier om alleen de
   # Shorts anders te laten doen, bijvoorbeeld:  motion: false
   # Zo ook de stem (zie 'STEM' hieronder). Alleen de Shorts met ElevenLabs:

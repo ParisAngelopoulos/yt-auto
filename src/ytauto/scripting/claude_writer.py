@@ -735,7 +735,63 @@ bij de soort.
     begint hij opnieuw.
 """
 
-VARIANTEN = ("kort", "gewoon")
+# De cartoon-helft van de stijlproef (vanaf 15-12-2026): een raadsel, getekend
+# als bewegende cartoon met grote losse woorden in beeld. Ook als laatste.
+RAADSEL = """
+
+# Deze Short: een raadsel, getekend als cartoon
+
+Deze Short hoort bij een proef met een andere vorm: een raadsel, getekend als
+bewegende cartoon met grote losse woorden in beeld. Wat hier staat gaat voor
+alles wat hierboven over de haak, de lengte, het aantal beats, de titel en de
+beelden staat, ook bij de soort.
+
+De vorm: de Short opent met een vraag die de kijker niet kan laten liggen,
+over iets wat iemand echt deed of wat echt gebeurde, en wat op het eerste
+gezicht nergens op slaat ("Why would a gambler bet on every number at once?").
+Daarna komen de stukjes die de kijker nodig heeft, één voor één, en pas aan
+het eind valt alles op zijn plek.
+
+  - `hook`: de vraag zelf, hooguit veertien woorden, en hij eindigt op een
+    vraagteken. Hier wel een vraag aan de kijker. Begin met "Why", "How" of
+    "What": concreet wie, wat, en waarom het vreemd is. Geen "did you know",
+    geen "what if", geen vraag die met ja of nee te beantwoorden is.
+  - de tweede beat zet de vraag op scherp: waarom het zo vreemd is, of wat
+    er op het spel stond. De herkomst staat terloops in de tweede of derde
+    zin: waar en wanneer, of wie het opschreef.
+  - daarna de aanwijzingen: elke beat één stap dichter bij het antwoord. De
+    kijker moet kunnen meeraden; het antwoord volgt uit wat je vertelde en
+    komt niet uit de lucht vallen.
+  - verklap het antwoord nergens voor de `close`: niet in de beats, niet in
+    de titel, niet in de beschrijving, niet in een beeld.
+  - `close`: het antwoord, in één korte zin, liefst met een draai die de
+    vraag van het begin anders laat klinken. Daarna niets meer.
+  - Samen 75 tot 95 woorden: zo'n 35 tot 40 seconden. Acht tot tien beats,
+    één korte zin per beat.
+  - Het is waar, of een bestaand volksverhaal dat je juist navertelt. Verzin
+    niets bij om het raadsel sluitend te maken; kies dan een ander.
+
+`title`: de vraag uit de haak, of een kortere vorm ervan, hooguit 60 tekens en
+met een vraagteken aan het eind ("Why Would a Gambler Bet on Every Number?").
+Niet het antwoord.
+
+Beelden: elke beat krijgt een eigen `picture`, zodat er bij elke zin iets
+nieuws te zien is. Elk beeld wordt een paar seconden bewegende cartoon.
+  - Eén duidelijke handeling per beeld, en een gezicht dat laat zien wat
+    iemand voelt: verbaasd, sluw, bang, triomfantelijk. Iemand die iets doet
+    beweegt beter dan iemand die stilstaat.
+  - Wie vaker in beeld komt, staat in `cast` en heet in elk beeld hetzelfde,
+    zodat hij er elke keer hetzelfde uitziet. Echte personen worden een
+    eenvoudige cartoonfiguur in kleding van toen, nooit een portret.
+  - Groot en dichtbij: één tot drie figuren die het beeld vullen, met de
+    plek eromheen. Geen menigtes, geen kleine figuurtjes in een groot
+    landschap.
+  - Nog steeds geen tekst, letters of cijfers in beeld. Laat dingen met
+    getallen of letters erop (een speeltafel, een munt, een brief) van opzij
+    of van ver zien, zonder dat je de tekens leest.
+"""
+
+VARIANTEN = ("kort", "gewoon", "cartoon")
 
 
 def build_kids_prompt(cfg: Config) -> str:
@@ -1003,14 +1059,16 @@ def write_short(
 ) -> Blueprint:
     """Laat Claude een Short schrijven: één eigen verhaal van een minuut.
 
-    `variant` is de helft van de proef met korte Shorts: "kort" krijgt de
-    korte opdracht erbij, "gewoon" niet; beide worden onthouden.
+    `variant` is de helft van de proeven: "kort" krijgt de korte opdracht
+    erbij, "cartoon" het raadsel, "gewoon" niets; alle drie worden onthouden.
     """
     from .local_writer import MAX_BRIGHTNESS_STEP, make_key, smooth_times
 
     opdracht = build_short_prompt(cfg) + genre_prompt(genre)
     if variant == "kort":
         opdracht += KORT
+    elif variant == "cartoon":
+        opdracht += RAADSEL
     data, model, usage = _ask(cfg, opdracht,
                               build_user_prompt(already_made or [], hint, feedback, story=True,
                                                 genre=genre),

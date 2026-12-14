@@ -256,21 +256,29 @@ def turns(lum: list[float], step: float) -> list[int]:
     return uit
 
 
-def opening_extent(cfg: Config, timeline, seed: int = 0) -> tuple[list[int], float]:
-    """Welke scenes het eerste beeld delen, en hoe lang dat beeld in beeld is."""
+def clip_groups(cfg: Config, timeline, seed: int = 0) -> list[tuple[list[int], float]]:
+    """Per beeld, in de volgorde van de video: welke scenes het delen, en hoe
+    lang het in beeld is (van het begin van de overgang erin tot het eind van
+    de overgang eruit)."""
     from ..scripting.blueprint import visual_stamp
     from ..video.motion import group_scenes, windows_for
 
     fade = float(cfg.video.get("crossfade_seconds", 0.6))
     vensters = windows_for(list(timeline.holds), fade)
     groepen = group_scenes([s.visual for s in timeline.scenes], vensters, seed=seed)
-    if not groepen:
-        return [], 0.0
-    eerste = groepen[0]
-    stempel = visual_stamp(timeline.scenes[0].visual)
-    leden = [i for i in range(eerste.first, eerste.last + 1)
-             if visual_stamp(timeline.scenes[i].visual) == stempel]
-    return leden, eerste.end - eerste.start
+    uit: list[tuple[list[int], float]] = []
+    for groep in groepen:
+        stempel = visual_stamp(timeline.scenes[groep.first].visual)
+        leden = [i for i in range(groep.first, groep.last + 1)
+                 if visual_stamp(timeline.scenes[i].visual) == stempel]
+        uit.append((leden, groep.end - groep.start))
+    return uit
+
+
+def opening_extent(cfg: Config, timeline, seed: int = 0) -> tuple[list[int], float]:
+    """Welke scenes het eerste beeld delen, en hoe lang dat beeld in beeld is."""
+    groepen = clip_groups(cfg, timeline, seed=seed)
+    return groepen[0] if groepen else ([], 0.0)
 
 
 def attach_opening_clip(cfg: Config, timeline, workdir: Path, seed: int = 0,
@@ -304,12 +312,84 @@ def attach_opening_clip(cfg: Config, timeline, workdir: Path, seed: int = 0,
         print(f"openingsbeeld: blijft stilstaand ({fout})")
         return False
 
+    _attach(timeline, leden, workdir / "clip-frames", cfg.fps)
+    prijs = seconden * float(instelling.get("price_per_second", 0.094))
+    print(f"openingsbeeld: {seconden} s bewegend ({len(beeldjes)} beeldjes, ~${prijs:.2f})")
+    return True
+
+
+def _attach(timeline, leden: list[int], frames: Path, fps: int) -> None:
     for i in leden:
         scene = timeline.scenes[i]
         # Een nieuwe dict: een latere scene die toevallig dezelfde dict deelt,
         # mag het filmpje niet nog een keer afspelen.
-        scene.visual = {**scene.visual, "clip": {"frames": str(workdir / "clip-frames"),
-                                                 "fps": int(cfg.fps)}}
-    prijs = seconden * float(instelling.get("price_per_second", 0.094))
-    print(f"openingsbeeld: {seconden} s bewegend ({len(beeldjes)} beeldjes, ~${prijs:.2f})")
-    return True
+        scene.visual = {**scene.visual, "clip": {"frames": str(frames), "fps": int(fps)}}
+
+
+def attach_clips(cfg: Config, timeline, workdir: Path, seed: int = 0,
+                 progress: Callable[[str, float], None] | None = None) -> int:
+    """Laat elk geschilderd beeld bewegen, niet alleen het eerste.
+
+    Voor de cartoon-Shorts (video.all_clips). Van voor naar achter, tot het
+    budget per Short op is (clips.max_seconds_per_short): wat daarna komt,
+    blijft een stilstaand beeld met de gewone camera. Een filmpje dat mislukt
+    of flitst, laat alleen dat ene beeld stilstaan. Geeft terug hoeveel
+    beelden er bewegen.
+    """
+    from concurrent.futures import ThreadPoolExecutor
+
+    if not wanted(cfg) or not timeline.scenes:
+        return 0
+    instelling = settings(cfg)
+    budget = float(instelling.get("max_seconds_per_short", 45))
+    taken: list[tuple[int, list[int], Path, int, float]] = []
+    besteed = 0
+    for n, (leden, in_beeld) in enumerate(clip_groups(cfg, timeline, seed=seed)):
+        beeld = timeline.scenes[leden[0]].visual.get("image") if leden else None
+        if not beeld or not Path(beeld).exists():
+            continue
+        seconden = clip_seconds(in_beeld, instelling)
+        if besteed + seconden > budget:
+            break
+        besteed += seconden
+        taken.append((n, leden, Path(beeld), seconden, in_beeld))
+    if not taken:
+        return 0
+
+    if progress:
+        progress(f"{len(taken)} beelden laten bewegen", 0.56)
+    cache = workdir.parent / "clip-cache"
+
+    def maak(taak: tuple[int, list[int], Path, int, float]) -> tuple[Path, int] | str:
+        n, _, beeld, seconden, in_beeld = taak
+        try:
+            filmpje = generate_clip(cfg, beeld, seconden, cache)
+            map_ = workdir / f"clip-frames-{n:02d}"
+            beeldjes = decode_frames(filmpje, cfg.resolution, cfg.fps, map_,
+                                     seconds=min(seconden, in_beeld))
+            probleem = flash_problem(luminances(beeldjes), cfg.fps)
+            if probleem:
+                shutil.rmtree(map_, ignore_errors=True)
+                return f"afgekeurd: {probleem}"
+            return map_, len(beeldjes)
+        except Exception as fout:  # noqa: BLE001 - nooit de run laten vallen
+            return str(fout)
+
+    werkers = max(1, int(instelling.get("workers", 4)))
+    with ThreadPoolExecutor(max_workers=werkers) as pool:
+        uitkomsten = list(pool.map(maak, taken))
+
+    gelukt = 0
+    seconden_gemaakt = 0
+    for (n, leden, _, seconden, _), uitkomst in zip(taken, uitkomsten):
+        if isinstance(uitkomst, str):
+            print(f"beeld {n + 1}: blijft stilstaand ({uitkomst})")
+            continue
+        _attach(timeline, leden, uitkomst[0], cfg.fps)
+        gelukt += 1
+        seconden_gemaakt += seconden
+    prijs = sum(t[3] for t in taken) * float(instelling.get("price_per_second", 0.094))
+    print(f"bewegende beelden: {gelukt} van {len(taken)} gelukt, "
+          f"{seconden_gemaakt} s bewegend (gevraagd ~${prijs:.2f})")
+    return gelukt
+

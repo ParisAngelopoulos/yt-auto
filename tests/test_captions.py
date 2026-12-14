@@ -236,3 +236,27 @@ def test_woordtijden_die_niet_bij_de_zin_passen_worden_genegeerd():
 def test_een_short_knipt_korter_dan_de_standaard(story_cfg):
     staand = shorts_config(story_cfg)
     assert staand.video["caption_chars"] < MAX_CHARS
+
+
+def test_een_cartoon_toont_hooguit_twee_woorden_tegelijk():
+    zin = ("In 1891, a London gambler named Charles Wells walked into the casino "
+           "at Monte Carlo and would not stop winning.")
+    stukjes = split_text(zin, 14, max_words=2)
+    assert all(1 <= len(s.split()) <= 2 for s in stukjes)
+    assert " ".join(stukjes).split() == zin.split()
+    # Zonder grens op woorden blijft alles zoals het was.
+    assert split_text(zin, 14) == split_text(zin, 14, max_words=0)
+    assert any(len(s.split()) > 2 for s in split_text(zin, 30))
+
+
+def test_de_woordgrens_gaat_ook_mee_in_het_plan():
+    from ytauto.video.assemble import caption_plan
+
+    cfg = shorts_config(load_config())
+    cfg.raw["video"].update({"caption_chars": 14, "caption_words": 2})
+    zin = "Why would a gambler bet on every number at once?"
+    timeline = Timeline(scenes=[Scene(id="000-hook", narration=zin, visual={}, duration=3.0)],
+                        starts=[0.0], holds=[3.5], total=3.5)
+    stukjes = [c.text for c in caption_plan(cfg, timeline)[0]]
+    assert stukjes and all(len(s.split()) <= 2 for s in stukjes)
+    assert " ".join(stukjes) == zin

@@ -304,20 +304,113 @@ def shorts_config(cfg: Config) -> Config:
     return Config(raw=raw, curriculum=cfg.curriculum, secrets=cfg.secrets)
 
 
-def short_variant(cfg: Config, moment: datetime | None = None) -> str:
-    """Welke helft van de proef met korte Shorts deze Short is: "kort",
-    "gewoon", of leeg als er geen proef loopt (shorts.proef_kort.aan).
+# De stijlproef (vanaf 15-12-2026, met Paris afgesproken): een Short als
+# raadsel, getekend als bewegende cartoon met grote losse woorden in beeld.
+# Elk beeld beweegt, en dat kost rond $4 per Short; daarom hooguit
+# shorts.proef_stijl.max van zulke Shorts, en pas daarna kiezen.
+CARTOON: dict = {
+    # Een eigen stijl: vlakke kleuren en dikke lijnen zoals een geanimeerde
+    # uitleg-video, maar geen bestaand kanaal of figuur nagemaakt.
+    "style": ("bold 2D cartoon illustration like a modern animated explainer, "
+              "simple characters with big heads, large expressive eyes and clear "
+              "emotions, thick clean dark outlines, flat bright saturated colours "
+              "with soft cel shading, detailed colourful background, the characters "
+              "large in the frame, full-bleed artwork filling the whole frame, no "
+              "borders, no text, no letters, no numbers, no signature, no watermark"),
+    "clip_prompt": ("The cartoon comes alive with lively, expressive 2D animation: the "
+                    "characters act out the moment with clear, exaggerated cartoon "
+                    "motion, gesture, turn their heads and change expression; hair, "
+                    "clothes and background details move a little. Gentle camera "
+                    "movement. Keep the flat cartoon look, the thick outlines, the "
+                    "colours and the composition exactly as they are. No new "
+                    "characters or objects, no text, no cuts, no flashes."),
+    # Eén of twee woorden tegelijk, groot, net onder het midden.
+    "caption_chars": 14,
+    "caption_words": 2,
+    "caption_size": 0.105,
+    "caption_y": 0.64,
+    # Hooguit zoveel seconden bewegend beeld per Short (x $0,094 = ~$4,20).
+    "max_clip_seconds": 45,
+    # Een cartoon is licht van zichzelf; niet dimmen tot een schilderij.
+    "max_brightness": 0.70,
+}
 
-    Om en om per plek, en elke dag andersom: zo komt "kort" even vaak om
-    07:00 als om 18:00, en ligt een verschil niet aan het tijdstip.
+VARIANT_NAMEN = {"kort": "korte Short", "gewoon": "gewone Short",
+                 "cartoon": "cartoon-Short (raadsel)"}
+
+# Per plek op de dag (twee per dag, zie short_variant): zo komt de cartoon
+# één keer per dag, om en om 's ochtends en 's avonds, en blijven kort en
+# gewoon allebei op beide tijden terugkomen.
+ROOSTER_STIJL = ("cartoon", "kort", "gewoon", "cartoon",
+                 "cartoon", "gewoon", "kort", "cartoon")
+
+
+def cartoon_config(staand: Config) -> Config:
+    """De Short-config, maar als cartoon: andere stijl, alles beweegt, grote woorden.
+
+    Wat onder shorts.proef_stijl staat, gaat voor de standaard hierboven.
     """
-    proef = (cfg.raw.get("shorts") or {}).get("proef_kort") or {}
-    if not proef.get("aan"):
+    import copy
+
+    raw = copy.deepcopy(staand.raw)
+    eigen = (raw.get("shorts") or {}).get("proef_stijl") or {}
+    stijl = {k: eigen.get(k, v) for k, v in CARTOON.items()}
+    raw["illustrations"] = {**(raw.get("illustrations") or {}),
+                            "style": " ".join(str(stijl["style"]).split()),
+                            "max_brightness": float(stijl["max_brightness"])}
+    raw["video"].update({
+        "caption_chars": int(stijl["caption_chars"]),
+        "caption_words": int(stijl["caption_words"]),
+        "caption_size": float(stijl["caption_size"]),
+        "caption_y": float(stijl["caption_y"]),
+        # Korrel hoort bij een schilderij; op vlakke kleuren is het ruis.
+        "grain": False,
+        "motion": True,
+        "opening_clip": True,
+        "all_clips": True,
+    })
+    raw["clips"] = {**(raw.get("clips") or {}),
+                    "prompt": " ".join(str(stijl["clip_prompt"]).split()),
+                    "max_seconds_per_short": float(stijl["max_clip_seconds"])}
+    return Config(raw=raw, curriculum=staand.curriculum, secrets=staand.secrets)
+
+
+def cartoons_made(store: Store) -> int:
+    """Hoeveel cartoon-Shorts er al gemaakt zijn, ook mislukte: die kostten ook."""
+    aantal = 0
+    for rij in store.all_episodes():
+        if not rij["shorts"]:
+            continue
+        try:
+            variant = (json.loads(rij["raw_json"] or "{}") or {}).get("variant")
+        except (TypeError, ValueError):
+            continue
+        aantal += variant == "cartoon"
+    return aantal
+
+
+def short_variant(cfg: Config, moment: datetime | None = None, cartoons: int = 0) -> str:
+    """Welke helft van de proeven deze Short is: "kort", "gewoon", "cartoon",
+    of leeg als er geen proef loopt.
+
+    De proef met korte Shorts (shorts.proef_kort): om en om per plek, en elke
+    dag andersom, zodat "kort" even vaak om 07:00 als om 18:00 komt. Loopt de
+    stijlproef (shorts.proef_stijl) en zijn er nog geen `max` cartoons
+    gemaakt (`cartoons`), dan volgt het ROOSTER_STIJL: één cartoon per dag.
+    """
+    shorts = cfg.raw.get("shorts") or {}
+    kort = bool((shorts.get("proef_kort") or {}).get("aan"))
+    stijl = shorts.get("proef_stijl") or {}
+    cartoon = bool(stijl.get("aan")) and cartoons < int(stijl.get("max", 8))
+    moment = (moment or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    middag = 1 if moment.hour >= 12 else 0
+    dag = moment.date().toordinal()
+    if cartoon:
+        soort = ROOSTER_STIJL[(2 * dag + middag) % len(ROOSTER_STIJL)]
+        return soort if soort == "cartoon" or kort else "gewoon"
+    if not kort:
         return ""
-    moment = moment or datetime.now(timezone.utc)
-    middag = 1 if moment.astimezone(timezone.utc).hour >= 12 else 0
-    datum = moment.astimezone(timezone.utc).date()
-    return "kort" if (datum.toordinal() + middag) % 2 == 0 else "gewoon"
+    return "kort" if (dag + middag) % 2 == 0 else "gewoon"
 
 
 def make_short(cfg: Config, hint: str | None = None,
@@ -330,7 +423,8 @@ def make_short(cfg: Config, hint: str | None = None,
     misgaat, schrijft de ingebouwde verteller hem. Ollama slaat Shorts over;
     een lokaal model houdt een verhaal in tien zinnen niet goed genoeg bij
     elkaar. `moment` is de plek waarvoor hij gemaakt wordt (anders nu); dat
-    bepaalt de helft van de proef met korte Shorts.
+    bepaalt welke helft van de proeven het wordt. Een cartoon-Short komt
+    terug met de config van de cartoon (zie cartoon_config).
     """
     from .scripting.local_writer import write_short
 
@@ -349,9 +443,13 @@ def make_short(cfg: Config, hint: str | None = None,
         try:
             made = already_made(store)
             soort, lessen = plan_genre(cfg, store, "short")
-            variant = short_variant(cfg, moment)
+            # Met de hand te kiezen in de workflow (YTAUTO_VARIANT), anders
+            # volgens het rooster van de proeven.
+            gevraagd = os.getenv("YTAUTO_VARIANT", "").strip().lower()
+            variant = (gevraagd if gevraagd in VARIANT_NAMEN
+                       else short_variant(cfg, moment, cartoons=cartoons_made(store)))
             if variant:
-                print(f"  proef: {'korte' if variant == 'kort' else 'gewone'} Short")
+                print(f"  proef: {VARIANT_NAMEN[variant]}")
             blueprint = claude_met_herkansing(
                 lambda extra: claude_short(staand, already_made=made, hint=hint,
                                            genre=soort, feedback=lessen + extra,
@@ -377,6 +475,8 @@ def make_short(cfg: Config, hint: str | None = None,
     blueprint.save(workdir / "blueprint.json")
 
     set_current(blueprint.key)
+    if blueprint.variant == "cartoon":
+        staand = cartoon_config(staand)
     return staand, Episode(blueprint=blueprint, workdir=workdir)
 
 

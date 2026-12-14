@@ -312,6 +312,22 @@ middelste weergaven en hoeveel er gemiddeld van bekeken werd. Uitzetten:
 `shorts` → `proef_kort` → `aan: false`. Een korte Short proeven zonder
 upload: workflow-soort **scriptproef** met `short kort`.
 
+**De stijlproef: een raadsel als bewegende cartoon.** Een Short die opent
+met een vraag ("Why would a gambler bet on every number at once?"), dan de
+aanwijzingen geeft en pas in de laatste zin het antwoord. Hij is getekend als
+cartoon met steeds dezelfde figuren. Elk beeld beweegt (Kling bij fal.ai),
+en er staan één of twee woorden tegelijk groot in beeld. Omdat elk beeld
+beweegt, kost zo'n Short rond $4 in plaats van een halve dollar. Daarom komen
+er hooguit `max` (8), één per dag, om en om 's ochtends en 's avonds; kort en
+gewoon lopen ernaast door. `ytauto stats` zet de cartoons naast de andere
+Shorts. Alleen als ze duidelijk beter lopen, wordt het blijvend. Aanzetten:
+`shorts` → `proef_stijl` → `aan: true`. De stijl, de ondertitels en het
+budget per Short staan in `pipeline.py` (`CARTOON`) en zijn onder
+`proef_stijl` te overschrijven. Eén proberen zonder upload: workflow-soort
+**short** met variant **cartoon** en publish uit, op een andere tak dan main.
+De video komt dan in die tak te staan, in `proef/`; haal die map weg voordat
+de tak samengevoegd wordt.
+
 **De tekst staat in beeld.** Het grootste deel van de Shorts wordt zonder
 geluid bekeken; een verhaal dat alleen verteld wordt is dan een reeks
 landschappen zonder betekenis. Elke zin wordt daarom in stukjes van twee tot

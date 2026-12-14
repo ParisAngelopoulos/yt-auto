@@ -354,3 +354,17 @@ def test_met_woordtijden_tekent_de_ondertitel_net_als_zonder():
     motion.draw_kinetic_caption(beeld, "into the dark", 1.0, 2.0, 1.5,
                                 words=[("into", 1.0, 1.2), ("the", 1.3, 1.4), ("dark", 1.6, 1.9)])
     assert beeld.tobytes() != leeg.tobytes()
+
+
+def test_de_grootte_van_de_ondertitel_komt_uit_de_config():
+    cfg = _small(shorts_config(load_config()))
+    assert motion.build_plan(cfg, _timeline([3.0])).caption_size == pytest.approx(0.074)
+    cfg.raw["video"]["caption_size"] = 0.095
+    assert motion.build_plan(cfg, _timeline([3.0])).caption_size == pytest.approx(0.095)
+
+    def inkt(grootte):
+        beeld = Image.new("RGBA", (360, 640), (0, 0, 0, 255))
+        motion.draw_kinetic_caption(beeld, "every number", 1.0, 2.0, 1.5, size=grootte)
+        return int((np.asarray(beeld.convert("L")) > 128).sum())
+
+    assert inkt(0.095) > inkt(0.074) * 1.3
