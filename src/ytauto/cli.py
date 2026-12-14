@@ -374,6 +374,15 @@ def cmd_check(args) -> int:
           f"{' — ' + stem['detail'] if stem.get('detail') else ''}")
     if stem.get("reason"):
         print(f"                {stem['reason']}")
+    if isinstance(cfg.raw.get("shorts", {}).get("tts"), dict):
+        from .pipeline import shorts_config
+
+        kort = voice_status(shorts_config(cfg))
+        gratis = gratis and kort["free"]
+        print(f"  Stem Shorts : {kort['label']}"
+              f"{' — ' + kort['detail'] if kort.get('detail') else ''}")
+        if kort.get("reason"):
+            print(f"                {kort['reason']}")
     print(f"  Kosten      : {'niets — alles draait lokaal' if gratis else 'er wordt een betaalde dienst gebruikt'}")
     print()
     print(f"  Anthropic   : {'gevonden' if secrets.anthropic_api_key else 'niet ingesteld (optioneel)'}")
@@ -390,8 +399,9 @@ def cmd_check(args) -> int:
 
         info = check_credentials(cfg)
         if info["ok"]:
+            reset = f", vernieuwt op {info['reset']}" if info.get("reset") else ""
             print(f"  ElevenLabs tegoed: {info['remaining']:,} van "
-                  f"{info['limit']:,} tekens ({info['tier']})")
+                  f"{info['limit']:,} tekens ({info['tier']}{reset})")
         else:
             print(f"  ElevenLabs: {info['reason']}")
 
@@ -431,11 +441,72 @@ def _voice_module(provider: str):
     return {"kokoro": kokoro, "piper": piper}.get(provider)
 
 
-def _compare_voices(cfg, provider: str, tekst: str | None) -> int:
+# Voor de ElevenLabs-stemproef: een stukje verhaal zoals in een video, met
+# een jaartal, een naam en een regel dialoog.
+PROEFVERHAAL = [
+    "In the winter of 1847, the ferryman of Saltash found a stranger waiting on the far bank.",
+    "The man wore no coat, and the snow did not settle on his shoulders.",
+    "\"Take me across,\" he said quietly, \"and I will tell you the hour of your death.\"",
+    "The ferryman looked at the black water, then at the stranger, and picked up his oars.",
+]
+
+
+def _compare_elevenlabs(cfg, tekst: str | None, modellen: list[str]) -> int:
+    """Hetzelfde stukje verhaal in elke voorgestelde ElevenLabs-stem."""
+    from .pipeline import OUT_DIR
+    from .tts import TTSError, elevenlabs, sample
+    from .tts.text import prepare_for_speech
+
+    if not cfg.secrets.elevenlabs_api_key:
+        print("  ELEVENLABS_API_KEY ontbreekt: zet hem in .env of als GitHub-secret.")
+        return 1
+    info = elevenlabs.check_credentials(cfg)
+    if info.get("ok"):
+        print(f"  Tegoed: {elevenlabs.dots(info['remaining'])} van "
+              f"{elevenlabs.dots(info['limit'])} ({info['tier']})")
+    else:
+        print(f"  Tegoed: {info['reason']}")
+
+    zinnen = [tekst] if tekst else PROEFVERHAAL
+    tekens = sum(len(prepare_for_speech(z)) for z in zinnen)
+    modellen = modellen or [elevenlabs.model_id(cfg)]
+    map_ = OUT_DIR / "stemmen"
+    basis = dict(cfg.tts)
+    print(f"\n  Hetzelfde stukje ({tekens} tekens) in elke voorgestelde stem, in {map_}:")
+    nummer, gelukt = 0, 0
+    for model in modellen:
+        for stem, omschrijving in elevenlabs.SUGGESTED.items():
+            nummer += 1
+            naam = elevenlabs.voice_label(stem)
+            cfg.raw["tts"] = {**basis, "provider": "elevenlabs", "voice_id": stem, "model_id": model}
+            doel = map_ / f"{nummer:02d}-{naam.lower()}-{model}.mp3"
+            voor = elevenlabs.USAGE["credits"]
+            try:
+                seconden = sample(cfg, zinnen, doel, cache_dir=OUT_DIR / "voice-cache")
+            except (elevenlabs.ElevenLabsError, TTSError) as exc:
+                print(f"   {nummer:2}. {naam:7} {model:24} overgeslagen: {exc}")
+                continue
+            gelukt += 1
+            kosten = elevenlabs.USAGE["credits"] - voor
+            print(f"   {nummer:2}. {naam:7} {model:24} {seconden:5.1f} s  "
+                  f"{elevenlabs.dots(kosten):>5} tegoed  {omschrijving.split(': ', 1)[-1]}")
+    cfg.raw["tts"] = basis
+    print(f"\n  Samen {elevenlabs.dots(elevenlabs.USAGE['credits'])} tegoed afgeschreven "
+          f"voor {elevenlabs.USAGE['requests']} zinnen.")
+    if gelukt:
+        print("  Kies er een: zet tts.voice_id en tts.model_id in channel.yaml, en "
+              "tts.provider (of shorts.tts.provider) op elevenlabs.\n")
+    return 0 if gelukt else 1
+
+
+def _compare_voices(cfg, provider: str, tekst: str | None,
+                    modellen: list[str] | None = None) -> int:
     """Dezelfde zin in elke voorgestelde stem, om naast elkaar te horen."""
     from .pipeline import OUT_DIR
     from .tts import synthesize
 
+    if provider == "elevenlabs":
+        return _compare_elevenlabs(cfg, tekst, modellen or [])
     module = _voice_module(provider)
     if module is None:
         print("  Vergelijken werkt alleen met de gratis stemmen (kokoro of piper).")
@@ -478,7 +549,8 @@ def cmd_voice(args) -> int:
     if args.text:
         args.test = True
     if args.compare:
-        return _compare_voices(cfg, provider, args.text)
+        modellen = [m.strip() for m in (args.models or "").split(",") if m.strip()]
+        return _compare_voices(cfg, args.provider or provider, args.text, modellen)
 
     if args.download or args.test:
         if module is None:
@@ -593,6 +665,11 @@ def main() -> int:
     voice.add_argument("--test", action="store_true", help="een proefzin inspreken")
     voice.add_argument("--compare", action="store_true",
                        help="dezelfde zin in elke voorgestelde Engelse stem inspreken")
+    voice.add_argument("--provider", choices=["kokoro", "piper", "elevenlabs"],
+                       help="bij --compare: welke stemmen (standaard: die in gebruik)")
+    voice.add_argument("--models", default="",
+                       help="bij --compare met elevenlabs: modellen, met komma's, "
+                            "bv. eleven_v4,eleven_multilingual_v2")
     voice.add_argument("text", nargs="?", help="eigen zin om in te spreken")
     voice.set_defaults(func=cmd_voice)
 

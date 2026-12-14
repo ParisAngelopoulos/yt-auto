@@ -273,6 +273,10 @@ def shorts_config(cfg: Config) -> Config:
         # Een bewegend eerste beeld: alleen waar het aan staat.
         "opening_clip": bool(shorts.get("opening_clip", raw["video"].get("opening_clip", False))),
     })
+    # Een andere stem voor alleen de Shorts, bijvoorbeeld ElevenLabs:
+    # shorts.tts gaat voor wat er onder tts staat.
+    if isinstance(shorts.get("tts"), dict):
+        raw["tts"] = {**raw["tts"], **shorts["tts"]}
     return Config(raw=raw, curriculum=cfg.curriculum, secrets=cfg.secrets)
 
 

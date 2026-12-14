@@ -15,17 +15,22 @@ run-name: "${{ github.event_name == 'schedule' && 'Uurcontrole dagplanning' || f
 # Run workflow. Uitzetten: zet een # voor de cron-regel.
 #
 # Kies "controle" om alleen het YouTube-token te testen: welk kanaal, welke
-# rechten, en of weergaven en kijkduur binnenkomen. Er wordt niets gemaakt,
+# rechten, en of weergaven en kijkduur binnenkomen; staat er een
+# ElevenLabs-sleutel, dan ook het tegoed daar. Er wordt niets gemaakt,
 # geüpload of teruggeschreven.
+#
+# Kies "stemproef" om hetzelfde stukje verhaal in een paar ElevenLabs-stemmen
+# te horen (kost ongeveer 3.000 tekens tegoed). De mp3's staan daarna onder de
+# downloads van de run. Er wordt verder niets gemaakt of teruggeschreven.
 on:
   schedule:
     - cron: "17 * * * *"  # elk uur; GitHub start ze vaak laat of slaat er een over
   workflow_dispatch:
     inputs:
       soort:
-        description: "Wat maken: een lange video, een Short, wat de dagplanning nu nodig heeft, of alleen het YouTube-token controleren"
+        description: "Wat maken: een lange video, een Short, wat de dagplanning nu nodig heeft, alleen de sleutels controleren, of ElevenLabs-stemmen vergelijken"
         type: choice
-        options: [video, short, dagplanning, controle]
+        options: [video, short, dagplanning, controle, stemproef]
         default: video
       publish:
         description: "Ook echt uploaden naar YouTube"
@@ -112,10 +117,50 @@ jobs:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
           ytauto check
           echo
           ytauto stats --top 5
+
+  # Hetzelfde stukje verhaal in elke voorgestelde ElevenLabs-stem, met twee
+  # modellen. Kost ongeveer 3.000 tekens tegoed; maakt verder niets en
+  # schrijft niets terug. De mp3's staan onder de downloads van de run.
+  stemproef:
+    needs: plan
+    if: needs.plan.outputs.soort == 'stemproef'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Afhankelijkheden installeren
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Stemmen inspreken
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: ytauto voice --compare --provider elevenlabs --models eleven_v4,eleven_multilingual_v2
+
+      - name: Stemmen bewaren als download
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stemproef
+          path: out/stemmen/*.mp3
+          retention-days: 14
+          if-no-files-found: warn
 
   produce:
     needs: plan

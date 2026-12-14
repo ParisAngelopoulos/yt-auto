@@ -41,6 +41,9 @@ shorts:
   opening_clip: true            # het eerste beeld beweegt echt (zie 'clips' hieronder)
   # motion en grain volgen 'video' hierboven; zet ze hier om alleen de
   # Shorts anders te laten doen, bijvoorbeeld:  motion: false
+  # Zo ook de stem (zie 'STEM' hieronder). Alleen de Shorts met ElevenLabs:
+  #   tts:
+  #     provider: elevenlabs
 
 # ------------------------------------------------------------
 #  SOORTEN
@@ -100,14 +103,21 @@ clips:
 
 # ------------------------------------------------------------
 #  STEM
+#  kokoro     gratis en lokaal; de standaard.
 #  piper      gratis en lokaal. Het stemmodel wordt de eerste
 #             keer opgehaald (ongeveer 60 MB) en werkt daarna
 #             zonder internet. Hiermee kun je publiceren.
-#  elevenlabs klinkt natuurlijker, maar kost geld en heeft een
-#             sleutel nodig. Zonder sleutel wordt het piper.
+#  elevenlabs klinkt natuurlijker, maar kost tegoed: 1 per teken
+#             bij eleven_v4 en eleven_multilingual_v2. Een lange
+#             video is ~7.300 tekens, een Short ~800. Alleen met
+#             de sleutel ELEVENLABS_API_KEY; zonder sleutel, bij te
+#             weinig tegoed of als ElevenLabs uitvalt, spreekt
+#             Kokoro de hele aflevering in. Alleen voor de Shorts:
+#             zie shorts.tts hierboven.
 #  offline    espeak-robotstem, alleen om timing te testen.
 #
-#  Andere stemmen beluisteren: rhasspy.github.io/piper-samples
+#  ElevenLabs-stemmen naast elkaar horen: workflow-soort
+#  'stemproef', of: ytauto voice --compare --provider elevenlabs
 # ------------------------------------------------------------
 tts:
   provider: kokoro              # kokoro | piper | elevenlabs | offline
@@ -115,11 +125,11 @@ tts:
                                 # Alleen voor kokoro; 'ytauto voice' toont de keuzes
   voice_model: en_GB-alan-medium     # alleen voor piper (reserve)
   voice_id: "onwK4e9ZLuTAKqWW03F9"   # alleen voor elevenlabs ('Daniel')
-  model_id: "eleven_multilingual_v2"
+  model_id: "eleven_multilingual_v2" # of eleven_v4: nieuwer, maar zonder style en speed
   stability: 0.60               # hoger: een verteller hoort niet te schommelen
   similarity_boost: 0.80
-  style: 0.20                   # laag: ingehouden, niet theatraal
-  speed: 0.94                   # rustig voorleestempo (geldt voor beide stemmen)
+  style: 0.20                   # laag: ingehouden, niet theatraal (niet bij eleven_v4)
+  speed: 0.94                   # rustig voorleestempo (niet bij eleven_v4)
   enhance: true                 # nabewerking van de stem: gelijkmatiger, zonder scherpe s-klanken
                                 # uitspraak van namen: config/pronunciation.yaml
 
