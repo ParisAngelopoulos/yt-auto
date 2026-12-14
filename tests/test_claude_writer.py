@@ -266,6 +266,80 @@ def test_een_afgekapt_antwoord_geeft_een_leesbare_fout(monkeypatch, kids_cfg):
         claude_writer.write_blueprint(kids_cfg)
 
 
+def test_een_weggevallen_verbinding_wordt_opnieuw_geprobeerd(monkeypatch, story_cfg):
+    """Een stream die halverwege afbreekt, mag geen Short van de verteller kosten."""
+    import anthropic
+
+    @dataclass
+    class Blok:
+        type: str
+        text: str
+
+    class Antwoord:
+        content = [Blok("text", json.dumps(short_van_claude()))]
+        stop_reason = "end_turn"
+        stop_details = None
+
+        class usage:
+            input_tokens = 2000
+            output_tokens = 900
+
+    pogingen = []
+
+    class Stream:
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+
+        def get_final_message(self):
+            if len(pogingen) == 1:
+                raise anthropic.APIConnectionError(
+                    message="Connection to api.anthropic.com failed: incomplete chunked read",
+                    request=None)
+            return Antwoord()
+
+    class Messages:
+        def stream(self, **kwargs):
+            pogingen.append(kwargs)
+            return Stream()
+
+    class NepClient:
+        def __init__(self, api_key=None, **_): self.messages = Messages()
+
+    pauzes = []
+    monkeypatch.setattr("anthropic.Anthropic", NepClient)
+    monkeypatch.setattr(claude_writer, "_pauze", pauzes.append)
+    story_cfg.secrets.anthropic_api_key = "test-sleutel"
+
+    bp = claude_writer.write_short(story_cfg)
+    assert bp.source == "claude" and len(pogingen) == 2 and pauzes == [20]
+
+
+def test_drie_keer_geen_verbinding_geeft_het_op(monkeypatch, story_cfg):
+    import anthropic
+
+    class Stream:
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+
+        def get_final_message(self):
+            raise anthropic.APIConnectionError(message="Connection error.", request=None)
+
+    class Messages:
+        def stream(self, **kwargs): return Stream()
+
+    class NepClient:
+        def __init__(self, api_key=None, **_): self.messages = Messages()
+
+    pauzes = []
+    monkeypatch.setattr("anthropic.Anthropic", NepClient)
+    monkeypatch.setattr(claude_writer, "_pauze", pauzes.append)
+    story_cfg.secrets.anthropic_api_key = "test-sleutel"
+
+    with pytest.raises(anthropic.APIConnectionError):
+        claude_writer.write_short(story_cfg)
+    assert pauzes == [20, 40]          # drie pogingen, twee pauzes
+
+
 def test_dit_kanaal_schrijft_met_meer_denkwerk(monkeypatch):
     """Sinds 14-12-2026 schrijft Claude met effort high (Paris koos ervoor)."""
     cfg = load_config()
