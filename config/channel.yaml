@@ -245,6 +245,12 @@ kanaal:
   # Een eigen banner: 16:9, minstens 2048x1152 (beter 2560x1440), hooguit
   # 6 MB. Leeg = de huidige blijft staan.
   banner: ""
+  # Wat er op een nieuwe banner staat. Voorstellen maken: workflow-soort
+  # 'kanaalbeeld' (of: ytauto kanaalbeeld); een paar cent per voorstel.
+  banner_text:
+    name: Lumparty
+    kinds: [Folk Tales, True Mysteries, Strange but True]
+    line: new stories every day
   # Omschrijving per afspeellijst (de titels uit publish.playlists).
   playlists:
     "Strange but True": >-

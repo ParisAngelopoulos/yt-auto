@@ -522,6 +522,14 @@ rij of afspeellijst weggehaald. Lokaal: `ytauto kanaal` en
 `ytauto kanaal --toepassen`. De naam, de handle en de profielfoto kan alleen
 YouTube Studio veranderen.
 
+**Een banner.** De soort **kanaalbeeld** schildert vier voorstellen met
+hetzelfde model als de beelden in de video's: een landschap met de naam en de
+soorten erop (`kanaal` → `banner_text`), zo geplaatst dat de tekst op een tv,
+een computer en een telefoon te lezen is. Kost een paar cent. Op een andere tak
+dan main komen ze in `assets/kanaal/`, met per voorstel ook hoe een computer en
+een telefoon hem laten zien (`strook-N.jpg`). Zet de gekozen banner bij
+`kanaal` → `banner`; **kanaal-bijwerken** zet hem dan op YouTube.
+
 **Hoeveel kun je uploaden?** Google geeft je 10.000 eenheden per dag en een
 upload kost er 1.600. Dat zijn zes video's per dag — ruim boven de drie per
 week waar de pipeline op staat.
@@ -763,6 +771,7 @@ ytauto voice       # de gratis stem bekijken, ophalen en testen
 ytauto beeldproef  # de beelden van de laatste aflevering met twee modellen naast elkaar
 ytauto scriptproef # alleen scripts laten schrijven, om ze te lezen voor ze live gaan
 ytauto kanaal     # de kanaalpagina bekijken; --toepassen zet channel.yaml erop
+ytauto kanaalbeeld # bannervoorstellen schilderen voor de kanaalpagina
 ytauto check       # wie er schrijft, wie er inspreekt, en wat het kost
 ```
 

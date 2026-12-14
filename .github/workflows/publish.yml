@@ -34,15 +34,20 @@ run-name: "${{ github.event_name == 'schedule' && 'Uurcontrole dagplanning' || f
 # trefwoorden, banner, trailer, de rijen op de startpagina en de
 # afspeellijsten, en wat er zou veranderen volgens 'kanaal' in channel.yaml.
 # Alleen lezen. "kanaal-bijwerken" voert die veranderingen ook door.
+#
+# Kies "kanaalbeeld" voor vier bannervoorstellen: geschilderde landschappen
+# met de naam en de soorten erop (een paar cent bij fal). Op een andere tak
+# dan main komen ze in die tak te staan, in assets/kanaal/; altijd ook onder
+# de downloads van de run. Er gaat niets naar YouTube.
 on:
   schedule:
     - cron: "17 * * * *"  # elk uur; GitHub start ze vaak laat of slaat er een over
   workflow_dispatch:
     inputs:
       soort:
-        description: "Wat maken: een lange video, een Short, wat de dagplanning nu nodig heeft, alleen de sleutels controleren, ElevenLabs-stemmen vergelijken, alleen scripts lezen, of de kanaalpagina bekijken of bijwerken"
+        description: "Wat maken: een lange video, een Short, wat de dagplanning nu nodig heeft, alleen de sleutels controleren, ElevenLabs-stemmen vergelijken, alleen scripts lezen, de kanaalpagina bekijken of bijwerken, of bannervoorstellen maken"
         type: choice
-        options: [video, short, dagplanning, controle, stemproef, scriptproef, kanaal, kanaal-bijwerken]
+        options: [video, short, dagplanning, controle, stemproef, scriptproef, kanaal, kanaal-bijwerken, kanaalbeeld]
         default: video
       publish:
         description: "Ook echt uploaden naar YouTube"
@@ -175,6 +180,52 @@ jobs:
           else
             ytauto kanaal
           fi
+
+  # Bannervoorstellen schilderen. Zet ze in de tak om te bekijken; naar
+  # YouTube gaat er niets (dat doet kanaal-bijwerken, met kanaal -> banner).
+  kanaalbeeld:
+    needs: plan
+    if: needs.plan.outputs.soort == 'kanaalbeeld'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write        # alleen om de voorstellen in een andere tak dan main te zetten
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Afhankelijkheden installeren
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Bannervoorstellen schilderen
+        env:
+          FAL_KEY: ${{ secrets.FAL_KEY }}
+        run: ytauto kanaalbeeld --aantal 4
+
+      - name: Voorstellen in de tak zetten
+        if: github.ref_name != 'main'
+        run: |
+          git config user.name "yt-auto"
+          git config user.email "actions@github.com"
+          git add assets/kanaal
+          git diff --staged --quiet || git commit -m "Bannervoorstellen [skip ci]"
+          git push
+
+      - name: Voorstellen bij de downloads
+        uses: actions/upload-artifact@v4
+        with:
+          name: kanaalbeeld
+          path: assets/kanaal/*.jpg
+          retention-days: 14
+          if-no-files-found: warn
 
   # Hetzelfde stukje verhaal in elke voorgestelde ElevenLabs-stem, met twee
   # modellen. Kost ongeveer 1.300 credits; maakt verder niets en

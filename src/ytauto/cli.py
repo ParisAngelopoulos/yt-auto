@@ -18,6 +18,7 @@
     ytauto beeldproef dezelfde beelden met twee modellen naast elkaar
     ytauto scriptproef alleen scripts laten schrijven, om ze te lezen
     ytauto kanaal     de kanaalpagina op YouTube bekijken en bijwerken
+    ytauto kanaalbeeld bannervoorstellen voor de kanaalpagina schilderen
     ytauto check      controleer de sleutels en de omgeving
 """
 
@@ -205,6 +206,28 @@ def cmd_kanaal(args) -> int:
         return 0
     print()
     return 1 if pas_toe(wijzigingen) else 0
+
+
+def cmd_kanaalbeeld(args) -> int:
+    """Schildert bannervoorstellen voor de kanaalpagina, met de naam erop."""
+    from .config import ROOT
+    from .render import illustrate
+    from .render.banner import voorstellen
+
+    cfg = load_config()
+    if not illustrate.available(cfg):
+        print("  Geen FAL_KEY: er kunnen geen landschappen geschilderd worden.")
+        return 1
+    tekst = (cfg.raw.get("kanaal") or {}).get("banner_text") or {}
+    naam = str(tekst.get("name") or cfg.channel["name"])
+    soorten = [str(s) for s in (tekst.get("kinds") or [])]
+    regel = str(tekst.get("line") or "")
+    gemaakt = voorstellen(cfg, naam, soorten, regel, args.aantal,
+                          ROOT / "assets" / "kanaal", ROOT / "out" / "kanaal-cache")
+    print(f"  {len(gemaakt)} voorstellen in assets/kanaal/. Kies er een en zet die "
+          "bij kanaal -> banner in channel.yaml; workflow-soort kanaal-bijwerken zet "
+          "hem op YouTube.")
+    return 0
 
 
 def cmd_descent(args) -> int:
@@ -740,6 +763,11 @@ def main() -> int:
     kanaal.add_argument("--toepassen", action="store_true",
                         help="zet wat onder 'kanaal' in channel.yaml staat op YouTube")
     kanaal.set_defaults(func=cmd_kanaal)
+
+    kanaalbeeld = subparsers.add_parser(
+        "kanaalbeeld", help="bannervoorstellen voor de kanaalpagina schilderen")
+    kanaalbeeld.add_argument("--aantal", type=int, default=4, help="hoeveel voorstellen")
+    kanaalbeeld.set_defaults(func=cmd_kanaalbeeld)
 
     subparsers.add_parser("status", help="wat is er gemaakt").set_defaults(func=cmd_status)
     subparsers.add_parser("check", help="controleer sleutels en omgeving").set_defaults(func=cmd_check)

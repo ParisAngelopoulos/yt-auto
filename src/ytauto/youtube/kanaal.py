@@ -315,7 +315,9 @@ def plan(youtube, stand: dict, wens: dict, root: Path,
         lichaam = {"id": stand["id"], "brandingSettings": {"channel": dict(nieuw)}}
         wijzigingen.append(Wijziging(
             "kanaalinstellingen", _instellingen_regels(oud, nieuw),
-            lambda: youtube.channels().update(part="brandingSettings", body=lichaam).execute()))
+            lambda: _nog_eens_bij_unexpected_part(
+                lambda: youtube.channels().update(part="brandingSettings",
+                                                  body=lichaam).execute())))
     if wens["trailer"] and wens["trailer"] != oud.get("unsubscribedTrailer"):
         met_trailer = {**nieuw, "unsubscribedTrailer": wens["trailer"]}
         lichaam_trailer = {"id": stand["id"], "brandingSettings": {"channel": met_trailer}}
@@ -393,6 +395,18 @@ def plan(youtube, stand: dict, wens: dict, root: Path,
                            "komt in plaats van de huidige"],
                 lambda: zet_banner(youtube, pad)))
     return wijzigingen, notities
+
+
+def _nog_eens_bij_unexpected_part(verzoek: Callable[[], object]) -> object:
+    """Op 14-12-2026 gaf YouTube bij het eerste keer zetten van de taal een 400
+    'unexpectedPart' over 'snippet', die er niet in zat; hetzelfde verzoek
+    lukte meteen daarna wel. Daarom bij precies die fout één keer opnieuw."""
+    try:
+        return verzoek()
+    except Exception as exc:                                    # noqa: BLE001
+        if "unexpectedpart" not in str(exc).lower():
+            raise
+        return verzoek()
 
 
 def _statussen(youtube, ids: list[str]) -> dict[str, dict]:

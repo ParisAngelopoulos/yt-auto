@@ -335,3 +335,34 @@ def test_een_nieuwe_afspeellijst_krijgt_meteen_zijn_omschrijving(monkeypatch):
     snippet = [v for b, m, v in youtube.geschreven() if b == "playlists"][0]["body"]["snippet"]
     assert snippet["title"] == "Mysteries in a Minute"
     assert snippet["description"].startswith("Real mysteries")
+
+
+def test_de_vreemde_400_van_youtube_krijgt_een_tweede_kans():
+    pogingen = []
+
+    def update(**vraag):
+        pogingen.append(vraag["part"])
+        if len(pogingen) == 1:
+            return RuntimeError("<HttpError 400 returned \"'snippet'\". Details: "
+                                "\"[{'reason': 'unexpectedPart'}]\">")
+        return {}
+
+    youtube = NepYouTube({("channels", "update"): update})
+    wens = kanaal.gewenst(_cfg(description="Old tales."))
+    wijzigingen, _ = kanaal.plan(youtube, _stand(), wens, Path("."))
+    assert kanaal.pas_toe(wijzigingen) == 0
+    assert pogingen == ["brandingSettings", "brandingSettings"]
+
+
+def test_een_andere_fout_wordt_niet_herhaald():
+    pogingen = []
+
+    def update(**vraag):
+        pogingen.append(1)
+        return RuntimeError("quotaExceeded")
+
+    youtube = NepYouTube({("channels", "update"): update})
+    wens = kanaal.gewenst(_cfg(description="Old tales."))
+    wijzigingen, _ = kanaal.plan(youtube, _stand(), wens, Path("."))
+    assert kanaal.pas_toe(wijzigingen) == 1
+    assert pogingen == [1]
