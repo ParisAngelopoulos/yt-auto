@@ -19,7 +19,8 @@ def _rij(genre, views, short=True, dagen=4, titel=None):
 
 def test_zonder_cijfers_gelden_de_ingestelde_gewichten():
     cfg = load_config()
-    assert genres.weights(cfg, "short", []) == {"folklore": 1.0, "mystery": 1.0, "facts": 1.0}
+    # Feitjes staan op 2 sinds ze veruit het best liepen (14-12-2026).
+    assert genres.weights(cfg, "short", []) == {"folklore": 1.0, "mystery": 1.0, "facts": 2.0}
     assert "facts" not in genres.weights(cfg, "video", [])
 
 
@@ -31,7 +32,7 @@ def test_een_soort_die_beter_loopt_komt_vaker_maar_niet_onbeperkt():
     w = genres.weights(cfg, "short", rijen, now=NU)
     assert w["mystery"] > w["folklore"]
     assert w["mystery"] <= genres.MAX_FACTOR and w["folklore"] >= genres.MIN_FACTOR
-    assert w["facts"] == 1.0
+    assert w["facts"] == 2.0            # het ingestelde gewicht, nog zonder cijfers
 
 
 def test_twee_shorts_van_dezelfde_soort_achter_elkaar_worden_vermeden():

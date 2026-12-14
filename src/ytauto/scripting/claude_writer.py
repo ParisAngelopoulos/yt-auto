@@ -15,7 +15,7 @@ from ..config import ROOT, Config
 from ..render.objects import available_shapes
 from ..render.silhouettes import available_silhouettes
 from ..render.story_scene import available_settings, available_times, available_weather
-from .genres import ATTENTION, genre_prompt
+from .genres import attention, genre_prompt
 from .blueprint import (LESSON_KINDS, MODES, PACES, SHORT_MODES, SHOTS, STORY_MODES, Blueprint,
                         BlueprintError, validate)
 
@@ -682,7 +682,11 @@ betekenis in een levende cultuur laat je staan.
 nieuwsgierig maakt dan de naam van het verhaal ("The Horse That Rang the Bell
 of Justice" in plaats van "The Bell of Atri"). Waar, geen clickbait, geen
 hoofdletters door elkaar, geen hashtags. De titel maakt nieuwsgierig naar de
-clou, maar verklapt hem niet.
+clou, maar verklapt hem niet. Op dit kanaal liepen titels met een tegenstelling
+of een verrassende bewering het best ("The City That Tried to Cure Dancing With
+Music", "Every Window Is Named After a Viking Wind-Eye"); titels die alleen
+zeggen waar het over gaat ("The Bell of Atri", "The Empty Schooner at Cape
+Hatteras") liepen het slechtst.
 `description` is twee of drie zinnen over het verhaal; noem daarin de naam
 van het verhaal en waar het vandaan komt, en wie het opschreef als dat bekend is.
 {REACTIEVRAAG}
@@ -762,10 +766,11 @@ ouder. Geen links, geen oproepen tot actie.
 
 
 def build_user_prompt(already_made: list[str], hint: str | None = None,
-                      feedback: str = "", story: bool = False) -> str:
+                      feedback: str = "", story: bool = False,
+                      genre: str = "folklore") -> str:
     lines = ["Bedenk en schrijf de volgende aflevering."]
     if story:
-        lines.append(ATTENTION)
+        lines.append(attention(genre))
     if feedback:
         lines.append(feedback)
     if hint:
@@ -799,7 +804,7 @@ def write_blueprint(
     vorm = cfg.channel.get("format", "kids")
     data, model, usage = _ask(cfg, build_system_prompt(cfg, genre),
                               build_user_prompt(already_made or [], hint, feedback,
-                                                story=vorm == "folklore"),
+                                                story=vorm == "folklore", genre=genre),
                               output_schema(vorm))
     data["source"] = "claude"
     data["format"] = vorm
@@ -918,7 +923,8 @@ def write_short(
     from .local_writer import MAX_BRIGHTNESS_STEP, make_key, smooth_times
 
     data, model, usage = _ask(cfg, build_short_prompt(cfg) + genre_prompt(genre),
-                              build_user_prompt(already_made or [], hint, feedback, story=True),
+                              build_user_prompt(already_made or [], hint, feedback, story=True,
+                                                genre=genre),
                               story_schema(short=True))
     data["source"] = "claude"
     data["genre"] = genre
