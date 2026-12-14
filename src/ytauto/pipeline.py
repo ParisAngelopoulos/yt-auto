@@ -372,6 +372,15 @@ def cartoon_config(staand: Config) -> Config:
     raw["clips"] = {**(raw.get("clips") or {}),
                     "prompt": " ".join(str(stijl["clip_prompt"]).split()),
                     "max_seconds_per_short": float(stijl["max_clip_seconds"])}
+    # make_video past shorts_config nog een keer toe; die neemt deze waarden
+    # uit `shorts` over, dus daar moeten ze ook staan (de proef-Short van
+    # 14-12 kreeg zo stukjes van 20 tekens in plaats van 14).
+    raw.setdefault("shorts", {}).update({
+        "caption_chars": int(stijl["caption_chars"]),
+        "grain": False,
+        "motion": True,
+        "opening_clip": True,
+    })
     return Config(raw=raw, curriculum=staand.curriculum, secrets=staand.secrets)
 
 

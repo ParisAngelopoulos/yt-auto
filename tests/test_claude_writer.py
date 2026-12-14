@@ -1039,6 +1039,12 @@ def test_de_cartoon_config(story_cfg):
     assert cartoon.raw["clips"]["max_seconds_per_short"] * 0.094 < 5
     # De gewone Short-config blijft zoals hij was.
     assert not staand.video.get("all_clips")
+    # make_video past shorts_config nog een keer toe: dat verandert niets.
+    nog_eens = shorts_config(cartoon)
+    for sleutel in ("caption_chars", "caption_words", "caption_size", "caption_y",
+                    "grain", "motion", "opening_clip", "all_clips"):
+        assert nog_eens.video[sleutel] == cartoon.video[sleutel], sleutel
+    assert nog_eens.video["caption_chars"] == CARTOON["caption_chars"]
     # Wat in channel.yaml onder proef_stijl staat, gaat voor.
     staand.raw["shorts"]["proef_stijl"] = {"aan": True, "max_clip_seconds": 20,
                                            "caption_words": 1}
