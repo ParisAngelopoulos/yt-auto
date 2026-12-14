@@ -1,5 +1,7 @@
 """Spraak: welke stem er gekozen wordt, en de cache."""
 
+from dataclasses import replace
+
 import pytest
 
 from ytauto.config import load_config
@@ -37,9 +39,24 @@ def zonder_kokoro(monkeypatch):
 
 
 def test_kokoro_is_de_standaardstem(met_kokoro):
+    """Zonder keuze in channel.yaml spreekt de gratis stem in."""
     cfg = load_config()
-    assert cfg.tts["provider"] == "kokoro"
+    zonder_keuze = {k: v for k, v in cfg.tts.items() if k != "provider"}
+    cfg = replace(cfg, raw={**cfg.raw, "tts": zonder_keuze})
     assert effective_provider(cfg) == "kokoro"
+
+
+def test_dit_kanaal_spreekt_in_met_elevenlabs(met_kokoro):
+    """Gekozen na de stemproef van 14-12-2026: George met eleven_v4. Zonder
+    sleutel wordt het Kokoro, nooit de robotstem."""
+    cfg = load_config()
+    assert cfg.tts["provider"] == "elevenlabs"
+    assert cfg.tts["voice_id"] == "JBFqnCBsd6RMkjVDRZzb"
+    assert cfg.tts["model_id"] == "eleven_v4"
+    cfg.secrets.elevenlabs_api_key = ""
+    assert effective_provider(cfg) == "kokoro"
+    cfg.secrets.elevenlabs_api_key = "sk_test"
+    assert effective_provider(cfg) == "elevenlabs"
 
 
 def test_zonder_sleutel_valt_hij_terug_op_de_gratis_stem(met_kokoro):

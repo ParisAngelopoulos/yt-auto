@@ -68,6 +68,11 @@ SUGGESTED = {
 # hoeveel zinnen echt ingesproken werden (niet uit de cache).
 USAGE = {"credits": 0, "requests": 0}
 
+# Modellen die in dit proces een instelling weigerden (taal, stijl, tempo of
+# de zinnen eromheen) en het kale verzoek wel aannamen. Die krijgen meteen
+# het kale verzoek, zonder eerst een geweigerde poging per zin.
+PLAIN_ONLY: set[str] = set()
+
 # Wat een foutstatus van ElevenLabs betekent, in gewone woorden.
 MESSAGES = {
     "quota_exceeded": "het ElevenLabs-tegoed van deze maand is op",
@@ -203,7 +208,9 @@ def speak(cfg: Config, text: str, out_path: Path, previous_text: str = "",
     url = SPEECH_URL.format(voice_id=stem)
 
     laatste = ""
-    eenvoudig = False
+    eenvoudig = payload["model_id"] in PLAIN_ONLY
+    if eenvoudig:
+        payload = _plain(payload)
     for poging in range(MAX_ATTEMPTS):
         try:
             response = requests.post(url, json=payload, headers=headers,
@@ -214,7 +221,14 @@ def speak(cfg: Config, text: str, out_path: Path, previous_text: str = "",
             continue
 
         if response.status_code == 200:
-            return _store(response, text, out_path, payload["model_id"])
+            model = payload["model_id"]
+            if eenvoudig and model not in PLAIN_ONLY:
+                # Eén keer zeggen, anders merkt niemand dat de zinnen
+                # eromheen niet meer meegaan.
+                PLAIN_ONLY.add(model)
+                print(f"  ElevenLabs weigerde een instelling voor {model} ({laatste}); "
+                      "verder zonder taal, stijl, tempo en de zinnen eromheen.")
+            return _store(response, text, out_path, model)
 
         status, bericht = _detail(response)
         if response.status_code in (400, 422) and not eenvoudig and status not in MESSAGES:

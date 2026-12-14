@@ -132,7 +132,9 @@ schrijft de ingebouwde verteller het verhaal en merk je er niets van.
 
 ### De stem
 
-`tts.provider` staat op `kokoro`. [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M)
+Dit kanaal spreekt sinds 14-12-2026 in met ElevenLabs (zie
+[De betaalde stem](#de-betaalde-stem-elevenlabs)); Kokoro is de gratis stem en
+neemt het over als ElevenLabs niet kan. [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M)
 is een klein, nieuw stemmodel dat op je eigen computer draait en natuurlijk
 klinkt: geen sleutel, geen tegoed, geen limiet op het aantal tekens. Ook bij
 een video en twee Shorts per dag kost het niets. Het model valt onder de
@@ -210,7 +212,9 @@ Wat yt-auto ermee doet:
 De stem kies je met `tts.voice_id`, het model met `tts.model_id`.
 `eleven_multilingual_v2` is het stabielst bij lange teksten en luistert ook naar
 `style` en `speed`; `eleven_v4` is nieuwer, maar kent alleen `stability` en
-`similarity_boost`. Beluister eerst de voorgestelde stemmen:
+`similarity_boost`, dus ook geen tempo per zin. Dit kanaal gebruikt George
+(`JBFqnCBsd6RMkjVDRZzb`) met `eleven_v4`, gekozen na de stemproef van
+14-12-2026. Beluister eerst de voorgestelde stemmen:
 
 ```bash
 ytauto voice --compare --provider elevenlabs
@@ -218,7 +222,7 @@ ytauto voice --compare --provider elevenlabs --models eleven_v4,eleven_multiling
 ```
 
 In GitHub doet de workflow hetzelfde met `soort: stemproef`; de mp3's staan
-daarna als artefact *stemproef* bij de run. Dat kost ongeveer 3.000 credits.
+daarna als artefact *stemproef* bij de run. Dat kost ongeveer 1.300 credits.
 
 ### Wat kost dan nog wel iets
 
@@ -379,19 +383,20 @@ De bolletjes rechtsboven in de pagina zeggen wat er aan de hand is:
 | ✓ | getest en werkend |
 | ✗ | getest, werkt niet — de reden staat bij het veld |
 
-**ElevenLabs-verbruik:** één teken tekst kost één credit (bij `eleven_v4` en
-`eleven_multilingual_v2`). Een lange video van dit kanaal is 7.000 à 7.500
-tekens, een Short ongeveer 800. Bij een video en twee Shorts per dag:
+**ElevenLabs-verbruik:** bij `eleven_v4` en `eleven_multilingual_v2` kost een
+teken ongeveer een halve credit (gemeten met de stemproef van 14-12-2026); de
+zinnen ervoor en erna die yt-auto meestuurt, tellen niet mee. Een lange video
+van dit kanaal is 7.000 à 7.500 tekens, een Short ongeveer 800. Bij een video
+en twee Shorts per dag:
 
 | Wat | Credits per maand | Abonnement (prijzen december 2026) |
 |---|---|---|
-| alles | ± 265.000 | Pro, $99 per maand (600.000) |
-| alleen de Shorts | ± 47.000 | Creator, $22 per maand (121.000) |
+| alles | ± 130.000 | Pro, $99 per maand (600.000); Creator (121.000) is net te krap |
+| alleen de Shorts | ± 23.000 | Starter, $6 per maand (30.000) |
 
 Het gratis abonnement mag niet voor een kanaal dat geld verdient en wordt
-vanaf servers zoals die van GitHub vaak geblokkeerd. Starter ($6, 30.000) is
-te klein voor elke dag. Niet gebruikte credits schuiven door naar de volgende
-maand, tot twee keer het maandtegoed.
+vanaf servers zoals die van GitHub vaak geblokkeerd. Niet gebruikte credits
+schuiven door naar de volgende maand, tot twee keer het maandtegoed.
 
 De pipeline cachet elke ingesproken zin. Dezelfde video opnieuw renderen kost
 niets extra aan spraak.

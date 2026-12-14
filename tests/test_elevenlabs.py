@@ -56,6 +56,7 @@ def _geen_wachten(monkeypatch):
     monkeypatch.setattr(elevenlabs.time, "sleep", lambda s: None)
     monkeypatch.setitem(elevenlabs.USAGE, "credits", 0)
     monkeypatch.setitem(elevenlabs.USAGE, "requests", 0)
+    monkeypatch.setattr(elevenlabs, "PLAIN_ONLY", set())
 
 
 # ---------------------------------------------------------------------------
@@ -198,6 +199,36 @@ def test_onbekende_instelling_probeert_het_een_keer_eenvoudiger(tmp_path, monkey
     assert "speed" in verstuurd[0]["voice_settings"]
     assert verstuurd[1] == {"text": "Zin.", "model_id": "eleven_multilingual_v2",
                             "voice_settings": {"stability": 0.6, "similarity_boost": 0.8}}
+
+
+def test_een_geweigerde_instelling_staat_een_keer_in_het_logboek(tmp_path, monkeypatch, capsys):
+    """Weigert het model de volledige opdracht, dan krijgen de volgende zinnen
+    meteen de kale: geen geweigerde poging per zin, en één regel uitleg."""
+    verstuurd = []
+
+    def post(url, json, headers, params, timeout):
+        verstuurd.append(json)
+        if "previous_text" in json:
+            return Antwoord(422, {"detail": [{"msg": "previous_text is not allowed"}]})
+        return _goed(json["text"])
+
+    monkeypatch.setattr(elevenlabs.requests, "post", post)
+    elevenlabs.speak(_cfg(), "Een.", tmp_path / "a.mp3", "Ervoor.", "Twee.")
+    elevenlabs.speak(_cfg(), "Twee.", tmp_path / "b.mp3", "Een.", "Drie.")
+
+    assert len(verstuurd) == 3
+    assert "previous_text" not in verstuurd[2] and "language_code" not in verstuurd[2]
+    uitvoer = capsys.readouterr().out
+    assert uitvoer.count("ElevenLabs weigerde een instelling voor eleven_v4") == 1
+    assert "previous_text is not allowed" in uitvoer
+
+
+def test_mislukt_ook_het_kale_verzoek_dan_wordt_niets_onthouden(tmp_path, monkeypatch):
+    monkeypatch.setattr(elevenlabs.requests, "post", lambda *a, **k: Antwoord(
+        400, {"detail": {"status": "text_too_long", "message": "te lang"}}))
+    with pytest.raises(elevenlabs.ElevenLabsError, match="te lang"):
+        elevenlabs.speak(_cfg(), "Zin.", tmp_path / "a.mp3")
+    assert elevenlabs.PLAIN_ONLY == set()
 
 
 def test_drukte_wacht_en_probeert_opnieuw(tmp_path, monkeypatch):

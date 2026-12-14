@@ -103,12 +103,14 @@ clips:
 
 # ------------------------------------------------------------
 #  STEM
-#  kokoro     gratis en lokaal; de standaard.
+#  kokoro     gratis en lokaal; de standaard, en de terugval
+#             als ElevenLabs niet kan.
 #  piper      gratis en lokaal. Het stemmodel wordt de eerste
 #             keer opgehaald (ongeveer 60 MB) en werkt daarna
 #             zonder internet. Hiermee kun je publiceren.
-#  elevenlabs klinkt natuurlijker, maar kost tegoed: 1 per teken
-#             bij eleven_v4 en eleven_multilingual_v2. Een lange
+#  elevenlabs klinkt natuurlijker, maar kost tegoed: ongeveer een
+#             halve credit per teken bij eleven_v4 en
+#             eleven_multilingual_v2 (gemeten 14-12-2026). Een lange
 #             video is ~7.300 tekens, een Short ~800. Alleen met
 #             de sleutel ELEVENLABS_API_KEY; zonder sleutel, bij te
 #             weinig tegoed of als ElevenLabs uitvalt, spreekt
@@ -120,12 +122,13 @@ clips:
 #  'stemproef', of: ytauto voice --compare --provider elevenlabs
 # ------------------------------------------------------------
 tts:
-  provider: kokoro              # kokoro | piper | elevenlabs | offline
+  provider: elevenlabs          # kokoro | piper | elevenlabs | offline
   kokoro_voice: bm_george       # Britse man, diep; gekozen na een stemproef (11-12-2026).
-                                # Alleen voor kokoro; 'ytauto voice' toont de keuzes
+                                # Voor kokoro, ook als terugval; 'ytauto voice' toont de keuzes
   voice_model: en_GB-alan-medium     # alleen voor piper (reserve)
-  voice_id: "onwK4e9ZLuTAKqWW03F9"   # alleen voor elevenlabs ('Daniel')
-  model_id: "eleven_multilingual_v2" # of eleven_v4: nieuwer, maar zonder style en speed
+  voice_id: "JBFqnCBsd6RMkjVDRZzb"   # alleen voor elevenlabs: 'George', gekozen na de stemproef (14-12-2026)
+  model_id: "eleven_v4"              # nieuwste model; kent alleen stability en similarity_boost
+                                     # (eleven_multilingual_v2 kent ook style en speed)
   stability: 0.60               # hoger: een verteller hoort niet te schommelen
   similarity_boost: 0.80
   style: 0.20                   # laag: ingehouden, niet theatraal (niet bij eleven_v4)
