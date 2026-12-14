@@ -1,5 +1,281 @@
 [
   {
+    "idea": "The Old English origins of 'lord' (hlaford, loaf-ward) and 'lady' (hlaefdige, loaf-kneader), and the servant called hlafaeta, loaf-eater",
+    "title": "Every Lord Was Once the Keeper of the Bread",
+    "description": "The English word 'lord' comes from Old English hlaford, the 'loaf-ward' or guardian of bread. 'Lady' comes from hlaefdige, the 'loaf-kneader'. The oldest Anglo-Saxon laws, those of King Aethelberht of Kent, call a dependent a hlafaeta, a 'loaf-eater'. Which would you rather have been: the keeper, the kneader or the eater?\n\n#Shorts",
+    "tags": [
+      "shorts",
+      "etymology",
+      "old english",
+      "anglo-saxon",
+      "word origins",
+      "lord and lady",
+      "history of english",
+      "language facts",
+      "bread"
+    ],
+    "lesson_kind": "facts",
+    "backdrop_top": "#0B1026",
+    "backdrop_bottom": "#2A2B52",
+    "items": [],
+    "beats": [
+      {
+        "mode": "hook",
+        "narration": "The word lord once meant nothing grander than bread-keeper.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "medium",
+        "focus": 1,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "open",
+        "narration": "In Anglo-Saxon England, the master of a hall was the hlaford, the loaf-ward.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "Hlaf meant loaf. Weard meant guardian, the same word as warden.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "close",
+        "focus": 1,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": "a close view of the lord's hands holding a round dark loaf, firelight from the hall doorway behind",
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "The lord kept the grain, and the bread came from his hand.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "Over centuries, hlaford wore down in the mouth to laverd, then lord.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "the lord seen from behind, walking away along a path through stubble fields toward the timber granary",
+        "chapter": null
+      },
+      {
+        "mode": "turn",
+        "narration": "The lady of the hall had a loaf-word too: hlaefdige.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "wide",
+        "focus": null,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "The dige part is kin to dough. She was the loaf-kneader.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "close",
+        "focus": 0,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": "a close view of the lady's floured hands pressing dough on a wooden board by the hearth",
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "Together they ran the hall, one guarding the bread, one making it.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "the lord handing a sack of grain to the lady beside the hearth, loaves cooling on a shelf",
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "And everyone else at the table had a name of their own.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "close",
+        "narration": "In the oldest English laws, a servant was a hlafaeta: a loaf-eater.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "medium",
+        "focus": 2,
+        "pace": "slow",
+        "pause": "long",
+        "picture": "a young farmhand in a plain undyed wool tunic biting into a hunk of bread at the long table, the lord and the lady watching from the end",
+        "chapter": null
+      }
+    ],
+    "source": "claude",
+    "key": "every-lord-was-once-the-keeper-of-the-bread-short",
+    "format": "folklore",
+    "shorts": true,
+    "scenes": [
+      {
+        "setting": "village",
+        "time": "dusk",
+        "weather": "none",
+        "caption": "Anglo-Saxon England",
+        "subjects": [
+          {
+            "draw": "cottage",
+            "x": 0.5,
+            "scale": 0.3,
+            "depth": 0.85
+          },
+          {
+            "draw": "man",
+            "x": 0.35,
+            "scale": 0.2,
+            "depth": 0.9
+          }
+        ],
+        "illustration": "a long thatched timber hall in an Anglo-Saxon village at dusk, smoke rising from the roof, the lord standing at the open door holding a round loaf of bread"
+      },
+      {
+        "setting": "plain",
+        "time": "day",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "man",
+            "x": 0.5,
+            "scale": 0.22,
+            "depth": 0.9
+          },
+          {
+            "draw": "cottage",
+            "x": 0.78,
+            "scale": 0.18,
+            "depth": 0.7
+          }
+        ],
+        "illustration": "golden wheat fields under a pale sky, the lord standing among sheaves of harvested grain, a timber granary with a thatched roof behind him"
+      },
+      {
+        "setting": "village",
+        "time": "dusk",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "woman",
+            "x": 0.5,
+            "scale": 0.22,
+            "depth": 0.9
+          },
+          {
+            "draw": "campfire",
+            "x": 0.72,
+            "scale": 0.14,
+            "depth": 0.85
+          }
+        ],
+        "illustration": "inside a dim timber hall at night, the lady kneading dough on a wooden board beside a glowing hearth fire, flour on her hands"
+      },
+      {
+        "setting": "village",
+        "time": "moonlit",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "man",
+            "x": 0.32,
+            "scale": 0.2,
+            "depth": 0.9
+          },
+          {
+            "draw": "woman",
+            "x": 0.5,
+            "scale": 0.2,
+            "depth": 0.9
+          },
+          {
+            "draw": "campfire",
+            "x": 0.7,
+            "scale": 0.14,
+            "depth": 0.85
+          }
+        ],
+        "illustration": "a long wooden table in a firelit hall, the lord and the lady at the head breaking bread, rows of farmhands in plain undyed wool tunics reaching for loaves"
+      }
+    ],
+    "genre": "facts",
+    "thumbnail_text": "",
+    "thumbnail_picture": "",
+    "period": "Anglo-Saxon England around 900 AD, wool tunics, cloaks and thatched timber halls",
+    "cast": [
+      {
+        "name": "the lord",
+        "look": "a broad-shouldered man of forty with a short brown beard, long hair, a blue wool tunic and a brooch-pinned cloak"
+      },
+      {
+        "name": "the lady",
+        "look": "a woman of thirty-five with braided fair hair under a linen headcloth, a long green wool dress and rolled-up sleeves"
+      }
+    ],
+    "status": "uploaded",
+    "video_id": "DYIWpTfXKWU",
+    "created_at": "2026-12-14T06:48:52+00:00",
+    "published_at": "2026-12-14T18:00:00+00:00"
+  },
+  {
     "idea": "Marya Morevna (Russian folk tale collected by Alexander Afanasyev): Prince Ivan marries the warrior princess Marya Morevna, opens the one closet she forbade, and gives three buckets of water to the chained Koschei the Deathless. Koschei breaks free, takes Marya, spares Ivan twice for the water and kills him the third time. Ivan's bird brothers-in-law revive him with the waters of death and life. He earns a horse from Baba Yaga with the help of creatures he spared, and defeats Koschei.",
     "title": "He Gave Three Buckets of Water to the Deathless Man",
     "description": "A prince opened the one door his wife forbade, and found a starving man in twelve chains, asking for water. This is Marya Morevna, a Russian folk tale collected by Alexander Afanasyev in the 1850s, with Koschei the Deathless, Baba Yaga, and three brothers-in-law who are also birds. It is a story about debts, and about who keeps count of them. Would you have given him the water?",
