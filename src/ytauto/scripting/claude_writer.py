@@ -9,6 +9,7 @@ onderwerp en opbouw.
 from __future__ import annotations
 
 import json
+import time
 from pathlib import Path
 
 from ..config import ROOT, Config
@@ -827,6 +828,22 @@ def write_blueprint(
 # is dat "medium"); hoger kost meer denkwerk en dus meer uitvoertokens.
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
 
+# Een lang script met beelden en denkwerk was bij de standaard-effort al
+# 25.000 tokens uitvoer; met effort high meer. 64.000 is ook het aangeraden
+# begin bij effort xhigh en max. Alleen wat er echt uitkomt wordt betaald.
+MAX_TOKENS = 64000
+
+# Valt de verbinding halverwege het streamen weg, dan probeert de SDK het
+# niet opnieuw (dat doet hij alleen bij het begin van een verzoek). Met veel
+# denkwerk streamt een lang script minuten; zo'n hapering mag geen verhaal
+# van de ingebouwde verteller opleveren. Dus: nog twee keer.
+STREAM_POGINGEN = 3
+
+
+def _pauze(seconden: float) -> None:
+    time.sleep(seconden)
+
+
 # Elke aanroep: (model, tokens in, tokens uit). Zo kan de scriptproef laten
 # zien wat een script kostte, herkansing meegerekend.
 VERBRUIK: list[tuple[str, int, int]] = []
@@ -872,17 +889,24 @@ def _ask(cfg: Config, system: str, user: str, schema: dict) -> tuple[dict, str, 
 
     # Streamen omdat een compleet script makkelijk 6000 tokens uitvoer is;
     # zonder streaming loopt zo'n aanroep tegen de HTTP-timeout aan.
-    with client.messages.stream(
-        model=model,
-        # Een lang script met beelden is al gauw 25.000 tokens; met ruimte
-        # voor het denkwerk erbij. Alleen wat er echt uitkomt wordt betaald.
-        max_tokens=64000,
-        thinking={"type": "adaptive"},
-        system=system,
-        messages=[{"role": "user", "content": user}],
-        output_config=output_config,
-    ) as stream:
-        response = stream.get_final_message()
+    for poging in range(1, STREAM_POGINGEN + 1):
+        try:
+            with client.messages.stream(
+                model=model,
+                max_tokens=MAX_TOKENS,
+                thinking={"type": "adaptive"},
+                system=system,
+                messages=[{"role": "user", "content": user}],
+                output_config=output_config,
+            ) as stream:
+                response = stream.get_final_message()
+            break
+        except anthropic.APIConnectionError as exc:
+            if poging == STREAM_POGINGEN:
+                raise
+            print(f"  Verbinding met Claude viel weg ({exc}); "
+                  f"poging {poging + 1} van {STREAM_POGINGEN}.")
+            _pauze(20 * poging)
     gebruik = getattr(response, "usage", None)
     if gebruik is not None:
         VERBRUIK.append((model, gebruik.input_tokens, gebruik.output_tokens))
@@ -890,6 +914,13 @@ def _ask(cfg: Config, system: str, user: str, schema: dict) -> tuple[dict, str, 
     if response.stop_reason == "refusal":
         detail = getattr(response.stop_details, "explanation", "") or ""
         raise BlueprintError(f"Claude wees het verzoek af. {detail}".strip())
+    if response.stop_reason == "max_tokens":
+        # Met meer denkwerk wordt het antwoord langer; afgekapte JSON is
+        # onbruikbaar. Zeg dan waarom, in plaats van een JSON-fout.
+        raise BlueprintError(
+            f"Claude's antwoord werd afgekapt bij {MAX_TOKENS} tokens uitvoer "
+            "(denkwerk meegerekend). Zet script.effort lager of verhoog MAX_TOKENS."
+        )
 
     text = next((b.text for b in response.content if b.type == "text"), "")
     if not text:
