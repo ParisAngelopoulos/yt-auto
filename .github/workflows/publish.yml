@@ -20,7 +20,7 @@ run-name: "${{ github.event_name == 'schedule' && 'Uurcontrole dagplanning' || f
 # geüpload of teruggeschreven.
 #
 # Kies "stemproef" om hetzelfde stukje verhaal in een paar ElevenLabs-stemmen
-# te horen (kost ongeveer 3.000 tekens tegoed). De mp3's staan daarna onder de
+# te horen (kost ongeveer 1.300 credits). De mp3's staan daarna onder de
 # downloads van de run. Er wordt verder niets gemaakt of teruggeschreven.
 on:
   schedule:
@@ -124,7 +124,7 @@ jobs:
           ytauto stats --top 5
 
   # Hetzelfde stukje verhaal in elke voorgestelde ElevenLabs-stem, met twee
-  # modellen. Kost ongeveer 3.000 tekens tegoed; maakt verder niets en
+  # modellen. Kost ongeveer 1.300 credits; maakt verder niets en
   # schrijft niets terug. De mp3's staan onder de downloads van de run.
   stemproef:
     needs: plan
