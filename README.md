@@ -130,6 +130,32 @@ ollama pull qwen2.5:14b      # eenmalig, een paar GB
 Meer heb je niet te doen; de studio ziet het vanzelf. Draait Ollama niet, dan
 schrijft de ingebouwde verteller het verhaal en merk je er niets van.
 
+Keurt de veiligheidscontrole een script van Claude af (meestal om één woord of
+zin), dan krijgt Claude de reden te horen en één herkansing. Pas als ook die
+wordt afgekeurd, neemt de ingebouwde verteller het over.
+
+### Eerst lezen: de scriptproef
+
+Wil je weten wat een andere opdracht of een ander model oplevert voordat het
+live gaat, laat Claude dan alleen scripts schrijven:
+
+```bash
+ytauto scriptproef "short: King Labraid's horse's ears | video: Godfather Death | short"
+ytauto scriptproef "short folklore high | short mystery"
+```
+
+Elk onderdeel begint met `short` of `video`, met daarachter desgewenst een soort
+(`folklore`, `mystery`, `facts`) en een effort-niveau (`low` tot `max`), en na de
+dubbele punt een wens voor het verhaal. Er wordt niets ingesproken, gemaakt of
+opgeslagen; de scripts staan daarna in `out/scriptproef/`, met per script wat
+het kostte. In GitHub doet de workflow hetzelfde met `soort: scriptproef` en
+het veld *scripts*; de scripts staan dan als artefact *scriptproef* bij de run.
+Een Short kost ongeveer $0,15 aan Claude, een lange video ongeveer $0,50.
+
+`script.effort` in `config/channel.yaml` bepaalt hoe diep Claude nadenkt.
+Leeg is de standaard van het model; `high` geeft Claude meer denkwerk en kost
+meer uitvoertokens.
+
 ### De stem
 
 Dit kanaal spreekt sinds 14-12-2026 in met ElevenLabs (zie
@@ -722,6 +748,7 @@ ytauto export      # alles als JSON wegschrijven
 ytauto status      # wat is er gemaakt, wat staat er online
 ytauto voice       # de gratis stem bekijken, ophalen en testen
 ytauto beeldproef  # de beelden van de laatste aflevering met twee modellen naast elkaar
+ytauto scriptproef # alleen scripts laten schrijven, om ze te lezen voor ze live gaan
 ytauto check       # wie er schrijft, wie er inspreekt, en wat het kost
 ```
 

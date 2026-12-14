@@ -16,6 +16,7 @@
     ytauto status     wat is er gemaakt en wat staat er klaar
     ytauto voice      de gratis stem bekijken en testen
     ytauto beeldproef dezelfde beelden met twee modellen naast elkaar
+    ytauto scriptproef alleen scripts laten schrijven, om ze te lezen
     ytauto check      controleer de sleutels en de omgeving
 """
 
@@ -157,6 +158,18 @@ def cmd_beeldproef(args) -> int:
                          out_path=episode.workdir / "beeldproef.jpg", aantal=args.aantal)
     print(f"  Beeldproef: {pad}")
     return 0
+
+
+def cmd_scriptproef(args) -> int:
+    """Laat Claude alleen scripts schrijven: niets inspreken, maken of opslaan."""
+    from .scriptproef import lees_onderdelen, scriptproef
+
+    try:
+        onderdelen = lees_onderdelen(args.onderdelen)
+    except ValueError as exc:
+        print(f"  {exc}")
+        return 2
+    return scriptproef(load_config(), onderdelen)
 
 
 def cmd_descent(args) -> int:
@@ -679,6 +692,13 @@ def main() -> int:
                                           "het huidige en het andere van schnell en Klein)")
     proef.add_argument("--aantal", type=int, default=8, help="hoeveel beelden per model")
     proef.set_defaults(func=cmd_beeldproef)
+
+    scriptproef = subparsers.add_parser(
+        "scriptproef", help="alleen scripts laten schrijven, om ze te lezen")
+    scriptproef.add_argument(
+        "onderdelen", nargs="?", default="short | video",
+        help="bijvoorbeeld 'short: King Labraid | video folklore high: Godfather Death | short'")
+    scriptproef.set_defaults(func=cmd_scriptproef)
 
     subparsers.add_parser("status", help="wat is er gemaakt").set_defaults(func=cmd_status)
     subparsers.add_parser("check", help="controleer sleutels en omgeving").set_defaults(func=cmd_check)

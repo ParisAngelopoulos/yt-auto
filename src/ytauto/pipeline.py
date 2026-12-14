@@ -119,6 +119,28 @@ def plan_genre(cfg: Config, store: Store, kind: str) -> tuple[str, str]:
     return soort, feedback_lines(online, kind)
 
 
+# Wat Claude te horen krijgt als de veiligheidscontrole zijn script afkeurt.
+HERKANSING = ("\n\nJe vorige versie werd afgekeurd door de veiligheidscontrole: {reden}\n"
+              "Schrijf een nieuwe versie zonder dat. Hetzelfde verhaal mag.")
+
+
+def claude_met_herkansing(schrijf: Callable[[str], Blueprint], cfg: Config) -> Blueprint:
+    """Laat Claude schrijven; keurt de controle het af, dan nog één keer.
+
+    Meestal gaat het om één woord of zin ("kill himself" in een volksverhaal).
+    Zonder herkansing nam de ingebouwde verteller het over, en die schrijft
+    een Short die niet samenhangt. `schrijf` krijgt de extra tekst voor de
+    opdracht mee: leeg bij de eerste poging.
+    """
+    blueprint = schrijf("")
+    report = check_blueprint(cfg, blueprint)
+    if report.ok:
+        return blueprint
+    reden = "; ".join(report.issues)
+    print(f"  Claude's script afgekeurd ({reden}); Claude krijgt één herkansing.")
+    return schrijf(HERKANSING.format(reden=reden))
+
+
 def already_made(store: Store) -> list[str]:
     """Eerdere afleveringen voor de schrijver, nieuwste eerst.
 
@@ -140,7 +162,9 @@ def _write_with(cfg: Config, provider: str, store: Store,
 
         made = already_made(store)
         soort, lessen = plan_genre(cfg, store, "video")
-        return claude_write(cfg, already_made=made, hint=hint, genre=soort, feedback=lessen)
+        return claude_met_herkansing(
+            lambda extra: claude_write(cfg, already_made=made, hint=hint, genre=soort,
+                                       feedback=lessen + extra), cfg)
 
     if provider == "ollama":
         from .scripting.ollama_writer import write_blueprint as ollama_write
@@ -307,8 +331,9 @@ def make_short(cfg: Config, hint: str | None = None,
         try:
             made = already_made(store)
             soort, lessen = plan_genre(cfg, store, "short")
-            blueprint = claude_short(staand, already_made=made, hint=hint,
-                                     genre=soort, feedback=lessen)
+            blueprint = claude_met_herkansing(
+                lambda extra: claude_short(staand, already_made=made, hint=hint,
+                                           genre=soort, feedback=lessen + extra), staand)
             if blueprint.key in store.taken_keys():
                 blueprint.key = f"{blueprint.key}-{len(made) + 1}"
             report = check_blueprint(staand, blueprint)
