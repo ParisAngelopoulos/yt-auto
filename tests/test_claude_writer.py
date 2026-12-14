@@ -930,6 +930,8 @@ def test_de_proef_gaat_om_en_om_per_plek_en_elke_dag_andersom(story_cfg):
     from ytauto.pipeline import short_variant
 
     story_cfg.raw.setdefault("shorts", {})["proef_kort"] = {"aan": True}
+    # Alleen de proef met korte Shorts; de stijlproef staat hier los van.
+    story_cfg.raw["shorts"]["proef_stijl"] = {"aan": False}
 
     def plek(dag, uur):
         return datetime(2026, 12, dag, uur, 0, tzinfo=timezone.utc)
@@ -1066,6 +1068,8 @@ def test_de_proef_kan_met_de_hand_een_cartoon_maken(monkeypatch, story_cfg, tmp_
     monkeypatch.setattr(pipeline, "resolve_script_provider", lambda cfg: "claude")
     story_cfg.secrets.anthropic_api_key = "test-sleutel"
     monkeypatch.setenv("YTAUTO_VARIANT", "cartoon")
+    # Los van de echte config: zonder stijlproef geeft het rooster geen cartoon.
+    story_cfg.raw.setdefault("shorts", {})["proef_stijl"] = {"aan": False}
 
     store = Store(tmp_path / "db.sqlite")
     plek = datetime(2026, 12, 16, 7, 0, tzinfo=timezone.utc)

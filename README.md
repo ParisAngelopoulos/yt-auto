@@ -321,7 +321,8 @@ beweegt, kost zo'n Short rond $4 in plaats van een halve dollar. Daarom komen
 er hooguit `max` (8), één per dag, om en om 's ochtends en 's avonds; kort en
 gewoon lopen ernaast door. `ytauto stats` zet de cartoons naast de andere
 Shorts. Alleen als ze duidelijk beter lopen, wordt het blijvend. Aanzetten:
-`shorts` → `proef_stijl` → `aan: true`. De stijl, de ondertitels en het
+`shorts` → `proef_stijl` → `aan: true`; dat staat sinds 14-12-2026 zo, voor
+de Shorts van 15-12 tot en met 22-12. De stijl, de ondertitels en het
 budget per Short staan in `pipeline.py` (`CARTOON`) en zijn onder
 `proef_stijl` te overschrijven. Eén proberen zonder upload: workflow-soort
 **short** met variant **cartoon** en publish uit, op een andere tak dan main.
