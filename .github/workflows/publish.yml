@@ -152,7 +152,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: read
+      contents: write        # alleen om een vervangen banner in de repository te bewaren
     steps:
       - uses: actions/checkout@v4
         with:
@@ -180,6 +180,33 @@ jobs:
           else
             ytauto kanaal
           fi
+
+      # Een nieuwe banner vervangt de oude op YouTube voorgoed. Die oude is
+      # net daarvoor opgehaald (out/kanaal/vorige-banner.*); hij komt in de
+      # repository en bij de downloads, zodat hij altijd terug kan.
+      - name: Vervangen banner bewaren
+        if: always() && hashFiles('out/kanaal/vorige-banner.*') != ''
+        run: |
+          mkdir -p assets/kanaal/archief
+          for bestand in out/kanaal/vorige-banner.*; do
+            cp "$bestand" "assets/kanaal/archief/banner-tot-$(date -u +%Y-%m-%d).${bestand##*.}"
+          done
+          git config user.name "yt-auto"
+          git config user.email "actions@github.com"
+          git add assets/kanaal/archief
+          git diff --staged --quiet || git commit -m "Vervangen kanaalbanner bewaard [skip ci]"
+          for poging in 1 2 3; do
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push && break
+            sleep $((poging * 10))
+          done
+
+      - name: Vervangen banner bij de downloads
+        if: always() && hashFiles('out/kanaal/vorige-banner.*') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: vorige-banner
+          path: out/kanaal/vorige-banner.*
+          retention-days: 90
 
   # Bannervoorstellen schilderen. Zet ze in de tak om te bekijken; naar
   # YouTube gaat er niets (dat doet kanaal-bijwerken, met kanaal -> banner).

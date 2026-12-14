@@ -528,7 +528,11 @@ soorten erop (`kanaal` → `banner_text`), zo geplaatst dat de tekst op een tv,
 een computer en een telefoon te lezen is. Kost een paar cent. Op een andere tak
 dan main komen ze in `assets/kanaal/`, met per voorstel ook hoe een computer en
 een telefoon hem laten zien (`strook-N.jpg`). Zet de gekozen banner bij
-`kanaal` → `banner`; **kanaal-bijwerken** zet hem dan op YouTube.
+`kanaal` → `banner`; **kanaal-bijwerken** zet hem dan op YouTube. Daarvoor
+haalt hij de banner op die er nu staat: is dat dezelfde, dan gebeurt er
+niets; anders komt de oude in `assets/kanaal/archief/` en bij de downloads
+van de run, zodat je hem in YouTube Studio terug kunt zetten. Lukt dat
+ophalen niet, dan blijft de oude staan.
 
 **Hoeveel kun je uploaden?** Google geeft je 10.000 eenheden per dag en een
 upload kost er 1.600. Dat zijn zes video's per dag — ruim boven de drie per
