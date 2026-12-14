@@ -544,6 +544,12 @@ rij of afspeellijst weggehaald. Lokaal: `ytauto kanaal` en
 `ytauto kanaal --toepassen`. De naam, de handle en de profielfoto kan alleen
 YouTube Studio veranderen.
 
+**Een andere titel voor een video die al online staat.** Zet hem onder
+`kanaal` → `titels` (video-id: titel); **kanaal-bijwerken** zet hem op YouTube.
+De oude titel, beschrijving en tags komen eerst in `assets/kanaal/archief/`,
+zodat het altijd terug kan. Zo kregen de vijf eerste lange video's op 14-12-2026
+de naam waarop mensen zoeken vooraan in hun titel.
+
 **Een banner.** De soort **kanaalbeeld** schildert vier voorstellen met
 hetzelfde model als de beelden in de video's: een landschap met de naam en de
 soorten erop (`kanaal` → `banner_text`), zo geplaatst dat de tekst op een tv,
