@@ -11,11 +11,15 @@ dagelijkse quotum van 10.000.
 channel.yaml leeg is of ontbreekt, blijft op YouTube zoals het is; er wordt
 nooit een rij of afspeellijst weggehaald. De naam, de handle en de
 profielfoto kan alleen YouTube Studio veranderen.
+
+Onder 'kanaal' -> 'titels' kan een video die al online staat een andere
+titel krijgen. De oude titel, beschrijving en tags worden eerst bewaard.
 """
 
 from __future__ import annotations
 
 import io
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
@@ -37,6 +41,12 @@ MAX_RIJEN = 10                  # rijen op de startpagina, alles bij elkaar
 BANNERMATEN = ("=s0", "=w2560-fcrop64=1,00000000ffffffff-k-c0xffffffff-no-nd-rj", "")
 # Hier komt de banner die vervangen wordt, voordat de nieuwe erop gaat.
 VORIGE_BANNER = Path("out") / "kanaal" / "vorige-banner"
+VORIGE_TITELS = Path("out") / "kanaal" / "vorige-titels.json"
+MAX_TITEL = 100                 # tekens, de grens van YouTube voor een videotitel
+# Wat videos.update(part="snippet") meekrijgt. Wat ontbreekt, wist YouTube;
+# dus alles wat er staat gaat mee terug, alleen de titel is nieuw.
+SNIPPET_VELDEN = ("title", "description", "tags", "categoryId",
+                  "defaultLanguage", "defaultAudioLanguage")
 
 
 class KanaalFout(RuntimeError):
@@ -272,6 +282,9 @@ def gewenst(cfg) -> dict:
         "rijen": [str(titel).strip() for titel in (kanaal.get("shelves") or [])
                   if str(titel).strip()],
         "banner": str(kanaal.get("banner") or "").strip(),
+        "titels": {str(video).strip(): " ".join(str(titel).split())[:MAX_TITEL]
+                   for video, titel in (kanaal.get("titels") or {}).items()
+                   if str(video).strip() and str(titel or "").strip()},
     }
 
 
@@ -398,7 +411,47 @@ def plan(youtube, stand: dict, wens: dict, root: Path,
             wijzigingen.append(wijziging)
         if notitie:
             notities.append(notitie)
+
+    # Andere titels voor video's die al online staan.
+    if wens.get("titels"):
+        _titels(youtube, wens["titels"], root, wijzigingen, notities)
     return wijzigingen, notities
+
+
+def _titels(youtube, titels: dict[str, str], root: Path,
+            wijzigingen: list[Wijziging], notities: list[str]) -> None:
+    """Plant een nieuwe titel voor elke video waarvan hij afwijkt."""
+    ids = list(titels)
+    snippets: dict[str, dict] = {}
+    for begin in range(0, len(ids), 50):
+        antwoord = youtube.videos().list(part="snippet",
+                                         id=",".join(ids[begin:begin + 50])).execute()
+        for video in antwoord.get("items", []):
+            snippets[video["id"]] = video.get("snippet", {})
+    for video_id, titel in titels.items():
+        snippet = snippets.get(video_id)
+        if snippet is None:
+            notities.append(f"video {video_id} staat niet (meer) op YouTube; "
+                            "zijn titel blijft liggen")
+            continue
+        if snippet.get("title") == titel:
+            continue
+        nieuw = {k: snippet[k] for k in SNIPPET_VELDEN if snippet.get(k) not in (None, "", [])}
+        nieuw["title"] = titel
+        wijzigingen.append(Wijziging(
+            f'titel van "{_kort(snippet.get("title"), 60)}"', [f"wordt: {titel}"],
+            lambda video_id=video_id, oud=snippet, nieuw=nieuw: _zet_titel(
+                youtube, video_id, oud, nieuw, root / VORIGE_TITELS)))
+
+
+def _zet_titel(youtube, video_id: str, oud: dict, nieuw: dict, bewaar: Path):
+    """Bewaart eerst de oude titel, beschrijving en tags; dan de nieuwe titel."""
+    bewaar.parent.mkdir(parents=True, exist_ok=True)
+    al = json.loads(bewaar.read_text(encoding="utf-8")) if bewaar.exists() else {}
+    al[video_id] = {k: oud.get(k) for k in ("title", "description", "tags") if k in oud}
+    bewaar.write_text(json.dumps(al, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return youtube.videos().update(part="snippet",
+                                   body={"id": video_id, "snippet": nieuw}).execute()
 
 
 @dataclass

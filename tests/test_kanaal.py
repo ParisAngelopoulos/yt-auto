@@ -1,6 +1,7 @@
 """De kanaalpagina: uitlezen wat er op YouTube staat."""
 
 import io
+import json
 
 import pytest
 
@@ -394,6 +395,37 @@ def test_trefwoorden_zoals_youtube_ze_wil():
     assert len(lang) <= 500 and lang.endswith(lang.split()[-1])
 
 
+def test_een_video_krijgt_een_nieuwe_titel_en_de_oude_wordt_eerst_bewaard(tmp_path):
+    oud = {"title": "He Cheated Death by Turning the Bed Around", "description": "Een verhaal.",
+           "tags": ["grimm"], "categoryId": "24", "defaultAudioLanguage": "en",
+           "channelId": "UC123", "thumbnails": {"default": {"url": "x"}}}
+    youtube = NepYouTube({("videos", "list"): {"items": [
+        {"id": "PZ7", "snippet": oud},
+        {"id": "AQN", "snippet": {"title": "The City of Brass: Al goed", "categoryId": "24"}},
+    ]}})
+    wens = kanaal.gewenst(_cfg(titels={
+        "PZ7": "Godfather Death:   The Grimm Tale of the Doctor Who Cheated Death",
+        "AQN": "The City of Brass: Al goed",
+        "WEG": "Bestaat niet meer"}))
+    wijzigingen, notities = kanaal.plan(youtube, _stand(), wens, tmp_path)
+
+    assert [w.wat for w in wijzigingen] == ['titel van "He Cheated Death by Turning the Bed Around"']
+    assert wijzigingen[0].regels == ["wordt: Godfather Death: The Grimm Tale of the Doctor Who "
+                                     "Cheated Death"]
+    assert any("WEG staat niet (meer) op YouTube" in n for n in notities)
+    _uitvoeren(wijzigingen)
+    (bron, methode, vraag), = youtube.geschreven()
+    assert (bron, methode, vraag["part"]) == ("videos", "update", "snippet")
+    # Alles wat er stond gaat mee terug, behalve wat alleen YouTube schrijft.
+    assert vraag["body"] == {"id": "PZ7", "snippet": {
+        "title": "Godfather Death: The Grimm Tale of the Doctor Who Cheated Death",
+        "description": "Een verhaal.", "tags": ["grimm"], "categoryId": "24",
+        "defaultAudioLanguage": "en"}}
+    bewaard = json.loads((tmp_path / kanaal.VORIGE_TITELS).read_text(encoding="utf-8"))
+    assert bewaard == {"PZ7": {"title": "He Cheated Death by Turning the Bed Around",
+                               "description": "Een verhaal.", "tags": ["grimm"]}}
+
+
 def test_de_kanaalpagina_van_dit_kanaal_past():
     wens = kanaal.gewenst(load_config())
     assert 0 < len(wens["omschrijving"]) <= kanaal.MAX_OMSCHRIJVING
@@ -402,6 +434,8 @@ def test_de_kanaalpagina_van_dit_kanaal_past():
     # Elke afspeellijst uit publish.playlists heeft een omschrijving en een rij.
     lijsten = {t for soort in load_config().publish["playlists"].values() for t in soort.values()}
     assert lijsten == set(wens["afspeellijsten"]) == set(wens["rijen"])
+    # De lange video's: de naam waarop mensen zoeken vooraan, binnen de grens.
+    assert wens["titels"] and all(0 < len(t) <= 70 and ": " in t for t in wens["titels"].values())
 
 
 def test_een_nieuwe_afspeellijst_krijgt_meteen_zijn_omschrijving(monkeypatch):

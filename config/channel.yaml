@@ -285,6 +285,16 @@ kanaal:
     - Mysteries in a Minute
     - Folk Tales & Legends
     - True Mysteries
+  # Een andere titel voor een video die al online staat (video-id: titel,
+  # hooguit 100 tekens). De oude titel, beschrijving en tags worden eerst
+  # bewaard (assets/kanaal/archief/). Sinds 14-12-2026: de lange video's met
+  # vooraan de naam waarop mensen zoeken, zoals nieuwe lange video's nu ook.
+  titels:
+    AQNMkZIJ9kg: "The City of Brass: A Dead City From the Thousand and One Nights"
+    973H1hxlHfU: "A Dream of Nanke: The Chinese Tale of Twenty Years in One Nap"
+    IofEzSGPDjU: "The Singing Bone: The Grimm Tale of a Bone That Sang of Murder"
+    PZ7IA3T0kFk: "Godfather Death: The Grimm Tale of the Doctor Who Cheated Death"
+    Ykt0bS4hzO8: "Koschei the Deathless: The Prisoner Who Begged for Water"
 
 # ------------------------------------------------------------
 #  VEILIGHEID (niet uitzetten - dit beschermt je kanaal)

@@ -181,31 +181,35 @@ jobs:
             ytauto kanaal
           fi
 
-      # Een nieuwe banner vervangt de oude op YouTube voorgoed. Die oude is
-      # net daarvoor opgehaald (out/kanaal/vorige-banner.*); hij komt in de
-      # repository en bij de downloads, zodat hij altijd terug kan.
-      - name: Vervangen banner bewaren
-        if: always() && hashFiles('out/kanaal/vorige-banner.*') != ''
+      # Een nieuwe banner of titel vervangt de oude op YouTube voorgoed. Wat
+      # er stond, is net daarvoor bewaard (out/kanaal/vorige-*); het komt in
+      # de repository en bij de downloads, zodat het altijd terug kan.
+      - name: Vervangen banner en titels bewaren
+        if: always() && hashFiles('out/kanaal/vorige-*') != ''
         run: |
           mkdir -p assets/kanaal/archief
           for bestand in out/kanaal/vorige-banner.*; do
+            [ -e "$bestand" ] || continue
             cp "$bestand" "assets/kanaal/archief/banner-tot-$(date -u +%Y-%m-%d).${bestand##*.}"
           done
+          if [ -e out/kanaal/vorige-titels.json ]; then
+            cp out/kanaal/vorige-titels.json "assets/kanaal/archief/titels-tot-$(date -u +%Y-%m-%d-%H%M).json"
+          fi
           git config user.name "yt-auto"
           git config user.email "actions@github.com"
           git add assets/kanaal/archief
-          git diff --staged --quiet || git commit -m "Vervangen kanaalbanner bewaard [skip ci]"
+          git diff --staged --quiet || git commit -m "Vervangen kanaalbanner of titels bewaard [skip ci]"
           for poging in 1 2 3; do
             git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push && break
             sleep $((poging * 10))
           done
 
-      - name: Vervangen banner bij de downloads
-        if: always() && hashFiles('out/kanaal/vorige-banner.*') != ''
+      - name: Vervangen banner en titels bij de downloads
+        if: always() && hashFiles('out/kanaal/vorige-*') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: vorige-banner
-          path: out/kanaal/vorige-banner.*
+          name: vorige-banner-en-titels
+          path: out/kanaal/vorige-*
           retention-days: 90
 
   # Bannervoorstellen schilderen. Zet ze in de tak om te bekijken; naar
