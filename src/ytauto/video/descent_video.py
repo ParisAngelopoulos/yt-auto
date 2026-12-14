@@ -29,7 +29,7 @@ from ..config import Config
 from ..media import ffmpeg_bin
 from ..render.descent import Column, ParticleField, build_column
 from ..render.story_scene import load_font
-from ..tts import synthesize
+from ..tts import narrate
 from .assemble import decode_audio
 
 Progress = Callable[[str, float], None]
@@ -69,15 +69,18 @@ def build_lines(cfg: Config, journey: dict, column: Column, workdir: Path,
     if journey.get("closing"):
         teksten.append((journey["closing"], float(journey["total"])))
 
+    # In één keer, zodat de hele video één stem houdt (zie tts.narrate).
+    regels = [(tekst, stem_dir / f"{index:03d}.mp3", 1.0)
+              for index, (tekst, _) in enumerate(teksten)]
+    duren = narrate(cfg, regels, cache_dir=workdir.parent / "voice-cache",
+                    progress=lambda i, n: progress(f"stem {i}/{n}", 0.05 + 0.35 * i / n))
+
     lijnen: list[Line] = []
     loopt = 0.35
-    for index, (tekst, diepte) in enumerate(teksten):
-        mp3 = stem_dir / f"{index:03d}.mp3"
-        duur = synthesize(cfg, tekst, mp3, cache_dir=workdir.parent / "voice-cache")
+    for (tekst, diepte), duur in zip(teksten, duren):
         lijnen.append(Line(text=tekst, start=loopt, duration=duur,
                            row=None if diepte is None else column.row(diepte)))
         loopt += duur + GAP
-        progress(f"stem {index + 1}/{len(teksten)}", 0.05 + 0.35 * (index + 1) / len(teksten))
 
     # De openingsvraag krijgt lucht: hem meteen laten vallen is zonde van de
     # enige seconde waarin iemand besluit of hij blijft kijken.

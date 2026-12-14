@@ -8,6 +8,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from ytauto.config import load_config      # noqa: E402
 
 
+@pytest.fixture(autouse=True)
+def _geen_betaalde_stem_uit_een_andere_test(monkeypatch):
+    """write_secrets zet een sleutel ook in os.environ. Zonder dit zou een
+    latere test met die neppe sleutel ElevenLabs echt gaan bellen."""
+    monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
+
+
 @pytest.fixture
 def kids_cfg():
     """Een kanaalconfig voor leervideo's, los van wat channel.yaml nu zegt.

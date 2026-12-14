@@ -7,7 +7,7 @@ landschappen worden getekend, en YouTube krijgt de video binnen.
 **Alles werkt gratis.** Zonder sleutels schrijft de ingebouwde verteller het
 verhaal en spreekt Kokoro het in — allebei op je eigen computer, zonder
 account, zonder limiet. Een sleutel koopt kwaliteit, geen werking: met Claude
-worden de verhalen beter bedacht en met ElevenLabs kun je nog meer stemmen kiezen.
+worden de verhalen beter bedacht en met ElevenLabs klinkt de verteller nog natuurlijker.
 Zie [Gratis draaien](#gratis-draaien).
 
 De pipeline kan twee niches aan. Welke er draait staat in één regel
@@ -176,6 +176,50 @@ Twee dingen maken de gratis stem beter dan het kale model:
   `enhance: false` onder `tts`. Een ffmpeg zonder die filters valt vanzelf
   terug op de kale stem.
 
+### De betaalde stem: ElevenLabs
+
+Met een sleutel van [ElevenLabs](https://elevenlabs.io) spreekt een stem in die
+nog natuurlijker klinkt dan Kokoro. Zet `ELEVENLABS_API_KEY` in `.env` (of als
+geheim in GitHub) en `tts.provider` op `elevenlabs`. Wil je de betaalde stem
+alleen voor de Shorts, laat `tts.provider` dan op `kokoro` staan en zet:
+
+```yaml
+shorts:
+  tts:
+    provider: elevenlabs
+```
+
+Maak de sleutel op elevenlabs.io onder Settings → API Keys, met toegang tot
+*Text to Speech* en *User: Read* (dat laatste om het tegoed te kunnen lezen).
+Je kunt er ook een maximum aan credits op zetten.
+
+Wat yt-auto ermee doet:
+
+- **Woordtijden.** ElevenLabs zegt bij elke letter wanneer die klinkt, dus de
+  tekst in beeld loopt net zo gelijk met de stem als bij Kokoro.
+- **Vloeiende zinnen.** Elke zin krijgt de zin ervoor en erna mee, zodat de
+  toon doorloopt en niet bij elke zin opnieuw begint.
+- **Terugvallen.** Is het tegoed te laag voor de hele aflevering, weigert
+  ElevenLabs de sleutel, of lukt het na vier pogingen niet, dan spreekt Kokoro
+  de hele aflevering in, nooit een mix van twee stemmen. Het logboek zegt
+  waarom: `stem: Kokoro … ElevenLabs niet gebruikt: <reden>`.
+- **Tegoed.** `ytauto check` laat zien hoeveel er nog over is en wanneer het
+  vernieuwt. Elke ingesproken zin wordt bewaard, dus dezelfde video opnieuw
+  renderen kost niets.
+
+De stem kies je met `tts.voice_id`, het model met `tts.model_id`.
+`eleven_multilingual_v2` is het stabielst bij lange teksten en luistert ook naar
+`style` en `speed`; `eleven_v4` is nieuwer, maar kent alleen `stability` en
+`similarity_boost`. Beluister eerst de voorgestelde stemmen:
+
+```bash
+ytauto voice --compare --provider elevenlabs
+ytauto voice --compare --provider elevenlabs --models eleven_v4,eleven_multilingual_v2
+```
+
+In GitHub doet de workflow hetzelfde met `soort: stemproef`; de mp3's staan
+daarna als artefact *stemproef* bij de run. Dat kost ongeveer 3.000 credits.
+
 ### Wat kost dan nog wel iets
 
 Niets, zolang je bij `auto` en `kokoro` blijft. Zet je een Anthropic-sleutel
@@ -335,11 +379,19 @@ De bolletjes rechtsboven in de pagina zeggen wat er aan de hand is:
 | ✓ | getest en werkend |
 | ✗ | getest, werkt niet — de reden staat bij het veld |
 
-**ElevenLabs-verbruik:** een video van 8 minuten is ongeveer 3.500 tekens.
+**ElevenLabs-verbruik:** één teken tekst kost één credit (bij `eleven_v4` en
+`eleven_multilingual_v2`). Een lange video van dit kanaal is 7.000 à 7.500
+tekens, een Short ongeveer 800. Bij een video en twee Shorts per dag:
 
-- Gratis (10.000 tekens/maand) → ongeveer 2 video's
-- Starter, $5 (30.000) → ongeveer 8 video's
-- Creator, $22 (100.000) → ongeveer 28 video's
+| Wat | Credits per maand | Abonnement (prijzen december 2026) |
+|---|---|---|
+| alles | ± 265.000 | Pro, $99 per maand (600.000) |
+| alleen de Shorts | ± 47.000 | Creator, $22 per maand (121.000) |
+
+Het gratis abonnement mag niet voor een kanaal dat geld verdient en wordt
+vanaf servers zoals die van GitHub vaak geblokkeerd. Starter ($6, 30.000) is
+te klein voor elke dag. Niet gebruikte credits schuiven door naar de volgende
+maand, tot twee keer het maandtegoed.
 
 De pipeline cachet elke ingesproken zin. Dezelfde video opnieuw renderen kost
 niets extra aan spraak.
@@ -716,12 +768,14 @@ kan.
 | `ollama niet beschikbaar` | Ollama draait niet. Ook geen fout; het is optioneel |
 | De stem klinkt als een robot | `kokoro-onnx` en `piper-tts` zijn niet geïnstalleerd. `pip install -e ".[voice]"` in de projectmap |
 | `De stem kon niet opgehaald worden` | Eenmalige download van het stemmodel; controleer je verbinding en probeer `ytauto voice --download` |
-| `ElevenLabs weigert de sleutel (401)` | Sleutel verlopen of verkeerd gekopieerd |
+| `ElevenLabs weigert de sleutel` | Sleutel verlopen of verkeerd gekopieerd. De video wordt toch gemaakt, met Kokoro |
+| `ElevenLabs niet gebruikt: het ElevenLabs-tegoed van deze maand is op` | Kokoro spreekt in tot het tegoed vernieuwt; `ytauto check` noemt de datum |
+| `de ElevenLabs-sleutel mist het recht 'Text to Speech'` | Maak de sleutel opnieuw, met toegang tot Text to Speech |
 | `Weeklimiet bereikt` | Werkt zoals bedoeld. Verhoog `publish.max_per_week` als je echt sneller wilt |
 | `Script afgekeurd door de veiligheidscontrole` | De melding noemt het woord. Pas `config/brief.md` aan |
 | `thumbnail niet geplaatst` | Een eigen thumbnail vereist een geverifieerd YouTube-kanaal |
 | Video duurt lang om te maken | Normaal is 8–15 minuten. Sneller: `encoder_preset: veryfast` |
-| Tekst in beeld loopt niet gelijk met de stem | Met Kokoro volgen de stukjes de woordtijden van de stem. Bij Piper of ElevenLabs, of als het model met klanktijden niet op te halen was, krijgen ze tijd naar rato van hun lengte; staat `assets/voices/kokoro-v1.0-timed.onnx` er niet, haal hem dan opnieuw op met `ytauto voice` |
+| Tekst in beeld loopt niet gelijk met de stem | Met Kokoro en ElevenLabs volgen de stukjes de woordtijden van de stem. Bij Piper, of als het model met klanktijden niet op te halen was, krijgen ze tijd naar rato van hun lengte; staat `assets/voices/kokoro-v1.0-timed.onnx` er niet, haal hem dan opnieuw op met `ytauto voice` |
 | `Alle verhalen zijn gemaakt` | Kan alleen nog bij `provider: template`. Zet hem op `auto` of `local`; de verteller raakt niet op |
 
 Tests draaien: `pytest -q`

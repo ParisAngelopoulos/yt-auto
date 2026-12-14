@@ -30,7 +30,7 @@ from ..media import ffmpeg_bin
 from ..render.frame import render_frame
 from ..script_builder import Scene
 from ..scripting.blueprint import Blueprint, picture_prompt, to_scenes, visual_stamp
-from ..tts import synthesize
+from ..tts import narrate
 from ..tts.timing import word_times_for
 
 LEAD_IN = 0.35        # stilte voor de zin begint
@@ -77,6 +77,17 @@ def prepare_assets(
     holds: list[float] = []
     attach_illustrations(cfg, blueprint, scenes, workdir, seed, progress)
 
+    # Eerst de stem van het hele verhaal, in één keer: zo houdt de hele
+    # aflevering één stem, ook als ElevenLabs halverwege uitvalt (dan doet
+    # de gratis stem alles opnieuw). De beelden komen daarna.
+    regels = [(scene.narration, voice_dir / f"{scene.id}.mp3", scene.pace) for scene in scenes]
+    duren = narrate(cfg, regels, cache_dir=workdir.parent / "voice-cache",
+                    progress=lambda i, n: progress(f"stem {i}/{n}", i / n * 0.3))
+    for scene, (_, mp3, _), spoken in zip(scenes, regels, duren):
+        scene.audio_path = str(mp3)
+        scene.duration = spoken
+        scene.words = word_times_for(scene.narration, mp3)
+
     # Opeenvolgende beats delen meestal hetzelfde beeld. Dat beeld twee keer
     # tekenen kost bij een lang verhaal tientallen seconden voor een bestand
     # dat er al is; de bytes kopiëren kost een milliseconde.
@@ -93,12 +104,7 @@ def prepare_assets(
                 render_frame(scene.visual, resolution, seed=seed + index).save(png, optimize=False)
                 getekend[stempel] = png
 
-        mp3 = voice_dir / f"{scene.id}.mp3"
-        spoken = synthesize(cfg, scene.narration, mp3, cache_dir=workdir.parent / "voice-cache",
-                            pace=scene.pace)
-        scene.audio_path = str(mp3)
-        scene.duration = spoken
-        scene.words = word_times_for(scene.narration, mp3)
+        spoken = scene.duration
 
         # Bij een Short is de adem voor en na de zin korter; daar is stilte
         # geen rust maar dode tijd.
@@ -107,7 +113,7 @@ def prepare_assets(
         hold = max(hold, float(cfg.safety.get("min_scene_seconds", 2.5)))
         holds.append(hold)
 
-        progress(f"scene {index + 1}/{len(scenes)}", (index + 1) / len(scenes) * 0.55)
+        progress(f"scene {index + 1}/{len(scenes)}", 0.3 + (index + 1) / len(scenes) * 0.25)
 
     starts, running = [], 0.0
     for hold in holds:
