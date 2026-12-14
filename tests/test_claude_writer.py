@@ -233,6 +233,53 @@ def test_weigering_geeft_een_leesbare_fout(monkeypatch, kids_cfg):
         claude_writer.write_blueprint(cfg)
 
 
+def test_een_afgekapt_antwoord_geeft_een_leesbare_fout(monkeypatch, kids_cfg):
+    """Met meer denkwerk kan het antwoord tegen max_tokens aanlopen."""
+    @dataclass
+    class Blok:
+        type: str
+        text: str
+
+    class Antwoord:
+        content = [Blok("text", '{"idea": "Kleuren leren met ball')]
+        stop_reason = "max_tokens"
+        stop_details = None
+
+        class usage:
+            input_tokens = 12000
+            output_tokens = 64000
+
+    class Stream:
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def get_final_message(self): return Antwoord()
+
+    class Messages:
+        def stream(self, **kwargs): return Stream()
+
+    class NepClient:
+        def __init__(self, api_key=None, **_): self.messages = Messages()
+
+    monkeypatch.setattr("anthropic.Anthropic", NepClient)
+    kids_cfg.secrets.anthropic_api_key = "test-sleutel"
+    with pytest.raises(Exception, match="afgekapt bij 64000 tokens"):
+        claude_writer.write_blueprint(kids_cfg)
+
+
+def test_dit_kanaal_schrijft_met_meer_denkwerk(monkeypatch):
+    """Sinds 14-12-2026 schrijft Claude met effort high (Paris koos ervoor)."""
+    cfg = load_config()
+    assert claude_writer.effort_van(cfg) == "high"
+
+    gebruikt: dict = {}
+    _nep_claude(monkeypatch, short_van_claude(), gebruikt)
+    cfg.raw["channel"]["format"] = "folklore"
+    cfg.secrets.anthropic_api_key = "test-sleutel"
+    claude_writer.write_short(cfg)
+    assert gebruikt["output_config"]["effort"] == "high"
+    assert gebruikt["max_tokens"] == claude_writer.MAX_TOKENS
+
+
 # ---------------------------------------------------------------------------
 #  Shorts door Claude
 # ---------------------------------------------------------------------------

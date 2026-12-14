@@ -822,6 +822,11 @@ def write_blueprint(
 # is dat "medium"); hoger kost meer denkwerk en dus meer uitvoertokens.
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
 
+# Een lang script met beelden en denkwerk was bij de standaard-effort al
+# 25.000 tokens uitvoer; met effort high meer. 64.000 is ook het aangeraden
+# begin bij effort xhigh en max. Alleen wat er echt uitkomt wordt betaald.
+MAX_TOKENS = 64000
+
 # Elke aanroep: (model, tokens in, tokens uit). Zo kan de scriptproef laten
 # zien wat een script kostte, herkansing meegerekend.
 VERBRUIK: list[tuple[str, int, int]] = []
@@ -869,9 +874,7 @@ def _ask(cfg: Config, system: str, user: str, schema: dict) -> tuple[dict, str, 
     # zonder streaming loopt zo'n aanroep tegen de HTTP-timeout aan.
     with client.messages.stream(
         model=model,
-        # Een lang script met beelden is al gauw 25.000 tokens; met ruimte
-        # voor het denkwerk erbij. Alleen wat er echt uitkomt wordt betaald.
-        max_tokens=64000,
+        max_tokens=MAX_TOKENS,
         thinking={"type": "adaptive"},
         system=system,
         messages=[{"role": "user", "content": user}],
@@ -885,6 +888,13 @@ def _ask(cfg: Config, system: str, user: str, schema: dict) -> tuple[dict, str, 
     if response.stop_reason == "refusal":
         detail = getattr(response.stop_details, "explanation", "") or ""
         raise BlueprintError(f"Claude wees het verzoek af. {detail}".strip())
+    if response.stop_reason == "max_tokens":
+        # Met meer denkwerk wordt het antwoord langer; afgekapte JSON is
+        # onbruikbaar. Zeg dan waarom, in plaats van een JSON-fout.
+        raise BlueprintError(
+            f"Claude's antwoord werd afgekapt bij {MAX_TOKENS} tokens uitvoer "
+            "(denkwerk meegerekend). Zet script.effort lager of verhoog MAX_TOKENS."
+        )
 
     text = next((b.text for b in response.content if b.type == "text"), "")
     if not text:
