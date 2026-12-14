@@ -135,9 +135,19 @@ def _no_brackets(tekst: str) -> str:
 
 def playlist_title(cfg: Config, bp: Blueprint) -> str:
     """In welke afspeellijst deze upload hoort (publish.playlists), of leeg."""
+    return playlist_for(cfg, bp.shorts, bp.genre)
+
+
+def playlist_for(cfg: Config, shorts: bool, genre: str | None) -> str:
     lijsten = cfg.publish.get("playlists") or {}
-    per_soort = lijsten.get("short" if bp.shorts else "video") or {}
-    return _no_brackets(str(per_soort.get(bp.genre or "folklore") or "")).strip()[:150]
+    per_soort = lijsten.get("short" if shorts else "video") or {}
+    return _no_brackets(str(per_soort.get(genre or "folklore") or "")).strip()[:150]
+
+
+def playlist_description(cfg: Config, titel: str) -> str:
+    """De omschrijving van een afspeellijst uit 'kanaal' -> 'playlists'."""
+    lijsten = (cfg.raw.get("kanaal") or {}).get("playlists") or {}
+    return _no_brackets(str(lijsten.get(titel) or "")).strip()[:5000]
 
 
 def _find_playlist(youtube, titel: str) -> str | None:
@@ -169,9 +179,13 @@ def add_to_playlist(cfg: Config, youtube, bp: Blueprint, video_id: str) -> str |
     try:
         lijst_id = _find_playlist(youtube, titel)
         if lijst_id is None:
+            snippet = {"title": titel, "defaultLanguage": cfg.channel.get("language", "en")}
+            # Dezelfde omschrijving die 'ytauto kanaal --toepassen' zou zetten.
+            omschrijving = playlist_description(cfg, titel)
+            if omschrijving:
+                snippet["description"] = omschrijving
             lijst_id = youtube.playlists().insert(part="snippet,status", body={
-                "snippet": {"title": titel,
-                            "defaultLanguage": cfg.channel.get("language", "en")},
+                "snippet": snippet,
                 "status": {"privacyStatus": "public"},
             }).execute()["id"]
             print(f"  nieuwe afspeellijst: {titel}")

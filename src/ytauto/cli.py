@@ -17,6 +17,7 @@
     ytauto voice      de gratis stem bekijken en testen
     ytauto beeldproef dezelfde beelden met twee modellen naast elkaar
     ytauto scriptproef alleen scripts laten schrijven, om ze te lezen
+    ytauto kanaal     de kanaalpagina op YouTube bekijken en bijwerken
     ytauto check      controleer de sleutels en de omgeving
 """
 
@@ -170,6 +171,40 @@ def cmd_scriptproef(args) -> int:
         print(f"  {exc}")
         return 2
     return scriptproef(load_config(), onderdelen)
+
+
+def cmd_kanaal(args) -> int:
+    """Laat zien wat er op de kanaalpagina staat en wat er zou veranderen;
+    met --toepassen gebeurt dat ook."""
+    from .config import ROOT
+    from .youtube.kanaal import (KanaalFout, gewenst, lees_kanaal, pas_toe, plan, toon,
+                                 toon_plan)
+    from .youtube.upload import build_client
+
+    cfg = load_config()
+    if not cfg.secrets.can_upload():
+        print("  Geen YouTube-sleutels: de kanaalpagina is niet te lezen.")
+        return 1
+    youtube = build_client(cfg)
+    try:
+        stand = lees_kanaal(youtube)
+    except KanaalFout as exc:
+        print(f"  {exc}")
+        return 1
+    print("\n".join(toon(stand)))
+    from .youtube.upload import playlist_for
+
+    uploads = [{"id": r["video_id"], "titel": r["title"], "wanneer": r["published_at"],
+                "lijst": playlist_for(cfg, bool(r["shorts"]), r["genre"])}
+               for r in Store().published_videos() if r["video_id"]]
+    wijzigingen, notities = plan(youtube, stand, gewenst(cfg), ROOT, uploads)
+    print("\n  Bijwerken volgens channel.yaml:" if args.toepassen
+          else "\n  Wat 'ytauto kanaal --toepassen' zou veranderen:")
+    print("\n".join(toon_plan(wijzigingen, notities)))
+    if not args.toepassen or not wijzigingen:
+        return 0
+    print()
+    return 1 if pas_toe(wijzigingen) else 0
 
 
 def cmd_descent(args) -> int:
@@ -699,6 +734,12 @@ def main() -> int:
         "onderdelen", nargs="?", default="short | video",
         help="bijvoorbeeld 'short: King Labraid | video folklore high: Godfather Death | short'")
     scriptproef.set_defaults(func=cmd_scriptproef)
+
+    kanaal = subparsers.add_parser(
+        "kanaal", help="de kanaalpagina op YouTube bekijken (en bijwerken)")
+    kanaal.add_argument("--toepassen", action="store_true",
+                        help="zet wat onder 'kanaal' in channel.yaml staat op YouTube")
+    kanaal.set_defaults(func=cmd_kanaal)
 
     subparsers.add_parser("status", help="wat is er gemaakt").set_defaults(func=cmd_status)
     subparsers.add_parser("check", help="controleer sleutels en omgeving").set_defaults(func=cmd_check)

@@ -29,15 +29,20 @@ run-name: "${{ github.event_name == 'schedule' && 'Uurcontrole dagplanning' || f
 # Leeg is één Short en één lange video. Kost alleen Claude: een Short ongeveer
 # $0,15, een lange video ongeveer $0,50. De scripts staan daarna onder de
 # downloads van de run; er wordt niets ingesproken, gemaakt of teruggeschreven.
+#
+# Kies "kanaal" om te zien wat er op de kanaalpagina staat: omschrijving,
+# trefwoorden, banner, trailer, de rijen op de startpagina en de
+# afspeellijsten, en wat er zou veranderen volgens 'kanaal' in channel.yaml.
+# Alleen lezen. "kanaal-bijwerken" voert die veranderingen ook door.
 on:
   schedule:
     - cron: "17 * * * *"  # elk uur; GitHub start ze vaak laat of slaat er een over
   workflow_dispatch:
     inputs:
       soort:
-        description: "Wat maken: een lange video, een Short, wat de dagplanning nu nodig heeft, alleen de sleutels controleren, ElevenLabs-stemmen vergelijken, of alleen scripts lezen"
+        description: "Wat maken: een lange video, een Short, wat de dagplanning nu nodig heeft, alleen de sleutels controleren, ElevenLabs-stemmen vergelijken, alleen scripts lezen, of de kanaalpagina bekijken of bijwerken"
         type: choice
-        options: [video, short, dagplanning, controle, stemproef, scriptproef]
+        options: [video, short, dagplanning, controle, stemproef, scriptproef, kanaal, kanaal-bijwerken]
         default: video
       publish:
         description: "Ook echt uploaden naar YouTube"
@@ -133,6 +138,43 @@ jobs:
           ytauto check
           echo
           ytauto stats --top 5
+
+  # De kanaalpagina: bekijken, of bijwerken volgens channel.yaml. Schrijft
+  # niets terug in de repository.
+  kanaal:
+    needs: plan
+    if: needs.plan.outputs.soort == 'kanaal' || needs.plan.outputs.soort == 'kanaal-bijwerken'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Afhankelijkheden installeren
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Kanaalpagina ${{ needs.plan.outputs.soort == 'kanaal-bijwerken' && 'bijwerken' || 'bekijken' }}
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          SOORT: ${{ needs.plan.outputs.soort }}
+        run: |
+          if [ "$SOORT" = "kanaal-bijwerken" ]; then
+            ytauto kanaal --toepassen
+          else
+            ytauto kanaal
+          fi
 
   # Hetzelfde stukje verhaal in elke voorgestelde ElevenLabs-stem, met twee
   # modellen. Kost ongeveer 1.300 credits; maakt verder niets en

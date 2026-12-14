@@ -510,6 +510,18 @@ zien bij welk kanaal het token hoort, wat het mag (uploaden, cijfers lezen,
 afspeellijsten beheren, kijkduur lezen) en of weergaven en kijkduur binnenkomen.
 Lokaal doet `ytauto check` hetzelfde.
 
+**De kanaalpagina.** Wat iemand ziet die op de kanaalnaam tikt, staat onder
+`kanaal` in `config/channel.yaml`: de omschrijving, trefwoorden, de trailer
+voor wie nog niet geabonneerd is, een omschrijving per afspeellijst, welke
+afspeellijsten als rij op de startpagina staan, en eventueel een eigen banner.
+De soort **kanaal** laat zien wat er nu op YouTube staat en wat er zou
+veranderen; **kanaal-bijwerken** voert dat door. Daarbij komen ook oudere
+video's in de afspeellijst van hun soort, op volgorde van verschijnen. Wat in
+`channel.yaml` leeg is, blijft op YouTube zoals het is, en er wordt nooit een
+rij of afspeellijst weggehaald. Lokaal: `ytauto kanaal` en
+`ytauto kanaal --toepassen`. De naam, de handle en de profielfoto kan alleen
+YouTube Studio veranderen.
+
 **Hoeveel kun je uploaden?** Google geeft je 10.000 eenheden per dag en een
 upload kost er 1.600. Dat zijn zes video's per dag — ruim boven de drie per
 week waar de pipeline op staat.
@@ -750,6 +762,7 @@ ytauto status      # wat is er gemaakt, wat staat er online
 ytauto voice       # de gratis stem bekijken, ophalen en testen
 ytauto beeldproef  # de beelden van de laatste aflevering met twee modellen naast elkaar
 ytauto scriptproef # alleen scripts laten schrijven, om ze te lezen voor ze live gaan
+ytauto kanaal     # de kanaalpagina bekijken; --toepassen zet channel.yaml erop
 ytauto check       # wie er schrijft, wie er inspreekt, en wat het kost
 ```
 
