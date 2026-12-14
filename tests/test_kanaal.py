@@ -1,5 +1,7 @@
 """De kanaalpagina: uitlezen wat er op YouTube staat."""
 
+import io
+
 import pytest
 
 from ytauto.youtube import kanaal
@@ -308,6 +310,83 @@ def test_een_banner_alleen_als_hij_er_is(tmp_path):
     assert wijzigingen == [] and "de oude blijft staan" in notities[0]
 
 
+def _jpeg(kleur, maat=(2560, 1440), kwaliteit=90, streep=None):
+    from PIL import Image, ImageDraw
+
+    beeld = Image.new("RGB", maat, kleur)
+    if streep:
+        ImageDraw.Draw(beeld).rectangle((0, 0, maat[0] // 3, maat[1]), fill=streep)
+    buffer = io.BytesIO()
+    beeld.save(buffer, "JPEG", quality=kwaliteit)
+    return buffer.getvalue()
+
+
+def test_de_huidige_banner_wordt_eerst_bewaard(tmp_path):
+    (tmp_path / "banner.jpg").write_bytes(_jpeg((20, 30, 60), streep=(200, 160, 60)))
+    oud = _jpeg((180, 40, 40))
+    gevraagd = []
+
+    def ophalen(url):
+        gevraagd.append(url)
+        return oud
+
+    youtube = NepYouTube({})
+    wijzigingen, notities = kanaal.plan(
+        youtube, _stand(banner="https://yt3.example/abc"),
+        kanaal.gewenst(_cfg(banner="banner.jpg")), tmp_path, ophalen=ophalen)
+    assert [w.wat for w in wijzigingen] == ["banner"] and notities == []
+    assert gevraagd == ["https://yt3.example/abc=s0"]
+    assert "out/kanaal/vorige-banner.jpg" in wijzigingen[0].regels[1]
+    _uitvoeren(wijzigingen)
+    assert (tmp_path / "out" / "kanaal" / "vorige-banner.jpg").read_bytes() == oud
+    assert [(bron, methode) for bron, methode, _ in youtube.geschreven()] == \
+        [("channelBanners", "insert")]
+
+
+def test_staat_de_banner_er_al_dan_gebeurt_er_niets(tmp_path):
+    (tmp_path / "banner.jpg").write_bytes(_jpeg((20, 30, 60), streep=(200, 160, 60)))
+    # Zoals YouTube hem teruggeeft: opnieuw opgeslagen, kleiner en slechter.
+    van_youtube = _jpeg((20, 30, 60), maat=(1280, 720), kwaliteit=60, streep=(200, 160, 60))
+    wijzigingen, notities = kanaal.plan(
+        NepYouTube({}), _stand(banner="https://yt3.example/abc"),
+        kanaal.gewenst(_cfg(banner="banner.jpg")), tmp_path, ophalen=lambda url: van_youtube)
+    assert wijzigingen == [] and notities == []
+
+
+def test_zonder_kopie_van_de_huidige_geen_nieuwe_banner(tmp_path):
+    (tmp_path / "banner.jpg").write_bytes(_jpeg((20, 30, 60)))
+
+    def ophalen(url):
+        raise OSError("geen verbinding")
+
+    youtube = NepYouTube({})
+    wijzigingen, notities = kanaal.plan(
+        youtube, _stand(banner="https://yt3.example/abc"),
+        kanaal.gewenst(_cfg(banner="banner.jpg")), tmp_path, ophalen=ophalen)
+    assert wijzigingen == [] and "blijft staan" in notities[0]
+    assert youtube.geschreven() == []
+
+
+def test_haal_banner_neemt_het_origineel_en_maakt_er_png_van():
+    from PIL import Image
+
+    webp = io.BytesIO()
+    Image.new("RGB", (2560, 1440), (1, 2, 3)).save(webp, "WEBP")
+    gevraagd = []
+
+    def ophalen(url):
+        gevraagd.append(url)
+        if url.endswith("=s0"):
+            return webp.getvalue()
+        raise AssertionError("niet nodig")
+
+    beeld = kanaal.haal_banner("https://yt3.example/abc=w1060-fcrop64=1,0-k", ophalen)
+    assert gevraagd == ["https://yt3.example/abc=s0"]
+    assert (beeld.breed, beeld.hoog, beeld.extensie) == (2560, 1440, ".png")
+    assert Image.open(io.BytesIO(beeld.data)).format == "PNG"
+    assert kanaal.haal_banner("geen-link", ophalen) is None
+
+
 def test_trefwoorden_zoals_youtube_ze_wil():
     assert kanaal.trefwoorden_tekst(["folklore", "folk tales", "folklore", 'a "b"', "<x>"]) == \
         'folklore "folk tales" "a b" x'
@@ -335,3 +414,34 @@ def test_een_nieuwe_afspeellijst_krijgt_meteen_zijn_omschrijving(monkeypatch):
     snippet = [v for b, m, v in youtube.geschreven() if b == "playlists"][0]["body"]["snippet"]
     assert snippet["title"] == "Mysteries in a Minute"
     assert snippet["description"].startswith("Real mysteries")
+
+
+def test_de_vreemde_400_van_youtube_krijgt_een_tweede_kans():
+    pogingen = []
+
+    def update(**vraag):
+        pogingen.append(vraag["part"])
+        if len(pogingen) == 1:
+            return RuntimeError("<HttpError 400 returned \"'snippet'\". Details: "
+                                "\"[{'reason': 'unexpectedPart'}]\">")
+        return {}
+
+    youtube = NepYouTube({("channels", "update"): update})
+    wens = kanaal.gewenst(_cfg(description="Old tales."))
+    wijzigingen, _ = kanaal.plan(youtube, _stand(), wens, Path("."))
+    assert kanaal.pas_toe(wijzigingen) == 0
+    assert pogingen == ["brandingSettings", "brandingSettings"]
+
+
+def test_een_andere_fout_wordt_niet_herhaald():
+    pogingen = []
+
+    def update(**vraag):
+        pogingen.append(1)
+        return RuntimeError("quotaExceeded")
+
+    youtube = NepYouTube({("channels", "update"): update})
+    wens = kanaal.gewenst(_cfg(description="Old tales."))
+    wijzigingen, _ = kanaal.plan(youtube, _stand(), wens, Path("."))
+    assert kanaal.pas_toe(wijzigingen) == 1
+    assert pogingen == [1]

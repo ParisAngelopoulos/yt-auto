@@ -95,18 +95,21 @@ def _cache_path(cache_dir: Path, prompt: str, size: tuple[int, int], seed: int, 
 
 
 def generate(cfg: Config, prompt: str, size: tuple[int, int], seed: int,
-             cache_dir: Path, model: str | None = None) -> Path:
+             cache_dir: Path, model: str | None = None,
+             vraag: tuple[int, int] | None = None) -> Path:
     """Maakt één afbeelding, of haalt hem uit de cache.
 
     `model` gaat voor wat er in channel.yaml staat; dat is voor de beeldproef,
-    die dezelfde opdrachten met twee modellen naast elkaar zet.
+    die dezelfde opdrachten met twee modellen naast elkaar zet. `vraag` is
+    een eigen maat bij fal, zoals de grote banner van de kanaalpagina; anders
+    de gewone maat van de video's.
     """
     import requests
 
     instelling = settings(cfg)
     model = model or instelling["model"]
     tekst = full_prompt(cfg, prompt)
-    breed, hoog = request_size(size)
+    breed, hoog = vraag or request_size(size)
     cache_dir.mkdir(parents=True, exist_ok=True)
     pad = _cache_path(cache_dir, tekst, (breed, hoog), seed, model)
     if pad.exists() and pad.stat().st_size > 1024:

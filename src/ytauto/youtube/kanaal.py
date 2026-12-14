@@ -15,6 +15,7 @@ profielfoto kan alleen YouTube Studio veranderen.
 
 from __future__ import annotations
 
+import io
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
@@ -31,6 +32,11 @@ MAX_OMSCHRIJVING = 1000         # tekens, voor het kanaal
 MAX_TREFWOORDEN = 500
 MAX_LIJST_OMSCHRIJVING = 5000   # tekens, per afspeellijst
 MAX_RIJEN = 10                  # rijen op de startpagina, alles bij elkaar
+# Achter de link naar de banner: =s0 is het origineel; daarna het hele beeld
+# op 2560 breed, zoals een tv hem laat zien; kaal is een kleine versie.
+BANNERMATEN = ("=s0", "=w2560-fcrop64=1,00000000ffffffff-k-c0xffffffff-no-nd-rj", "")
+# Hier komt de banner die vervangen wordt, voordat de nieuwe erop gaat.
+VORIGE_BANNER = Path("out") / "kanaal" / "vorige-banner"
 
 
 class KanaalFout(RuntimeError):
@@ -291,12 +297,14 @@ def _instellingen_regels(oud: dict, nieuw: dict) -> list[str]:
 
 
 def plan(youtube, stand: dict, wens: dict, root: Path,
-         uploads: list[dict] | None = None) -> tuple[list[Wijziging], list[str]]:
+         uploads: list[dict] | None = None,
+         ophalen: Callable[[str], bytes] | None = None) -> tuple[list[Wijziging], list[str]]:
     """Wat er moet veranderen, en wat er (nog) niet kan, met de reden.
 
     `uploads` zijn de video's uit de boekhouding: id, titel, wanneer en de
     afspeellijst waar ze in horen. Wat er nog niet in die lijst staat, komt
-    erbij.
+    erbij. `ophalen` haalt een plaatje van internet (alleen de huidige
+    banner); de tests geven er een eigen.
     """
     wijzigingen: list[Wijziging] = []
     notities: list[str] = []
@@ -315,7 +323,9 @@ def plan(youtube, stand: dict, wens: dict, root: Path,
         lichaam = {"id": stand["id"], "brandingSettings": {"channel": dict(nieuw)}}
         wijzigingen.append(Wijziging(
             "kanaalinstellingen", _instellingen_regels(oud, nieuw),
-            lambda: youtube.channels().update(part="brandingSettings", body=lichaam).execute()))
+            lambda: _nog_eens_bij_unexpected_part(
+                lambda: youtube.channels().update(part="brandingSettings",
+                                                  body=lichaam).execute())))
     if wens["trailer"] and wens["trailer"] != oud.get("unsubscribedTrailer"):
         met_trailer = {**nieuw, "unsubscribedTrailer": wens["trailer"]}
         lichaam_trailer = {"id": stand["id"], "brandingSettings": {"channel": met_trailer}}
@@ -380,19 +390,138 @@ def plan(youtube, stand: dict, wens: dict, root: Path,
             lambda lichaam=lichaam: youtube.channelSections().insert(
                 part="snippet,contentDetails", body=lichaam).execute()))
 
-    # De banner: alleen als er een staat ingesteld. YouTube zet hem meteen op
-    # de pagina; wat er stond is daarna weg.
+    # De banner: alleen als er een staat ingesteld.
     if wens["banner"]:
-        pad = Path(wens["banner"])
-        pad = pad if pad.is_absolute() else root / pad
-        if not pad.exists():
-            notities.append(f"banner {wens['banner']} bestaat niet; de oude blijft staan")
-        else:
-            wijzigingen.append(Wijziging(
-                "banner", [f"{wens['banner']} ({pad.stat().st_size // 1024} kB) "
-                           "komt in plaats van de huidige"],
-                lambda: zet_banner(youtube, pad)))
+        wijziging, notitie = _banner(youtube, stand.get("banner") or "", wens["banner"],
+                                     root, ophalen or _ophalen)
+        if wijziging:
+            wijzigingen.append(wijziging)
+        if notitie:
+            notities.append(notitie)
     return wijzigingen, notities
+
+
+@dataclass
+class Beeld:
+    """Een plaatje zoals het van internet kwam, als JPEG of PNG."""
+
+    data: bytes
+    breed: int
+    hoog: int
+    extensie: str
+
+
+def _banner(youtube, url: str, banner: str, root: Path,
+            ophalen: Callable[[str], bytes]) -> tuple[Wijziging | None, str | None]:
+    """YouTube zet een nieuwe banner meteen op de pagina, en wat er stond is
+    daarna weg. Dus eerst de huidige ophalen: staat de onze er al, dan
+    gebeurt er niets; anders wordt de huidige eerst bewaard. Lukt het ophalen
+    niet, dan blijft de huidige staan."""
+    pad = Path(banner)
+    pad = pad if pad.is_absolute() else root / pad
+    if not pad.exists():
+        return None, f"banner {banner} bestaat niet; de oude blijft staan"
+    regels = [f"{banner} ({pad.stat().st_size // 1024} kB) komt in plaats van de huidige"]
+    huidige, bewaar = None, None
+    if url:
+        huidige = haal_banner(url, ophalen)
+        if huidige is None:
+            return None, ("de huidige banner was niet op te halen om hem te bewaren; "
+                          "hij blijft staan")
+        if zelfde_beeld(huidige.data, pad):
+            return None, None
+        bewaar = root / VORIGE_BANNER.with_suffix(huidige.extensie)
+        regels.append(f"de huidige ({huidige.breed}x{huidige.hoog}) wordt eerst bewaard in "
+                      f"{bewaar.relative_to(root)}")
+    return Wijziging("banner", regels,
+                     lambda: _vervang_banner(youtube, pad, huidige, bewaar)), None
+
+
+def _ophalen(url: str) -> bytes:
+    import requests
+
+    antwoord = requests.get(url, timeout=30)
+    antwoord.raise_for_status()
+    return antwoord.content
+
+
+def _beeld(data: bytes) -> Beeld:
+    """Leest een plaatje; wat geen JPEG of PNG is, wordt PNG (dat neemt
+    YouTube Studio aan als je hem ooit terug wilt zetten)."""
+    from PIL import Image
+
+    with Image.open(io.BytesIO(data)) as beeld:
+        beeld.load()
+        soort, (breed, hoog) = beeld.format, beeld.size
+        if soort not in ("JPEG", "PNG"):
+            buffer = io.BytesIO()
+            beeld.save(buffer, "PNG")
+            data, soort = buffer.getvalue(), "PNG"
+    return Beeld(data, breed, hoog, ".jpg" if soort == "JPEG" else ".png")
+
+
+def haal_banner(url: str, ophalen: Callable[[str], bytes] | None = None) -> Beeld | None:
+    """De banner die nu op de pagina staat, zo groot als YouTube hem geeft;
+    None als hij niet op te halen is."""
+    if not url.startswith(("https://", "http://")):
+        return None
+    kop, _, staart = url.rpartition("/")
+    basis = f"{kop}/{staart.split('=')[0]}"
+    beste = None
+    for maat in BANNERMATEN:
+        try:
+            beeld = _beeld((ophalen or _ophalen)(basis + maat))
+        except Exception:                                       # noqa: BLE001
+            continue
+        if beste is None or beeld.breed > beste.breed:
+            beste = beeld
+        if beste.breed >= 2048:
+            break
+    return beste
+
+
+def zelfde_beeld(data: bytes, pad: Path, drempel: float = 12.0) -> bool:
+    """Of twee banners hetzelfde beeld zijn. YouTube slaat een banner opnieuw
+    op, dus bit voor bit vergelijken kan niet: beide klein maken en kijken
+    hoeveel de kleuren gemiddeld schelen, op een schaal van 0 tot 255."""
+    from PIL import Image, ImageChops, ImageStat
+
+    def klein(beeld):
+        beeld = beeld.convert("RGB")
+        breed, hoog = beeld.size
+        if breed * 9 > hoog * 16:
+            smal = hoog * 16 // 9
+            beeld = beeld.crop(((breed - smal) // 2, 0, (breed + smal) // 2, hoog))
+        else:
+            laag = breed * 9 // 16
+            beeld = beeld.crop((0, (hoog - laag) // 2, breed, (hoog + laag) // 2))
+        return beeld.resize((64, 36), Image.BOX)
+
+    try:
+        with Image.open(io.BytesIO(data)) as a, Image.open(pad) as b:
+            verschil = ImageChops.difference(klein(a), klein(b))
+    except Exception:                                           # noqa: BLE001
+        return False
+    return sum(ImageStat.Stat(verschil).mean) / 3 < drempel
+
+
+def _vervang_banner(youtube, pad: Path, huidige: Beeld | None, bewaar: Path | None):
+    if huidige is not None and bewaar is not None:
+        bewaar.parent.mkdir(parents=True, exist_ok=True)
+        bewaar.write_bytes(huidige.data)
+    return zet_banner(youtube, pad)
+
+
+def _nog_eens_bij_unexpected_part(verzoek: Callable[[], object]) -> object:
+    """Op 14-12-2026 gaf YouTube bij het eerste keer zetten van de taal een 400
+    'unexpectedPart' over 'snippet', die er niet in zat; hetzelfde verzoek
+    lukte meteen daarna wel. Daarom bij precies die fout één keer opnieuw."""
+    try:
+        return verzoek()
+    except Exception as exc:                                    # noqa: BLE001
+        if "unexpectedpart" not in str(exc).lower():
+            raise
+        return verzoek()
 
 
 def _statussen(youtube, ids: list[str]) -> dict[str, dict]:
