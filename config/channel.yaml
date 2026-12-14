@@ -210,6 +210,70 @@ publish:
   max_failed_per_slot: 3        # mislukte pogingen per plek; daarna wordt hij overgeslagen
 
 # ------------------------------------------------------------
+#  KANAALPAGINA
+#  Wat iemand ziet die op de kanaalnaam tikt. Bekijken, met wat
+#  er zou veranderen: workflow-soort 'kanaal'. Op YouTube zetten:
+#  workflow-soort 'kanaal-bijwerken' (of: ytauto kanaal --toepassen).
+#  Wat hier leeg is of ontbreekt, blijft op YouTube zoals het is;
+#  er wordt nooit een rij of afspeellijst weggehaald. De naam, de
+#  handle en de profielfoto kan alleen YouTube Studio veranderen.
+#  De taal van de pagina is channel.language hierboven.
+# ------------------------------------------------------------
+kanaal:
+  # Hooguit 1000 tekens. Sinds 14-12-2026; daarvoor stond er "Subscribe;)".
+  description: |-
+    Lumparty tells the world's strangest stories: old folk tales and legends, true mysteries, and the surprising history hiding in everyday things.
+
+    • Strange but True: one surprising fact in under a minute, like the Viking word hiding in every window.
+    • Folk Tales in a Minute: myths, legends and fairy tales from around the world, each told in about a minute.
+    • Mysteries in a Minute: real mysteries and strange events from history, in about a minute.
+    • Folk Tales & Legends: the full stories, told the way they were first written down.
+
+    Every story comes with its own illustrations and a calm storyteller's voice. Two new Shorts and one longer story every day.
+
+    Subscribe ;)
+  # Zoektermen; woordgroepen mogen, samen hooguit 500 tekens.
+  keywords: [folklore, folk tales, myths, legends, mythology, fairy tales,
+             true mysteries, unsolved mysteries, strange but true, history facts,
+             fun facts, word origins, etymology, Viking history, medieval history,
+             storytelling, Lumparty]
+  country: ""                   # leeg = laten zoals het is (nu NL)
+  # Speelt bovenaan de pagina voor wie nog niet geabonneerd is. Een video-id;
+  # leeg = laten zoals het is. BPKS7AWOVsg is de Viking Wind-Eye, de best
+  # bekeken video (14-12-2026).
+  trailer: BPKS7AWOVsg
+  # Een eigen banner: 16:9, minstens 2048x1152 (beter 2560x1440), hooguit
+  # 6 MB. Leeg = de huidige blijft staan.
+  banner: ""
+  # Omschrijving per afspeellijst (de titels uit publish.playlists).
+  playlists:
+    "Strange but True": >-
+      One surprising fact in under a minute: the forgotten history behind
+      everyday words, habits and objects.
+    "Folk Tales in a Minute": >-
+      Folk tales, myths and legends from around the world, each told in about
+      a minute.
+    "Mysteries in a Minute": >-
+      Real mysteries and strange events from history, each told in about a
+      minute.
+    "Folk Tales & Legends": >-
+      Folk tales, myths and legends from around the world, told in full the way
+      they were first written down, with illustrations and a calm storyteller's
+      voice.
+    "True Mysteries": >-
+      True mysteries and unexplained events from history, told in full with
+      illustrations and a calm storyteller's voice.
+  # Rijen op de startpagina, van boven naar beneden, onder de eerste rij van
+  # YouTube zelf. Een lijst zonder video's komt er pas als hij er een heeft.
+  # YouTube staat hooguit 10 rijen toe; er stonden er al 6.
+  shelves:
+    - Strange but True
+    - Folk Tales in a Minute
+    - Mysteries in a Minute
+    - Folk Tales & Legends
+    - True Mysteries
+
+# ------------------------------------------------------------
 #  VEILIGHEID (niet uitzetten - dit beschermt je kanaal)
 # ------------------------------------------------------------
 safety:
