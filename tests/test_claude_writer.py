@@ -842,3 +842,78 @@ def test_een_short_titel_noemt_een_tegenstelling_niet_alleen_het_onderwerp(story
     prompt = " ".join(claude_writer.build_short_prompt(story_cfg).split())
     assert "titels met een tegenstelling of een verrassende bewering" in prompt
     assert "The City That Tried to Cure Dancing With Music" in prompt
+
+
+# ---------------------------------------------------------------------------
+#  De proef met korte Shorts
+# ---------------------------------------------------------------------------
+
+
+def test_de_korte_short_krijgt_de_korte_opdracht_en_onthoudt_dat(monkeypatch, story_cfg):
+    story_cfg.secrets.anthropic_api_key = "test-sleutel"
+    kort: dict = {}
+    _nep_claude(monkeypatch, short_van_claude(), kort)
+    bp = claude_writer.write_short(story_cfg, genre="facts", variant="kort")
+    assert bp.variant == "kort"
+    assert "70 tot 85 woorden" in kort["system"]
+    # Als laatste, zodat de korte lengte voorgaat op wat de soort zegt.
+    assert kort["system"].index("Soort: wist je dat") < kort["system"].index("korte versie")
+    assert kort["system"].index("# Lengte") < kort["system"].index("korte versie")
+
+    gewoon: dict = {}
+    _nep_claude(monkeypatch, short_van_claude(), gewoon)
+    bp = claude_writer.write_short(story_cfg, variant="gewoon")
+    assert bp.variant == "gewoon" and "korte versie" not in gewoon["system"]
+    # De helft gaat mee in de boekhouding (raw_json).
+    assert Blueprint.from_dict(json.loads(bp.to_json())).variant == "gewoon"
+
+    zonder: dict = {}
+    _nep_claude(monkeypatch, short_van_claude(), zonder)
+    assert claude_writer.write_short(story_cfg).variant == ""
+
+
+def test_de_proef_gaat_om_en_om_per_plek_en_elke_dag_andersom(story_cfg):
+    from datetime import datetime, timezone
+
+    from ytauto.pipeline import short_variant
+
+    story_cfg.raw.setdefault("shorts", {})["proef_kort"] = {"aan": True}
+
+    def plek(dag, uur):
+        return datetime(2026, 12, dag, uur, 0, tzinfo=timezone.utc)
+
+    reeks = [short_variant(story_cfg, plek(dag, uur)) for dag in (15, 16, 17, 18)
+             for uur in (7, 18)]
+    assert set(reeks) == {"kort", "gewoon"}
+    assert reeks.count("kort") == reeks.count("gewoon") == 4
+    ochtenden, avonden = reeks[0::2], reeks[1::2]
+    assert ochtenden.count("kort") == avonden.count("kort") == 2
+    assert all(a != b for a, b in zip(ochtenden, avonden))
+
+    story_cfg.raw["shorts"]["proef_kort"]["aan"] = False
+    assert short_variant(story_cfg, plek(15, 7)) == ""
+
+
+def test_make_short_kiest_de_helft_bij_de_plek(monkeypatch, story_cfg, tmp_path):
+    from datetime import datetime, timezone
+
+    from ytauto import pipeline
+    from ytauto.db import Store
+
+    gebruikt: dict = {}
+    _nep_claude(monkeypatch, short_van_claude(), gebruikt)
+    monkeypatch.setattr(pipeline, "OUT_DIR", tmp_path / "out")
+    monkeypatch.setattr(pipeline, "set_current", lambda key: None)
+    monkeypatch.setattr(pipeline, "resolve_script_provider", lambda cfg: "claude")
+    story_cfg.secrets.anthropic_api_key = "test-sleutel"
+    story_cfg.raw.setdefault("shorts", {})["proef_kort"] = {"aan": True}
+
+    for uur in (7, 18):
+        plek = datetime(2026, 12, 15, uur, 0, tzinfo=timezone.utc)
+        verwacht = pipeline.short_variant(story_cfg, plek)
+        store = Store(tmp_path / f"db-{uur}.sqlite")
+        _, episode = pipeline.make_short(story_cfg, store=store, moment=plek)
+        assert episode.blueprint.variant == verwacht
+        assert ("korte versie" in gebruikt["system"]) == (verwacht == "kort")
+        opgeslagen = json.loads(store.all_episodes()[0]["raw_json"])
+        assert opgeslagen["variant"] == verwacht

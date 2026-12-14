@@ -290,6 +290,16 @@ het afloopt — en pas daarna met wie en waar. De zinnen komen uit hetzelfde
 patroon als het lange verhaal, maar er worden er tien gekozen in plaats van
 zeventig, en de stiltes ertussen zijn korter.
 
+**De proef met korte Shorts** (vanaf 15-12-2026). De helft van de Shorts
+is kort: zo'n 35 seconden, en de laatste zin loopt over in de eerste, zodat
+wie hem opnieuw ziet geen naad merkt. De andere helft blijft zoals hij was.
+Welke helft een Short is, gaat om en om per plek en elke dag andersom, zodat
+het tijdstip geen verschil maakt; de helft staat bij de Short in de
+boekhouding. `ytauto stats` zet ze naast elkaar: hoeveel Shorts, de
+middelste weergaven en hoeveel er gemiddeld van bekeken werd. Uitzetten:
+`shorts` → `proef_kort` → `aan: false`. Een korte Short proeven zonder
+upload: workflow-soort **scriptproef** met `short kort`.
+
 **De tekst staat in beeld.** Het grootste deel van de Shorts wordt zonder
 geluid bekeken; een verhaal dat alleen verteld wordt is dan een reeks
 landschappen zonder betekenis. Elke zin wordt daarom in stukjes van twee tot

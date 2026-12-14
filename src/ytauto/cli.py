@@ -85,7 +85,7 @@ def cmd_short(args) -> int:
             if reden:
                 print(f"  Overgeslagen: {reden}")
                 return 0
-    staand, episode = make_short(cfg, hint=args.hint)
+    staand, episode = make_short(cfg, hint=args.hint, moment=args.slot)
     bp = episode.blueprint
     print(f"\n  {bp.title}")
     print(f"  {len(bp.beats)} beats, {bp.word_count} woorden, "
@@ -106,7 +106,7 @@ def cmd_short(args) -> int:
 
 def cmd_stats(args) -> int:
     """Haalt de YouTube-cijfers op en laat zien welke soort er vaker komt."""
-    from .scripting.genres import describe_weights, score, watch_time
+    from .scripting.genres import describe_weights, proef_regels, score, watch_time
     from .youtube.stats import refresh_stats, refresh_watch_time, watch_time_problem
 
     cfg = load_config()
@@ -130,6 +130,10 @@ def cmd_stats(args) -> int:
         kijk = watch_time(r)
         deel = f"{kijk[1]:>4.0f}%" if kijk else "    -"
         print(f"  {r['views']:>7} weergaven {deel}  {r['genre']:<8} {soort:<5}  {r['title']}")
+    proef = proef_regels(store.published_videos())
+    if proef:
+        print()
+        print("\n".join(proef))
     print("\n  Kans per soort bij de volgende keer:")
     print(describe_weights(cfg, store.published_videos()))
     return 0

@@ -8,6 +8,7 @@ dubbele punt een wens voor het verhaal:
 
     short                          vrije keuze, zoals een gewone Short
     short mystery                  vrije keuze binnen de mysteries
+    short facts kort               de korte versie uit de proef met Shorts
     video folklore high: Godfather Death
 
 Er wordt niets ingesproken, gerenderd, geüpload of in de database gezet. De
@@ -41,16 +42,17 @@ class Onderdeel:
     wens: str | None = None
     genre: str | None = None        # None: zoals de dagplanning kiest
     effort: str | None = None       # None: zoals in channel.yaml
+    variant: str | None = None      # alleen Shorts: "kort" of "gewoon" (de proef)
 
     def naam(self) -> str:
-        delen = [self.soort, self.genre or "", self.effort or ""]
+        delen = [self.soort, self.genre or "", self.effort or "", self.variant or ""]
         kop = " ".join(d for d in delen if d)
         return f"{kop}: {self.wens}" if self.wens else kop
 
 
 def lees_onderdelen(tekst: str) -> list[Onderdeel]:
     """'short: wens | video high | short' wordt een lijst onderdelen."""
-    from .scripting.claude_writer import EFFORTS
+    from .scripting.claude_writer import EFFORTS, VARIANTEN
     from .scripting.genres import GENRES
 
     uit = []
@@ -68,13 +70,18 @@ def lees_onderdelen(tekst: str) -> list[Onderdeel]:
                 deel.genre = woord
             elif woord in EFFORTS:
                 deel.effort = woord
+            elif woord in VARIANTEN:
+                deel.variant = woord
             else:
                 raise ValueError(
-                    f"'{woord}' in '{stuk}' is geen soort ({', '.join(GENRES)}) "
-                    f"en geen effort ({', '.join(EFFORTS)})"
+                    f"'{woord}' in '{stuk}' is geen soort ({', '.join(GENRES)}), "
+                    f"geen effort ({', '.join(EFFORTS)}) en geen versie "
+                    f"({', '.join(VARIANTEN)})"
                 )
         if deel.soort == "video" and deel.genre == "facts":
             raise ValueError("feiten bestaan alleen als Short, niet als lange video")
+        if deel.soort == "video" and deel.variant:
+            raise ValueError("kort en gewoon horen bij de proef met Shorts, niet bij een lange video")
         uit.append(deel)
     if not uit:
         raise ValueError("geen onderdelen; bijvoorbeeld: short | video: Godfather Death")
@@ -137,7 +144,8 @@ def schrijf_onderdeel(cfg: Config, deel: Onderdeel, store, gemaakt: list[str]):
 
         def schrijf(extra: str):
             return claude_writer.write_short(staand, already_made=al_gemaakt, hint=deel.wens,
-                                             genre=genre, feedback=lessen + extra)
+                                             genre=genre, feedback=lessen + extra,
+                                             variant=deel.variant or "")
         return claude_met_herkansing(schrijf, staand), staand, genre
 
     def schrijf_lang(extra: str):

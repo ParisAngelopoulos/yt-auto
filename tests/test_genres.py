@@ -121,3 +121,25 @@ def test_run_once_zonder_upload_negeert_rem(monkeypatch):
     import pytest
     with pytest.raises(Gemaakt):
         pipeline.run_once(None, do_publish=False)
+
+
+def test_de_proef_met_korte_shorts_naast_elkaar():
+    import json
+
+    def proef(variant, views, seconden=None, deel=None, short=True):
+        return {"shorts": int(short), "views": views, "avg_view_seconds": seconden,
+                "avg_view_percent": deel, "raw_json": json.dumps({"variant": variant})}
+
+    assert genres.proef_regels([proef("", 40), proef("kort", 9, short=False)]) == []
+    regels = genres.proef_regels([
+        proef("kort", 10, 30, 80), proef("kort", 900), proef("kort", 30, 20, 60),
+        proef("gewoon", 50, 33, 50), proef("", 1000),
+        {"shorts": 1, "views": 5, "avg_view_seconds": None, "avg_view_percent": None,
+         "raw_json": "kapot"},
+    ])
+    assert "Proef korte Shorts" in regels[0]
+    assert regels[1].split() [:3] == ["kort", "3", "Shorts,"]
+    # De middelste, niet het gemiddelde: één uitschieter van 900 telt niet zwaar.
+    assert "middelste 30 weergaven" in regels[1]
+    assert "gemiddeld 70% bekeken (25 s, 2 met kijkduur)" in regels[1]
+    assert "gewoon" in regels[2] and "middelste 50 weergaven" in regels[2]

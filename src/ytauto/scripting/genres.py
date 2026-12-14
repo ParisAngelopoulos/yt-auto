@@ -325,6 +325,39 @@ def _watch_text(row: Any) -> str:
     return f", gemiddeld {tel // 60}:{tel % 60:02d} bekeken, {deel:.0f}% van de video"
 
 
+def proef_regels(rows: list[Any]) -> list[str]:
+    """De proef met korte Shorts: per helft hoeveel Shorts, de middelste
+    weergaven (één uitschieter trekt een gemiddelde scheef) en hoeveel van
+    de Short er gemiddeld bekeken werd. Leeg zolang er geen proef-Shorts zijn."""
+    import statistics
+
+    helften: dict[str, list[Any]] = {"kort": [], "gewoon": []}
+    for row in rows:
+        if not row["shorts"]:
+            continue
+        try:
+            variant = (json.loads(row["raw_json"] or "{}") or {}).get("variant") or ""
+        except (TypeError, ValueError):
+            continue
+        if variant in helften:
+            helften[variant].append(row)
+    if not any(helften.values()):
+        return []
+    regels = ["  Proef korte Shorts (de helft kort, de andere helft zoals altijd):"]
+    for naam, rijen in helften.items():
+        weergaven = [int(r["views"]) for r in rijen if r["views"] is not None]
+        kijk = [k for k in (watch_time(r) for r in rijen) if k]
+        regel = f"    {naam:<7} {len(rijen):>2} Shorts"
+        if weergaven:
+            regel += f", middelste {statistics.median(weergaven):.0f} weergaven"
+        if kijk:
+            seconden = sum(k[0] for k in kijk) / len(kijk)
+            deel = sum(k[1] for k in kijk) / len(kijk)
+            regel += f", gemiddeld {deel:.0f}% bekeken ({seconden:.0f} s, {len(kijk)} met kijkduur)"
+        regels.append(regel)
+    return regels
+
+
 def describe_weights(cfg: Config, rows: list[Any]) -> str:
     """Leesbaar overzicht voor 'ytauto stats'."""
     delen = []

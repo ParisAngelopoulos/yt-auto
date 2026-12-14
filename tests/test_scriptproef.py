@@ -23,11 +23,18 @@ def test_onderdelen_lezen():
     assert delen[2].naam() == "short mystery"
 
 
+def test_de_korte_versie_proeven():
+    deel, = lees_onderdelen("short facts kort")
+    assert deel == Onderdeel("short", None, genre="facts", variant="kort")
+    assert deel.naam() == "short facts kort"
+
+
 @pytest.mark.parametrize("tekst, fout", [
     ("", "geen onderdelen"),
     ("King Labraid", "begint niet met short of video"),
     ("short hoog: King Labraid", "'hoog'"),
     ("video facts", "alleen als Short"),
+    ("video kort", "proef met Shorts"),
     (" | ".join(["short"] * 7), "hooguit 6"),
 ])
 def test_onduidelijke_onderdelen_worden_geweigerd(tekst, fout):
