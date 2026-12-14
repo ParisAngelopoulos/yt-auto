@@ -153,9 +153,37 @@ kijken. Bedenk eerst in stilte vijf kandidaten en kies de sterkste:
 """
 
 
-def attention(genre: str) -> str:
-    """Hoe Claude het onderwerp kiest: anders voor een feit dan voor een verhaal."""
-    return FACTS_ATTENTION if genre == "facts" else ATTENTION
+# Een lange video wordt vooral gevonden via zoeken, dus daar telt wat mensen
+# kennen. Een Short komt vanzelf voorbij in de feed; daar werkt het onbekende.
+VIDEO_ATTENTION = """
+Kies het onderwerp met zorg; dat bepaalt meer dan iets anders of deze video
+ooit bekeken wordt. Een lange video op een klein kanaal wordt vooral
+gevonden doordat iemand ernaar zoekt. Bedenk eerst in stilte vijf kandidaten
+en kies de sterkste:
+  - een verhaal, figuur, wezen, plek of gebeurtenis waar mensen naar zoeken:
+    een naam die ze ergens van kennen (Baba Yaga, de Wilde Jacht, de
+    Flannan Isles). Liever een minder bekend verhaal over een bekende naam
+    dan een verhaal waar bijna niemand van hoorde;
+  - als het past bij de tijd van het jaar (zie de datum hieronder), iets
+    waar mensen nu naar zoeken: in december winter- en midwinterfolklore,
+    rond Halloween spoken en wezens;
+  - een koude opening die je niet kunt wegklikken: concreet, vreemd, met
+    gevolgen;
+  - iemand die iets wil en iets riskeert, met een prijs die oploopt;
+  - een wending of onthulling waar het verhaal naartoe werkt, en een slot
+    dat iets kost of omdraait;
+  - een verhaal dat zich laat vertellen als een reeks momenten, niet een dat
+    vooral uit uitleg bestaat (stambomen, lijsten van goden, een moraal met
+    weinig gebeurtenissen).
+"""
+
+
+def attention(genre: str, lang: bool = False) -> str:
+    """Hoe Claude het onderwerp kiest: anders voor een feit dan voor een
+    verhaal, en bij een lange video anders dan bij een Short."""
+    if genre == "facts":
+        return FACTS_ATTENTION
+    return VIDEO_ATTENTION if lang else ATTENTION
 
 
 # ---------------------------------------------------------------------------
@@ -323,6 +351,39 @@ def _watch_text(row: Any) -> str:
     seconden, deel = kijk
     tel = int(round(seconden))
     return f", gemiddeld {tel // 60}:{tel % 60:02d} bekeken, {deel:.0f}% van de video"
+
+
+def proef_regels(rows: list[Any]) -> list[str]:
+    """De proef met korte Shorts: per helft hoeveel Shorts, de middelste
+    weergaven (één uitschieter trekt een gemiddelde scheef) en hoeveel van
+    de Short er gemiddeld bekeken werd. Leeg zolang er geen proef-Shorts zijn."""
+    import statistics
+
+    helften: dict[str, list[Any]] = {"kort": [], "gewoon": []}
+    for row in rows:
+        if not row["shorts"]:
+            continue
+        try:
+            variant = (json.loads(row["raw_json"] or "{}") or {}).get("variant") or ""
+        except (TypeError, ValueError):
+            continue
+        if variant in helften:
+            helften[variant].append(row)
+    if not any(helften.values()):
+        return []
+    regels = ["  Proef korte Shorts (de helft kort, de andere helft zoals altijd):"]
+    for naam, rijen in helften.items():
+        weergaven = [int(r["views"]) for r in rijen if r["views"] is not None]
+        kijk = [k for k in (watch_time(r) for r in rijen) if k]
+        regel = f"    {naam:<7} {len(rijen):>2} Shorts"
+        if weergaven:
+            regel += f", middelste {statistics.median(weergaven):.0f} weergaven"
+        if kijk:
+            seconden = sum(k[0] for k in kijk) / len(kijk)
+            deel = sum(k[1] for k in kijk) / len(kijk)
+            regel += f", gemiddeld {deel:.0f}% bekeken ({seconden:.0f} s, {len(kijk)} met kijkduur)"
+        regels.append(regel)
+    return regels
 
 
 def describe_weights(cfg: Config, rows: list[Any]) -> str:

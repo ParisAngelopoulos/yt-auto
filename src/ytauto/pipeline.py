@@ -304,15 +304,33 @@ def shorts_config(cfg: Config) -> Config:
     return Config(raw=raw, curriculum=cfg.curriculum, secrets=cfg.secrets)
 
 
+def short_variant(cfg: Config, moment: datetime | None = None) -> str:
+    """Welke helft van de proef met korte Shorts deze Short is: "kort",
+    "gewoon", of leeg als er geen proef loopt (shorts.proef_kort.aan).
+
+    Om en om per plek, en elke dag andersom: zo komt "kort" even vaak om
+    07:00 als om 18:00, en ligt een verschil niet aan het tijdstip.
+    """
+    proef = (cfg.raw.get("shorts") or {}).get("proef_kort") or {}
+    if not proef.get("aan"):
+        return ""
+    moment = moment or datetime.now(timezone.utc)
+    middag = 1 if moment.astimezone(timezone.utc).hour >= 12 else 0
+    datum = moment.astimezone(timezone.utc).date()
+    return "kort" if (datum.toordinal() + middag) % 2 == 0 else "gewoon"
+
+
 def make_short(cfg: Config, hint: str | None = None,
-               store: Store | None = None) -> tuple[Config, Episode]:
+               store: Store | None = None,
+               moment: datetime | None = None) -> tuple[Config, Episode]:
     """Schrijft een Short en geeft de config terug waarmee hij gerenderd wordt.
 
     Staat er een Anthropic-sleutel, dan schrijft Claude de Short: één eigen
     verhaal van een minuut, geen ingekort lang verhaal. Anders, of als dat
     misgaat, schrijft de ingebouwde verteller hem. Ollama slaat Shorts over;
     een lokaal model houdt een verhaal in tien zinnen niet goed genoeg bij
-    elkaar.
+    elkaar. `moment` is de plek waarvoor hij gemaakt wordt (anders nu); dat
+    bepaalt de helft van de proef met korte Shorts.
     """
     from .scripting.local_writer import write_short
 
@@ -331,9 +349,13 @@ def make_short(cfg: Config, hint: str | None = None,
         try:
             made = already_made(store)
             soort, lessen = plan_genre(cfg, store, "short")
+            variant = short_variant(cfg, moment)
+            if variant:
+                print(f"  proef: {'korte' if variant == 'kort' else 'gewone'} Short")
             blueprint = claude_met_herkansing(
                 lambda extra: claude_short(staand, already_made=made, hint=hint,
-                                           genre=soort, feedback=lessen + extra), staand)
+                                           genre=soort, feedback=lessen + extra,
+                                           variant=variant), staand)
             if blueprint.key in store.taken_keys():
                 blueprint.key = f"{blueprint.key}-{len(made) + 1}"
             report = check_blueprint(staand, blueprint)
@@ -585,7 +607,7 @@ def run_short(cfg: Config, progress: Progress = _noop, do_publish: bool = True,
         if reden:
             return {"status": "skipped", "reason": reden}
 
-    staand, episode = make_short(cfg, hint=hint, store=store)
+    staand, episode = make_short(cfg, hint=hint, store=store, moment=slot)
     progress("script klaar", 0.05)
     make_video(staand, episode, progress=progress)
 

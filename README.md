@@ -134,6 +134,18 @@ Keurt de veiligheidscontrole een script van Claude af (meestal om één woord of
 zin), dan krijgt Claude de reden te horen en één herkansing. Pas als ook die
 wordt afgekeurd, neemt de ingebouwde verteller het over.
 
+**Een lange video wordt gezocht, een Short komt voorbij.** Een Short toont
+YouTube zelf in de feed; daar werken een titel met een haak en een verhaal dat
+weinig mensen kennen. Een lange video op een klein kanaal wordt vooral gevonden
+doordat iemand ernaar zoekt, en mensen zoeken op een naam. Daarom kiest Claude
+voor een lange video sinds 15-12-2026 een onderwerp waar mensen naar zoeken (een
+bekend verhaal, figuur, wezen, plek of gebeurtenis, en wat bij de tijd van het
+jaar past: in december winterfolklore), en begint de titel met die naam:
+"Koschei the Deathless: The Prisoner Who Begged for Water" in plaats van "He
+Gave Three Buckets of Water to a Chained Prisoner". De haak staat op de
+thumbnail. De lange video's zijn sindsdien half volksverhalen, half
+waargebeurde mysteries (`genres` → `video` in `config/channel.yaml`).
+
 ### Eerst lezen: de scriptproef
 
 Wil je weten wat een andere opdracht of een ander model oplevert voordat het
@@ -289,6 +301,16 @@ weggeklikt. Daarom opent hij met een haak — wat er op het spel staat, of hoe
 het afloopt — en pas daarna met wie en waar. De zinnen komen uit hetzelfde
 patroon als het lange verhaal, maar er worden er tien gekozen in plaats van
 zeventig, en de stiltes ertussen zijn korter.
+
+**De proef met korte Shorts** (vanaf 15-12-2026). De helft van de Shorts
+is kort: zo'n 35 seconden, en de laatste zin loopt over in de eerste, zodat
+wie hem opnieuw ziet geen naad merkt. De andere helft blijft zoals hij was.
+Welke helft een Short is, gaat om en om per plek en elke dag andersom, zodat
+het tijdstip geen verschil maakt; de helft staat bij de Short in de
+boekhouding. `ytauto stats` zet ze naast elkaar: hoeveel Shorts, de
+middelste weergaven en hoeveel er gemiddeld van bekeken werd. Uitzetten:
+`shorts` → `proef_kort` → `aan: false`. Een korte Short proeven zonder
+upload: workflow-soort **scriptproef** met `short kort`.
 
 **De tekst staat in beeld.** Het grootste deel van de Shorts wordt zonder
 geluid bekeken; een verhaal dat alleen verteld wordt is dan een reeks

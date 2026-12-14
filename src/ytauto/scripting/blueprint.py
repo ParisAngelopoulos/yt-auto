@@ -162,6 +162,8 @@ class Blueprint:
     # dezelfde baard heeft.
     period: str = ""
     cast: list[dict[str, str]] = field(default_factory=list)   # [{name, look}]
+    # Bij de proef met korte Shorts: "kort" of "gewoon". Leeg: geen proef.
+    variant: str = ""
 
     # -- opslag --
 
@@ -192,6 +194,7 @@ class Blueprint:
             cast=[{"name": str(lid.get("name") or "").strip(),
                    "look": str(lid.get("look") or "").strip()}
                   for lid in (data.get("cast") or []) if isinstance(lid, dict)],
+            variant=str(data.get("variant") or "").strip(),
         )
 
     @classmethod

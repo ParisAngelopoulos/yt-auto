@@ -39,6 +39,12 @@ shorts:
   lead_in: 0.30                 # stilte voor de zin; even lang als de overgang
   tail: 0.25                    # stilte erna
   opening_clip: true            # het eerste beeld beweegt echt (zie 'clips' hieronder)
+  # Proef vanaf 15-12-2026, met Paris afgesproken: de helft van de Shorts kort
+  # (zo'n 35 seconden, en het einde loopt over in het begin), de andere helft
+  # zoals altijd. Om en om per plek en elke dag andersom, zodat het tijdstip
+  # niet uitmaakt. Vergelijken: ytauto stats. Stoppen: aan: false.
+  proef_kort:
+    aan: true
   # motion en grain volgen 'video' hierboven; zet ze hier om alleen de
   # Shorts anders te laten doen, bijvoorbeeld:  motion: false
   # Zo ook de stem (zie 'STEM' hieronder). Alleen de Shorts met ElevenLabs:
@@ -57,8 +63,8 @@ shorts:
 # ------------------------------------------------------------
 genres:
   video:
-    folklore: 2
-    mystery: 1
+    folklore: 1                 # sinds 15-12-2026 gelijk: waargebeurde mysteries
+    mystery: 1                  # zijn op YouTube een groot genre voor lange video's
   short:
     folklore: 1
     mystery: 1
