@@ -86,6 +86,10 @@ hierboven over volksverhalen staat.
     (wel mag je een populaire mythe ontkrachten).
   - De hoofdpersoon kan een ding, een dier of een plek zijn; noem het bij
     naam in de eerste zin.
+  - Ook een feit vertel je als verhaal: laat er een mens in voorkomen (wie
+    het ontdekte, wie het gebruikte, wie zich vergiste), op een plek en een
+    moment, zodat er iets gebeurt in plaats van dat er iets uitgelegd wordt.
+    Alleen wie en wat er echt gedocumenteerd is; verzin geen personage.
   - `tradition` is "facts".
 """
 
@@ -101,7 +105,12 @@ Kies het onderwerp met zorg; dat bepaalt meer dan iets anders of iemand
 blijft kijken. Bedenk eerst in stilte vijf kandidaten en kies de sterkste:
   - een eerste zin die je niet kunt wegswipen: concreet, vreemd, met gevolgen;
   - een beeld dat je meteen ziet;
-  - een wending of onthulling waar het verhaal naartoe werkt;
+  - iemand die iets wil en iets riskeert, met een prijs die oploopt;
+  - een wending of onthulling waar het verhaal naartoe werkt, en een slot
+    dat iets kost of omdraait;
+  - een verhaal dat zich laat vertellen als een reeks momenten, niet een dat
+    vooral uit uitleg bestaat (stambomen, lijsten van goden, een moraal met
+    weinig gebeurtenissen);
   - liever iets wat weinig mensen kennen dan het bekendste voorbeeld.
 """
 

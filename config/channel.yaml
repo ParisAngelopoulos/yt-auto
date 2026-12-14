@@ -152,6 +152,9 @@ script:
   provider: auto                # auto | local | ollama | claude | template
   model: claude-opus-5-5        # alleen voor claude
                                 # goedkoper alternatief: claude-sonnet-5-5 (ongeveer de helft)
+  # effort: high                # hoe diep Claude nadenkt: low, medium, high, xhigh of max.
+                                # Leeg = de standaard van het model (bij Opus 5.5: medium).
+                                # Hoger kost meer; probeer het eerst met ytauto scriptproef.
   ollama_model: qwen2.5:14b     # alleen voor ollama; eerst: ollama pull ...
   ollama_host: http://127.0.0.1:11434
 

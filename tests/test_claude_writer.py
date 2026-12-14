@@ -356,21 +356,152 @@ def test_make_short_valt_terug_op_de_verteller(monkeypatch, story_cfg, tmp_path)
     assert episode.blueprint.shorts is True
 
 
-def test_een_afgekeurde_claude_short_gaat_naar_de_verteller(monkeypatch, story_cfg, tmp_path):
-    """Eén woord op de merkenlijst mag niet de hele run laten vastlopen."""
-    from ytauto import pipeline
-    from ytauto.db import Store
+def _nep_claude_reeks(monkeypatch, antwoorden: list[dict]) -> list[dict]:
+    """Zoals `_nep_claude`, maar met een ander antwoord bij elke aanroep.
 
+    Geeft de lijst terug waarin elke aanroep wordt bijgehouden.
+    """
+    aanroepen: list[dict] = []
+
+    @dataclass
+    class Blok:
+        type: str
+        text: str
+
+    def antwoord_voor(data: dict):
+        class Antwoord:
+            content = [Blok("text", json.dumps(data))]
+            stop_reason = "end_turn"
+            stop_details = None
+
+            class usage:
+                input_tokens = 2000
+                output_tokens = 900
+        return Antwoord()
+
+    class Stream:
+        def __init__(self, data): self.data = data
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def get_final_message(self): return antwoord_voor(self.data)
+
+    class Messages:
+        def stream(self, **kwargs):
+            aanroepen.append(kwargs)
+            return Stream(antwoorden[min(len(aanroepen), len(antwoorden)) - 1])
+
+    class NepClient:
+        def __init__(self, api_key=None, **_): self.messages = Messages()
+
+    monkeypatch.setattr("anthropic.Anthropic", NepClient)
+    return aanroepen
+
+
+def _short_met_disney() -> dict:
     afgekeurd = short_van_claude()
     afgekeurd["beats"][2]["narration"] = "Elsa from Disney sang under the boat."
-    _nep_claude(monkeypatch, afgekeurd, {})
+    return afgekeurd
+
+
+def _short_klaarzetten(monkeypatch, story_cfg, tmp_path):
+    from ytauto import pipeline
+
     monkeypatch.setattr(pipeline, "OUT_DIR", tmp_path / "out")
     monkeypatch.setattr(pipeline, "set_current", lambda key: None)
     monkeypatch.setattr(pipeline, "resolve_script_provider", lambda cfg: "claude")
     story_cfg.secrets.anthropic_api_key = "test-sleutel"
 
+
+def test_een_afgekeurde_claude_short_krijgt_een_herkansing(monkeypatch, story_cfg, tmp_path):
+    """Eén woord mag geen Short van de verteller opleveren: Claude krijgt de
+    reden te horen en schrijft het opnieuw."""
+    from ytauto import pipeline
+    from ytauto.db import Store
+
+    aanroepen = _nep_claude_reeks(monkeypatch, [_short_met_disney(), short_van_claude()])
+    _short_klaarzetten(monkeypatch, story_cfg, tmp_path)
+
+    _, episode = pipeline.make_short(story_cfg, store=Store(tmp_path / "db.sqlite"))
+    assert episode.blueprint.source == "claude"
+    assert len(aanroepen) == 2
+    eerste = aanroepen[0]["messages"][0]["content"]
+    tweede = aanroepen[1]["messages"][0]["content"]
+    assert "afgekeurd door de veiligheidscontrole" not in eerste
+    assert "afgekeurd door de veiligheidscontrole" in tweede
+    assert "disney" in tweede.lower()
+    # De rest van de opdracht blijft gelijk: alleen de reden komt erbij.
+    assert aanroepen[0]["system"] == aanroepen[1]["system"]
+
+
+def test_een_twee_keer_afgekeurde_claude_short_gaat_naar_de_verteller(monkeypatch, story_cfg,
+                                                                     tmp_path):
+    """Eén woord op de merkenlijst mag niet de hele run laten vastlopen."""
+    from ytauto import pipeline
+    from ytauto.db import Store
+
+    aanroepen = _nep_claude_reeks(monkeypatch, [_short_met_disney()])
+    _short_klaarzetten(monkeypatch, story_cfg, tmp_path)
+
     _, episode = pipeline.make_short(story_cfg, store=Store(tmp_path / "db.sqlite"))
     assert episode.blueprint.source == "local"
+    assert len(aanroepen) == 2        # één herkansing, niet meer
+
+
+def _lang_verhaal(slot: str) -> Blueprint:
+    # Lang genoeg om door de controle te komen (minstens anderhalve minuut).
+    droom = [{"mode": "tell", "scene": 0,
+              "narration": f"In his dream, year {i} passed in a far city, and he grew older."}
+             for i in range(2, 32)]
+    return validate(Blueprint.from_dict({
+        "idea": "The Dream Under the Pagoda Tree", "title": "He Lived Twenty Years in One Afternoon",
+        "description": "", "tags": [], "lesson_kind": "chinese", "format": "folklore",
+        "backdrop_top": "#0B1026", "backdrop_bottom": "#2A2B52", "items": [],
+        "scenes": [{"setting": "coast", "time": "night"}],
+        "beats": [
+            {"mode": "hook", "narration": "One afternoon, a man fell asleep under an old tree.", "scene": 0},
+            {"mode": "title", "narration": "The Dream Under the Pagoda Tree.", "scene": 0,
+             "title": "The Dream Under the Pagoda Tree", "subtitle": "A tale from Tang China"},
+            *droom,
+            {"mode": "tell", "narration": "His friends were still washing their feet.", "scene": 0},
+            {"mode": "close", "narration": slot, "scene": 0},
+            {"mode": "source", "narration": "Written down by Li Gongzuo.", "scene": 0},
+        ],
+    }))
+
+
+def test_een_afgekeurd_lang_verhaal_krijgt_ook_een_herkansing(monkeypatch, story_cfg, tmp_path):
+    from ytauto import pipeline
+    from ytauto.db import Store
+    from ytauto.scripting import claude_writer as cw
+
+    pogingen = [_lang_verhaal("He woke up and joined Disney."), _lang_verhaal("He never drank again.")]
+    opdrachten: list[str] = []
+
+    def nep_schrijver(cfg, already_made=None, hint=None, genre="folklore", feedback=""):
+        opdrachten.append(feedback)
+        return pogingen[len(opdrachten) - 1]
+
+    monkeypatch.setattr(cw, "write_blueprint", nep_schrijver)
+    bp = pipeline._write_with(story_cfg, "claude", Store(tmp_path / "db.sqlite"), None)
+
+    assert bp.beats[-2].narration == "He never drank again."
+    assert len(opdrachten) == 2
+    assert "afgekeurd door de veiligheidscontrole" not in opdrachten[0]
+    assert "afgekeurd door de veiligheidscontrole" in opdrachten[1]
+    assert opdrachten[1].startswith(opdrachten[0])     # de lessen blijven staan
+
+
+def test_een_goedgekeurd_script_kost_maar_een_aanroep(story_cfg):
+    from ytauto.pipeline import claude_met_herkansing
+
+    opdrachten: list[str] = []
+
+    def schrijf(extra: str) -> Blueprint:
+        opdrachten.append(extra)
+        return _lang_verhaal("He never drank again.")
+
+    claude_met_herkansing(schrijf, story_cfg)
+    assert opdrachten == [""]
 
 
 def test_claude_kiest_camera_en_tempo_per_zin():
@@ -534,3 +665,32 @@ def test_de_beschrijving_eindigt_met_een_vraag_aan_de_kijker(story_cfg):
                    claude_writer.build_short_prompt(story_cfg)):
         assert "Sluit de beschrijving af met één korte vraag aan de kijker" in prompt
         assert "like and subscribe" in prompt
+
+
+def test_de_opdracht_zet_het_verhaal_voorop(story_cfg):
+    """Het verhaal gaat boven de techniek: eerst vertellen, dan pas beelden."""
+    lang = claude_writer.build_story_prompt(story_cfg)
+    kort = claude_writer.build_short_prompt(story_cfg)
+    for prompt in (lang, kort):
+        assert "# Het verhaal gaat voor" in prompt and "# Werkwijze" in prompt
+        assert "Steeds meer op het spel" in prompt and "Een slot dat landt" in prompt
+        # Eerst het verhaal, dan pas de onderdelen.
+        assert prompt.index("# Het verhaal gaat voor") < prompt.index("# Werkwijze")
+    assert lang.index("# Werkwijze") < lang.index("# Wat je oplevert")
+    assert kort.index("# Werkwijze") < kort.index("# Wat een goede Short is")
+    assert "Vooruitwijzen" in lang
+
+    # Een Short verklapt zijn clou niet in de haak of de titel.
+    kort = " ".join(kort.split())
+    assert "Verklap de clou dus nergens vooraf" in kort
+    assert "verklapt hem niet" in kort
+
+
+def test_de_keuze_vraagt_om_een_verhaal_met_iets_op_het_spel():
+    from ytauto.scripting.genres import ATTENTION, FACTS
+
+    assert "iets riskeert" in ATTENTION
+    assert "een reeks momenten" in ATTENTION
+    # Ook een feit krijgt een mens, maar geen verzonnen.
+    assert "laat er een mens in voorkomen" in FACTS
+    assert "verzin geen personage" in FACTS

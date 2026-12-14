@@ -241,6 +241,65 @@ def cast_rules(thumbnail: bool) -> str:
     tekenaar een koksmuts, bij "reading" een bril, bij "a cup" een koffiemok."""
 
 
+# Wat een verhaal trekt. Staat bovenaan in de opdracht: de technische eisen
+# (scenes, silhouetten, camera, beelden) zijn lang, en zonder dit wordt het
+# verhaal een nette samenvatting die klopt maar niet trekt.
+VERTELKUNST = """# Het verhaal gaat voor
+
+Alles hieronder over scenes, beelden en camera is ondergeschikt aan één
+ding: dat iemand die meeluistert wil horen hoe het verder gaat. Een verhaal
+dat klopt maar niet trekt, is mislukt. Veel kijkers luisteren zonder te
+kijken; het moet dus ook met de ogen dicht werken.
+
+Waarom iemand blijft luisteren:
+  - **Een vraag die trekt.** Na de opening weet de luisteraar welke vraag er
+    openligt (wat ziet hij aan het voeteneind? komt ze ooit terug?). Elke zin
+    maakt die vraag groter, of beantwoordt een kleinere en opent een nieuwe.
+    Een zin die alleen doorgeeft wat er gebeurde ("He travelled to the
+    castle.") is een zin waarop mensen afhaken.
+  - **Iemand om wie je geeft.** Geef de hoofdpersoon vroeg één menselijk,
+    concreet trekje: wat hij wil, waar hij bang voor is, wat hij liefheeft.
+    Wat er op het spel staat, moet hem persoonlijk iets kosten.
+  - **Steeds meer op het spel.** Elke wending maakt de prijs hoger of de
+    uitweg kleiner. Volksverhalen werken vaak in drieën: twee keer bijna, de
+    derde keer de echte prijs. Laat die derde keer voelen.
+  - **Toon de grote momenten, vat de rest samen.** De momenten waar het om
+    draait vertel je op ware grootte: wat je ziet en hoort, wat er gezegd
+    wordt, een stilte, een aarzeling. Reizen, jaren en herhalingen gaan in
+    één zin ("Seven winters passed."). Wie alles even snel vertelt, maakt een
+    samenvatting.
+  - **Plant en betaal.** Wat aan het eind beslist (een voorwerp, een belofte,
+    een waarschuwing, een eigenaardigheid) komt eerder al terloops langs.
+    Dan voelt het slot onvermijdelijk en toch verrassend.
+  - **Concreet.** Per moment één precies detail, liefst iets wat je hoort,
+    ruikt of voelt: een nat touw, de geur van kaarsvet, een stem die te
+    dichtbij klinkt. Geen woorden die iets beweren in plaats van het te tonen
+    ("terrible", "mysterious", "eerie", "beautiful"): laat het detail het
+    werk doen.
+  - **Ritme.** Korte zinnen, maar niet allemaal even kort en niet steeds met
+    dezelfde opbouw. Laat na een langere zin een heel korte vallen, op het
+    moment dat het ertoe doet. Begin geen drie zinnen achter elkaar met "He",
+    "She" of "Then".
+  - **Laat ze spreken.** Op de beslissende momenten zegt een personage zelf
+    iets, kort en in gewone taal. Eén goede zin dialoog zegt meer dan een
+    alinea uitleg.
+  - **Een slot dat landt.** Het einde beantwoordt de vraag van het begin, met
+    een beeld of een zin die blijft hangen. Liever een gevolg of een ironie
+    dan uitleg."""
+
+
+WERKWIJZE = """# Werkwijze
+
+Doe dit in stilte, voordat je de blueprint invult:
+  1. Kies het verhaal.
+  2. Vertel het eerst alleen als verhaal, zin voor zin, zoals je het hardop
+     aan tafel zou doen; nog zonder scenes en beelden.
+  3. Lees het terug als iemand die elk moment kan wegklikken. Waar zakt het
+     in? Welke zin geeft alleen informatie door? Waar vat je samen wat je ook
+     kunt laten gebeuren? Verklapt het begin het slot? Herschrijf die plekken.
+  4. Verdeel het dan pas over beats en scenes, en beschrijf de beelden."""
+
+
 # Hoofdstukken in de tijdbalk van een lange video. De code zet ze met de
 # echte tijden in de beschrijving.
 HOOFDSTUKKEN = """# Hoofdstukken
@@ -274,6 +333,13 @@ Streeflengte: ongeveer {minuten} minuten gesproken tekst. Dat is ongeveer
 
 # Briefing van de eigenaar
 {brief}
+
+{VERTELKUNST}
+  - **Vooruitwijzen.** Een enkele zin als "He would remember that laugh
+    seven years later." trekt de luisteraar door een stuk heen dat anders
+    zou slepen. Eén of twee per verhaal, niet meer.
+
+{WERKWIJZE}
 
 # Wat je oplevert
 
@@ -482,6 +548,15 @@ Publiek: {cfg.channel['audience']}
 # Briefing van de eigenaar
 {brief}
 
+{VERTELKUNST}
+
+In een minuut betekent dat: een haak die een vraag stelt, wie het overkomt
+en wat er op het spel staat, één of twee stappen waarin het erger wordt, en
+de clou die de vraag beantwoordt. Het moment vlak voor de clou mag even
+stilstaan: één detail, of één zin die iemand zegt.
+
+{WERKWIJZE}
+
 # Wat een goede Short is
 
 Eén verhaal dat in een minuut af is. Kies een kort volksverhaal, een sage of
@@ -519,10 +594,16 @@ Een blueprint met `scenes` en `beats`, net als bij een lang verhaal, maar kleine
 `beats`: negen tot twaalf, in deze volgorde:
   - precies één `hook` als eerste: één zin van hooguit twaalf woorden die de
     kijker vasthoudt én al zegt waar het over gaat. Begin met het vreemdste
-    concrete ding, niet met een jaartal, een plaatsnaam of "long ago": niet
+    concrete ding dat de afloop nog niet verklapt, niet met een jaartal, een
+    plaatsnaam of "long ago": niet
     "In January 1921, a schooner ran aground with no one aboard", wel "A
     ship ran aground with every sail set, and no one aboard." Geen vraag aan
     de kijker, geen "wist je dat".
+  - de haak stelt de vraag, de clou beantwoordt hem. Verklap de clou dus
+    nergens vooraf. Is het vreemdste ding in het verhaal juist de afloop
+    (een harp die het geheim van de koning zingt), begin dan bij wat daaraan
+    voorafgaat ("Every man who cut King Labraid's hair was put to death.")
+    en bewaar de harp voor de laatste zin.
   - de tweede beat maakt het erger of roept de vraag op waar de Short om
     draait. Na vijf seconden moet de kijker willen weten hoe het afloopt.
   - noem in de tweede of derde beat terloops waar het verhaal vandaan komt,
@@ -600,7 +681,8 @@ betekenis in een levende cultuur laat je staan.
 `title` is de titel van de Short: hooguit 50 tekens, en liever de kern die
 nieuwsgierig maakt dan de naam van het verhaal ("The Horse That Rang the Bell
 of Justice" in plaats van "The Bell of Atri"). Waar, geen clickbait, geen
-hoofdletters door elkaar, geen hashtags.
+hoofdletters door elkaar, geen hashtags. De titel maakt nieuwsgierig naar de
+clou, maar verklapt hem niet.
 `description` is twee of drie zinnen over het verhaal; noem daarin de naam
 van het verhaal en waar het vandaan komt, en wie het opschreef als dat bekend is.
 {REACTIEVRAAG}
@@ -736,6 +818,28 @@ def write_blueprint(
     return blueprint
 
 
+# Hoe diep Claude nadenkt. Leeg is de standaard van het model (bij Opus 5.5
+# is dat "medium"); hoger kost meer denkwerk en dus meer uitvoertokens.
+EFFORTS = ("low", "medium", "high", "xhigh", "max")
+
+# Elke aanroep: (model, tokens in, tokens uit). Zo kan de scriptproef laten
+# zien wat een script kostte, herkansing meegerekend.
+VERBRUIK: list[tuple[str, int, int]] = []
+
+
+def effort_van(cfg: Config) -> str | None:
+    """Het ingestelde effort-niveau, of None voor de standaard van het model."""
+    effort = str(cfg.script.get("effort") or "").strip().lower()
+    if not effort:
+        return None
+    if effort not in EFFORTS:
+        # Een tikfout mag geen script kosten: dan gewoon de standaard.
+        print(f"  script.effort {effort!r} bestaat niet (kies uit {', '.join(EFFORTS)}); "
+              "Claude schrijft met de standaard.")
+        return None
+    return effort
+
+
 def _ask(cfg: Config, system: str, user: str, schema: dict) -> tuple[dict, str, object]:
     """Eén aanroep naar Claude met een afgedwongen JSON-schema."""
     try:
@@ -756,6 +860,11 @@ def _ask(cfg: Config, system: str, user: str, schema: dict) -> tuple[dict, str, 
     client = anthropic.Anthropic(api_key=api_key, max_retries=5)
     model = cfg.script.get("model", "claude-opus-5-5")
 
+    output_config: dict = {"format": {"type": "json_schema", "schema": schema}}
+    effort = effort_van(cfg)
+    if effort:
+        output_config["effort"] = effort
+
     # Streamen omdat een compleet script makkelijk 6000 tokens uitvoer is;
     # zonder streaming loopt zo'n aanroep tegen de HTTP-timeout aan.
     with client.messages.stream(
@@ -766,9 +875,12 @@ def _ask(cfg: Config, system: str, user: str, schema: dict) -> tuple[dict, str, 
         thinking={"type": "adaptive"},
         system=system,
         messages=[{"role": "user", "content": user}],
-        output_config={"format": {"type": "json_schema", "schema": schema}},
+        output_config=output_config,
     ) as stream:
         response = stream.get_final_message()
+    gebruik = getattr(response, "usage", None)
+    if gebruik is not None:
+        VERBRUIK.append((model, gebruik.input_tokens, gebruik.output_tokens))
 
     if response.stop_reason == "refusal":
         detail = getattr(response.stop_details, "explanation", "") or ""
