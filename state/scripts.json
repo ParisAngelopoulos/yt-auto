@@ -1,5 +1,290 @@
 [
   {
+    "idea": "The Little Shroud (Das Totenhemdchen), Brothers Grimm KHM 109: a mother cannot stop weeping for her dead seven-year-old son. He returns at night, and finally comes in his burial shroud to tell her that her tears keep it wet and he cannot sleep in his grave.",
+    "title": "The Dead Boy Whose Shroud Would Not Dry",
+    "description": "The Little Shroud (Das Totenhemdchen) is one of the shortest tales collected by the Brothers Grimm in Germany. A mother weeps for her son until he comes back at night to ask her for one thing. Is there such a thing as grieving too long?\n\n#Shorts",
+    "tags": [
+      "shorts",
+      "brothers grimm",
+      "the little shroud",
+      "das totenhemdchen",
+      "german folklore",
+      "ghost story",
+      "grief",
+      "fairy tale",
+      "folk tale",
+      "short story"
+    ],
+    "lesson_kind": "german",
+    "backdrop_top": "#0B1026",
+    "backdrop_bottom": "#2A2B52",
+    "items": [],
+    "beats": [
+      {
+        "mode": "hook",
+        "narration": "Every night, a dead boy came home in a shroud that dripped.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": "the boy in a white linen shroud standing in a dark cottage doorway at night, water dripping from the hem onto the stone threshold",
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "In a German tale the Brothers Grimm wrote down, a mother lost her son at seven.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "open",
+        "narration": "She wept over his empty chair, his little shoes, his grave.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "medium",
+        "focus": 1,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "After the burial, the boy came back at night, to the corner where he used to play.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "wide",
+        "focus": null,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "When she cried, he cried. By dawn he was gone.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "medium",
+        "focus": 1,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "the mother sitting at a rough wooden table in a dark room weeping into her hands, the boy in a plain linen shirt crying quietly in the corner",
+        "chapter": null
+      },
+      {
+        "mode": "turn",
+        "narration": "One night he came in his burial shroud, a wreath still on his head.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "wide",
+        "focus": null,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "He sat at the foot of her bed, soaked through.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": "the boy in a soaked white linen shroud sitting at the foot of the mother's bed, a wreath of small white flowers on his head, moonlight on the wet cloth",
+        "chapter": null
+      },
+      {
+        "mode": "speech",
+        "narration": "'Mother, stop crying,' said the boy. 'I can't sleep in my coffin.'",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "close",
+        "focus": 0,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": "close view of the boy's pale face in the moonlight, a wreath of small white flowers in his fair hair, looking up sadly",
+        "chapter": null
+      },
+      {
+        "mode": "speech",
+        "narration": "'Your tears all fall on my shroud, and it never dries.'",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "close",
+        "focus": 0,
+        "pace": "slow",
+        "pause": "long",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "The next night she held back her tears, and the boy came holding a small candle.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "medium",
+        "focus": 1,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "the mother sitting upright in bed with dry eyes and clenched hands, the boy in a white linen shroud in the doorway holding a small lit candle",
+        "chapter": null
+      },
+      {
+        "mode": "close",
+        "narration": "'Look, Mother. It's nearly dry,' he said, and he never came again.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "close",
+        "focus": 0,
+        "pace": "slow",
+        "pause": "long",
+        "picture": "the boy in a white linen shroud holding a small candle, its warm glow on the nearly dry cloth, smiling softly in the dark room",
+        "chapter": null
+      }
+    ],
+    "source": "claude",
+    "key": "the-dead-boy-whose-shroud-would-not-dry-short",
+    "format": "folklore",
+    "shorts": true,
+    "scenes": [
+      {
+        "setting": "village",
+        "time": "dusk",
+        "weather": "none",
+        "caption": "A village in Germany",
+        "subjects": [
+          {
+            "draw": "cottage",
+            "x": 0.65,
+            "scale": 0.32,
+            "depth": 0.85
+          },
+          {
+            "draw": "woman",
+            "x": 0.4,
+            "scale": 0.2,
+            "depth": 0.9
+          }
+        ],
+        "illustration": "the mother standing alone at the door of a small timber-framed cottage at dusk, a child's pair of worn leather shoes on the stone step, village roofs dark behind her"
+      },
+      {
+        "setting": "village",
+        "time": "overcast",
+        "weather": "rain",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "church",
+            "x": 0.68,
+            "scale": 0.36,
+            "depth": 0.8
+          },
+          {
+            "draw": "woman",
+            "x": 0.38,
+            "scale": 0.2,
+            "depth": 0.9
+          }
+        ],
+        "illustration": "the mother kneeling in the rain beside a small fresh grave with a plain wooden cross in a village churchyard, a stone church behind her under a grey sky"
+      },
+      {
+        "setting": "village",
+        "time": "night",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "cottage",
+            "x": 0.7,
+            "scale": 0.3,
+            "depth": 0.82
+          },
+          {
+            "draw": "child",
+            "x": 0.42,
+            "scale": 0.18,
+            "depth": 0.9
+          }
+        ],
+        "illustration": "the boy in a plain linen shirt sitting on the floor in the corner of a dark cottage room beside a cold iron stove at night, faint moonlight from a small window"
+      },
+      {
+        "setting": "village",
+        "time": "moonlit",
+        "weather": "mist",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "child",
+            "x": 0.5,
+            "scale": 0.22,
+            "depth": 0.9
+          },
+          {
+            "draw": "woman",
+            "x": 0.74,
+            "scale": 0.2,
+            "depth": 0.85
+          }
+        ],
+        "illustration": "the mother lying awake in a narrow wooden bed under a wool blanket, moonlight through a small window, the boy in a white linen shroud with a wreath of small white flowers on his head standing in the doorway"
+      }
+    ],
+    "genre": "folklore",
+    "thumbnail_text": "",
+    "thumbnail_picture": "",
+    "period": "rural Germany in the early 1800s, wool dresses, linen caps and timber-framed cottages",
+    "cast": [
+      {
+        "name": "the mother",
+        "look": "a thin woman of thirty with tired eyes, dark hair under a white linen cap, plain dark brown wool dress"
+      },
+      {
+        "name": "the boy",
+        "look": "a small boy of seven with pale fair hair cut straight across his brow, a thin face and large grey eyes"
+      }
+    ],
+    "status": "uploaded",
+    "video_id": "ppdHfJ_IOh0",
+    "created_at": "2026-12-14T14:10:36+00:00",
+    "published_at": "2026-12-14T14:14:56+00:00"
+  },
+  {
     "idea": "The Old English origins of 'lord' (hlaford, loaf-ward) and 'lady' (hlaefdige, loaf-kneader), and the servant called hlafaeta, loaf-eater",
     "title": "Every Lord Was Once the Keeper of the Bread",
     "description": "The English word 'lord' comes from Old English hlaford, the 'loaf-ward' or guardian of bread. 'Lady' comes from hlaefdige, the 'loaf-kneader'. The oldest Anglo-Saxon laws, those of King Aethelberht of Kent, call a dependent a hlafaeta, a 'loaf-eater'. Which would you rather have been: the keeper, the kneader or the eater?\n\n#Shorts",
