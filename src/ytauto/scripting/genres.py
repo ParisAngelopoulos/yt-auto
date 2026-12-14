@@ -88,6 +88,10 @@ Helmets Were Real, Just 1,700 Years Early". Zoek dat soort feiten:
   - met een oorsprong bij een volk of tijd die iedereen kent en die tot de
     verbeelding spreekt: Vikingen, Romeinen, Angelsaksen, de middeleeuwen;
   - dat je in één zin kunt navertellen, zodat kijkers het doorvertellen.
+Wissel af: niet steeds een woord en niet steeds de Vikingen. Kijk in de lijst
+van wat al bestaat welk volk en welk soort feit de vorige keren aan de beurt
+waren, en kies deze keer iets anders: een voorwerp, een gewoonte, eten, een
+ander volk of een andere tijd.
 De titel zegt het verrassende feit gewoon, in de wereld van de kijker:
 "Every Window Is Named After a Viking Wind-Eye". De haak brengt het feit bij
 de kijker: "Every window in English is named after a hole for the wind."

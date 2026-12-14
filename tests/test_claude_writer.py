@@ -833,6 +833,9 @@ def test_een_feit_wordt_anders_gekozen_dan_een_verhaal(monkeypatch, story_cfg):
     claude_writer.write_short(story_cfg, genre="facts")
     assert "uit zijn eigen dag" in gebruikt["messages"][0]["content"]
     assert "Every Window Is Named After a Viking Wind-Eye" in gebruikt["system"]
+    # Wat werkte, maar niet elke keer hetzelfde: in de proef kozen twee
+    # feitjes los van elkaar allebei de Vikingen.
+    assert "niet steeds de Vikingen" in " ".join(gebruikt["system"].split())
 
 
 def test_een_short_titel_noemt_een_tegenstelling_niet_alleen_het_onderwerp(story_cfg):
