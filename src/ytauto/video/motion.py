@@ -577,13 +577,15 @@ def spoken_index(tijden: list[tuple[str, float, float]], t: float) -> int:
 
 def draw_kinetic_caption(frame: Image.Image, text: str, start: float, end: float,
                          t: float, y_frac: float = 0.61,
-                         words: list[tuple[str, float, float]] | None = None) -> None:
+                         words: list[tuple[str, float, float]] | None = None,
+                         size: float = 0.074) -> None:
     """Ondertitel in Shorts-stijl: de regel springt op, het woord licht op.
 
     Groot, vet, wit met een dikke donkere rand: leesbaar op een telefoon in
     de zon. Het woord dat nu gesproken wordt kleurt goud, zodat het oog de
     stem kan volgen, ook als het geluid uit staat. Met `words` licht het op
-    precies wanneer de stem het zegt; zonder wordt dat geschat.
+    precies wanneer de stem het zegt; zonder wordt dat geschat. `size` is de
+    letterhoogte als deel van de beeldbreedte.
     """
     w, h = frame.size
     if words and len(words) == len(text.split()):
@@ -598,7 +600,7 @@ def draw_kinetic_caption(frame: Image.Image, text: str, start: float, end: float
     if alpha <= 0:
         return
 
-    basis = int(w * 0.074)
+    basis = int(w * size)
     meet = ImageDraw.Draw(frame)
     font = load_font(basis, "IBMPlexSans", 700)
     regels = wrap_words(meet, woorden, font, w * 0.84)
@@ -994,6 +996,8 @@ class Plan:
     caption_y: float
     grain: bool
     encoder: list[str]
+    # Letterhoogte van de ondertitels als deel van de beeldbreedte.
+    caption_size: float = 0.074
 
     @property
     def total(self) -> float:
@@ -1050,7 +1054,8 @@ class Renderer:
 
         for start, end, tekst, woorden in plan.captions:
             if start <= t < end:
-                draw_kinetic_caption(beeld, tekst, start, end, t, plan.caption_y, woorden)
+                draw_kinetic_caption(beeld, tekst, start, end, t, plan.caption_y, woorden,
+                                     size=plan.caption_size)
                 break
 
         if self._grain:
@@ -1082,6 +1087,7 @@ def build_plan(cfg: Config, timeline, seed: int = 0) -> Plan:
         caption_y=float(cfg.video.get("caption_y", 0.61)),
         grain=bool(cfg.video.get("grain", True)),
         encoder=_encoder_args(cfg),
+        caption_size=float(cfg.video.get("caption_size", 0.074)),
     )
 
 

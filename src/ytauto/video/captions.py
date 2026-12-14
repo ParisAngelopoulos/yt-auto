@@ -48,12 +48,17 @@ def _phrases(zin: str) -> list[str]:
     return [deel for deel in re.split(r"(?<=[,;:.!?])\s+", zin.strip()) if deel]
 
 
-def _by_words(deel: str, max_chars: int) -> list[str]:
+def _past(stukje: str, max_chars: int, max_words: int) -> bool:
+    """Of een stukje binnen de grenzen blijft; `max_words` 0 is geen grens."""
+    return len(stukje) <= max_chars and (not max_words or len(stukje.split()) <= max_words)
+
+
+def _by_words(deel: str, max_chars: int, max_words: int = 0) -> list[str]:
     stukjes: list[str] = []
     regel = ""
     for woord in deel.split():
         kandidaat = f"{regel} {woord}".strip()
-        if regel and len(kandidaat) > max_chars:
+        if regel and not _past(kandidaat, max_chars, max_words):
             stukjes.append(regel)
             regel = woord
         else:
@@ -63,30 +68,33 @@ def _by_words(deel: str, max_chars: int) -> list[str]:
     return stukjes
 
 
-def split_text(zin: str, max_chars: int = MAX_CHARS) -> list[str]:
+def split_text(zin: str, max_chars: int = MAX_CHARS, max_words: int = 0) -> list[str]:
     """Knipt een zin in stukjes die elk op één regel passen.
 
     Eerst op leestekens, want daar valt de natuurlijke pauze; wat dan nog te
     lang is gaat op woorden. Een laatste stukje van één woord wordt bij het
-    vorige getrokken: 'to' alleen in beeld leest als een fout.
+    vorige getrokken: 'to' alleen in beeld leest als een fout. Met
+    `max_words` komen er nooit meer woorden tegelijk in beeld: bij de
+    cartoon-Shorts één of twee, groot in het midden.
     """
     stukjes: list[str] = []
     for deel in _phrases(zin) or [zin]:
-        if stukjes and len(f"{stukjes[-1]} {deel}") <= max_chars:
+        if stukjes and _past(f"{stukjes[-1]} {deel}", max_chars, max_words):
             stukjes[-1] = f"{stukjes[-1]} {deel}"
         else:
-            stukjes += _by_words(deel, max_chars)
+            stukjes += _by_words(deel, max_chars, max_words)
 
     if len(stukjes) > 1 and len(stukjes[-1].split()) < 2:
         samen = f"{stukjes[-2]} {stukjes[-1]}"
-        if len(samen) <= max_chars + 8:
+        if _past(samen, max_chars + 8, max_words):
             stukjes[-2:] = [samen]
     return stukjes
 
 
 def time_chunks(zin: str, start: float, duration: float,
                 max_chars: int = MAX_CHARS,
-                words: list[tuple[str, float, float]] | None = None) -> list[Chunk]:
+                words: list[tuple[str, float, float]] | None = None,
+                max_words: int = 0) -> list[Chunk]:
     """Verdeelt de spreektijd van een zin over zijn stukjes.
 
     Met `words` (per woord de tijd vanaf het begin van de audio) komt elk
@@ -94,7 +102,7 @@ def time_chunks(zin: str, start: float, duration: float,
     het aantal tekens. Een stukje van vijf letters staat dan korter in beeld
     dan een van vijfentwintig, en dat is ongeveer hoe iemand het uitspreekt.
     """
-    stukjes = split_text(zin, max_chars)
+    stukjes = split_text(zin, max_chars, max_words)
     if not stukjes or duration <= 0:
         return []
     if words and len(words) == len(zin.split()):

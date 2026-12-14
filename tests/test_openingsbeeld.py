@@ -346,3 +346,87 @@ def test_de_lange_video_vraagt_nooit_een_filmpje(monkeypatch, tmp_path):
     monkeypatch.setattr(animate, "generate_clip",
                         lambda *a, **k: pytest.fail("een lange video krijgt geen filmpje"))
     assert not animate.attach_opening_clip(cfg, tijdlijn, tmp_path)
+
+
+# ---------------------------------------------------------------------------
+#  Stijlproef: bij een cartoon-Short beweegt elk beeld
+# ---------------------------------------------------------------------------
+
+
+def _drie_beelden(tmp_path):
+    kleuren = [(40, 90, 160), (60, 110, 150), (50, 100, 170)]
+    beelden = [_schilderij(tmp_path / f"{n}.jpg", k) for n, k in enumerate(kleuren)]
+    return _tijdlijn([3.0, 3.0, 3.0], [_geschilderd(b) for b in beelden]), beelden
+
+
+def test_bij_een_cartoon_beweegt_elk_beeld(monkeypatch, tmp_path):
+    cfg = _cfg(all_clips=True)
+    tijdlijn, beelden = _drie_beelden(tmp_path)
+    gevraagd = []
+
+    def nep(cfg, image, seconds, cache_dir, **_):
+        gevraagd.append(Path(image))
+        return _filmpje(tmp_path / f"k-{Path(image).stem}.mp4", seconden=seconds)
+
+    monkeypatch.setattr(animate, "generate_clip", nep)
+    werk = tmp_path / "ep"
+    werk.mkdir()
+    assert animate.attach_clips(cfg, tijdlijn, werk) == 3
+    assert sorted(gevraagd) == sorted(beelden)
+    mappen = [s.visual["clip"]["frames"] for s in tijdlijn.scenes]
+    # Elk beeld zijn eigen beeldjes, in de volgorde van de video.
+    assert mappen == [str(werk / f"clip-frames-{n:02d}") for n in range(3)]
+    assert all(list(Path(m).glob("*.jpg")) for m in mappen)
+
+
+def test_is_het_budget_op_dan_blijft_de_rest_stilstaan(monkeypatch, tmp_path):
+    cfg = _cfg(all_clips=True)
+    # Elk beeld staat ruim drie seconden in beeld: vier seconden filmpje elk.
+    cfg.raw["clips"] = {**cfg.raw.get("clips", {}), "max_seconds_per_short": 9}
+    tijdlijn, beelden = _drie_beelden(tmp_path)
+    gevraagd = []
+
+    def nep(cfg, image, seconds, cache_dir, **_):
+        gevraagd.append(Path(image))
+        return _filmpje(tmp_path / f"k-{Path(image).stem}.mp4", seconden=seconds)
+
+    monkeypatch.setattr(animate, "generate_clip", nep)
+    werk = tmp_path / "ep"
+    werk.mkdir()
+    assert animate.attach_clips(cfg, tijdlijn, werk) == 2
+    # Van voor naar achter: het begin telt het zwaarst voor wie blijft kijken.
+    assert sorted(gevraagd) == sorted(beelden[:2])
+    assert "clip" not in tijdlijn.scenes[2].visual
+
+
+def test_een_mislukt_filmpje_laat_alleen_dat_beeld_stilstaan(monkeypatch, tmp_path, capsys):
+    cfg = _cfg(all_clips=True)
+    tijdlijn, beelden = _drie_beelden(tmp_path)
+
+    def nep(cfg, image, seconds, cache_dir, **_):
+        if Path(image) == beelden[1]:
+            raise animate.ClipError("fal gaf 500")
+        return _filmpje(tmp_path / f"k-{Path(image).stem}.mp4", seconden=seconds)
+
+    monkeypatch.setattr(animate, "generate_clip", nep)
+    werk = tmp_path / "ep"
+    werk.mkdir()
+    assert animate.attach_clips(cfg, tijdlijn, werk) == 2
+    assert ["clip" in s.visual for s in tijdlijn.scenes] == [True, False, True]
+    assert "beeld 2: blijft stilstaand" in capsys.readouterr().out
+
+
+def test_zonder_cartoon_alleen_het_openingsbeeld(monkeypatch, tmp_path):
+    from ytauto.video import assemble
+
+    cfg = _cfg()
+    tijdlijn, _ = _drie_beelden(tmp_path)
+    monkeypatch.setattr(animate, "generate_clip",
+                        lambda cfg, image, seconds, cache_dir, **_: _filmpje(
+                            tmp_path / "k.mp4", seconden=seconds))
+    werk = tmp_path / "ep"
+    werk.mkdir()
+    assert animate.attach_opening_clip(cfg, tijdlijn, werk)
+    assert ["clip" in s.visual for s in tijdlijn.scenes] == [True, False, False]
+    # De opruimregel van assemble ruimt ook de mappen van een cartoon op.
+    assert "clip-frames*" in Path(assemble.__file__).read_text(encoding="utf-8")

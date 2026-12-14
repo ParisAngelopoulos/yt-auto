@@ -206,3 +206,13 @@ def test_geen_open_boeken_of_brieven_in_beeld(story_cfg):
     for prompt in (claude_writer.build_story_prompt(story_cfg),
                    claude_writer.build_short_prompt(story_cfg)):
         assert "nepletters" in prompt and "gesloten logboek" in prompt
+
+
+def test_een_cartoon_mag_lichter_blijven_dan_een_schilderij(tmp_path):
+    licht = _schilderij(tmp_path / "cartoon.jpg", helderheid=0.66, seed=4)
+    gewoon = [_scene(0, licht)]
+    assert grading.balance_paintings(gewoon, tmp_path / "cache", 0.45) == 1
+    assert gewoon[0].visual["image"] != str(licht)
+
+    cartoon = [_scene(0, licht)]
+    assert grading.balance_paintings(cartoon, tmp_path / "cache", 0.45, hoog=0.70) == 0

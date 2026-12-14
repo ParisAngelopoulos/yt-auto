@@ -184,10 +184,11 @@ def attach_illustrations(cfg: Config, blueprint: Blueprint, scenes: list[Scene],
     # Zwarte filmbalken eraf en de belichting gelijk trekken, nu het nog
     # niets kost: na het renderen keurde de flitscontrole anders de hele
     # video af.
-    from ..render.grading import balance_paintings, pick_cover, prepared_copy
+    from ..render.grading import HIGH, balance_paintings, pick_cover, prepared_copy
 
     balance_paintings(scenes, workdir.parent / "image-cache",
-                      float(cfg.safety.get("max_luminance_delta", 0.35)))
+                      float(cfg.safety.get("max_luminance_delta", 0.35)),
+                      hoog=float(instelling.get("max_brightness", HIGH)))
 
     # Waar de thumbnail op komt: het eigen beeld, anders het sterkste uit de video.
     omslag = workdir / THUMBNAIL_SOURCE
@@ -331,10 +332,11 @@ def caption_plan(cfg: Config, timeline: Timeline) -> list[list]:
 
     lead = float(cfg.video.get("lead_in", LEAD_IN))
     tekens = int(cfg.video.get("caption_chars", MAX_CHARS))
+    woorden = int(cfg.video.get("caption_words", 0) or 0)
     plan = []
     for scene, start in zip(timeline.scenes, timeline.starts):
         plan.append(time_chunks(scene.narration, start + lead, scene.duration,
-                                max_chars=tekens, words=scene.words))
+                                max_chars=tekens, words=scene.words, max_words=woorden))
     return plan
 
 
@@ -559,10 +561,14 @@ def assemble(
         raise ValueError("Beeld afgekeurd:\n" + rapport.summary())
 
     # Een Short opent met een bewegend beeld, als dat aan staat en lukt;
-    # anders blijft het het stilstaande schilderij.
-    from ..render.animate import attach_opening_clip
+    # anders blijft het het stilstaande schilderij. Bij een cartoon-Short
+    # (video.all_clips) beweegt elk beeld, zolang het budget het toelaat.
+    from ..render.animate import attach_clips, attach_opening_clip
 
-    attach_opening_clip(cfg, timeline, workdir, seed=seed, progress=progress)
+    if cfg.video.get("all_clips"):
+        attach_clips(cfg, timeline, workdir, seed=seed, progress=progress)
+    else:
+        attach_opening_clip(cfg, timeline, workdir, seed=seed, progress=progress)
 
     audio = build_audio_track(cfg, timeline, workdir / "mix.wav", seed=seed, progress=progress)
     if cfg.video.get("motion", True):
@@ -570,9 +576,10 @@ def assemble(
         from .motion import build_motion_video
         video = build_motion_video(cfg, timeline, audio, workdir / "video.mp4", workdir,
                                    seed=seed, progress=progress)
-        # De losse beeldjes van het openingsfilmpje zijn nu verwerkt; het
-        # filmpje zelf blijft in de cache voor een volgende keer.
-        shutil.rmtree(workdir / "clip-frames", ignore_errors=True)
+        # De losse beeldjes van de filmpjes zijn nu verwerkt; de filmpjes
+        # zelf blijven in de cache voor een volgende keer.
+        for map_ in workdir.glob("clip-frames*"):
+            shutil.rmtree(map_, ignore_errors=True)
     else:
         video = build_video(cfg, timeline, audio, workdir / "video.mp4", workdir,
                             progress=progress)

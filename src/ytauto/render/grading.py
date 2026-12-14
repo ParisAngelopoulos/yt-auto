@@ -132,12 +132,14 @@ def prepared_copy(bron: Path, doel: float | None, cache_dir: Path) -> Path:
     return pad
 
 
-def balance_paintings(scenes: list[Any], cache_dir: Path, limit: float) -> int:
+def balance_paintings(scenes: list[Any], cache_dir: Path, limit: float,
+                      hoog: float = HIGH) -> int:
     """Haalt balken weg en trekt de belichting gelijk, in de volgorde van de video.
 
     `scenes` zijn de scenes van de tijdlijn; wie een geschilderd beeld heeft,
-    krijgt de bijgewerkte kopie. Geeft terug hoeveel beelden er van
-    helderheid veranderd zijn.
+    krijgt de bijgewerkte kopie. `hoog` is hoe licht een beeld hooguit mag
+    zijn (een cartoon mag lichter dan een schilderij). Geeft terug hoeveel
+    beelden er van helderheid veranderd zijn.
     """
     reeksen: list[tuple[Path, list[Any]]] = []
     for scene in scenes:
@@ -155,7 +157,7 @@ def balance_paintings(scenes: list[Any], cache_dir: Path, limit: float) -> int:
     for pad, _ in reeksen:
         with Image.open(pad) as beeld:
             helderheden.append(luminance(trim_borders(beeld.convert("RGB"))))
-    doelen = targets(helderheden, stap=limit * STEP_SHARE)
+    doelen = targets(helderheden, stap=limit * STEP_SHARE, hoog=hoog)
 
     veranderd = 0
     for (pad, groep), gemeten, doel in zip(reeksen, helderheden, doelen):

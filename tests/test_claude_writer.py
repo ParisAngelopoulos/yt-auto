@@ -969,3 +969,142 @@ def test_make_short_kiest_de_helft_bij_de_plek(monkeypatch, story_cfg, tmp_path)
         assert ("korte versie" in gebruikt["system"]) == (verwacht == "kort")
         opgeslagen = json.loads(store.all_episodes()[0]["raw_json"])
         assert opgeslagen["variant"] == verwacht
+
+
+# ---------------------------------------------------------------------------
+#  De stijlproef: een raadsel als bewegende cartoon
+# ---------------------------------------------------------------------------
+
+
+def test_de_cartoon_short_krijgt_het_raadsel_en_onthoudt_dat(monkeypatch, story_cfg):
+    story_cfg.secrets.anthropic_api_key = "test-sleutel"
+    gebruikt: dict = {}
+    _nep_claude(monkeypatch, short_van_claude(), gebruikt)
+    bp = claude_writer.write_short(story_cfg, genre="facts", variant="cartoon")
+    assert bp.variant == "cartoon"
+    opdracht = gebruikt["system"]
+    assert "een raadsel, getekend als cartoon" in opdracht
+    assert "korte versie" not in opdracht
+    # Als laatste, zodat het raadsel voorgaat op de haak, lengte en titel.
+    for eerder in ("Soort: wist je dat", "# Lengte", "# Titel en beschrijving"):
+        assert opdracht.index(eerder) < opdracht.index("een raadsel, getekend als cartoon")
+    assert Blueprint.from_dict(json.loads(bp.to_json())).variant == "cartoon"
+
+
+def test_het_rooster_van_de_stijlproef(story_cfg):
+    from datetime import datetime, timezone
+
+    from ytauto.pipeline import short_variant
+
+    shorts = story_cfg.raw.setdefault("shorts", {})
+    shorts["proef_kort"] = {"aan": True}
+    shorts["proef_stijl"] = {"aan": True, "max": 8}
+
+    def plek(dag, uur):
+        return datetime(2026, 12, dag, uur, 0, tzinfo=timezone.utc)
+
+    dagen = range(16, 24)
+    reeks = [short_variant(story_cfg, plek(dag, uur)) for dag in dagen for uur in (7, 18)]
+    ochtenden, avonden = reeks[0::2], reeks[1::2]
+    # Elke dag precies één cartoon, om en om 's ochtends en 's avonds.
+    assert all((a == "cartoon") != (b == "cartoon") for a, b in zip(ochtenden, avonden))
+    assert ochtenden.count("cartoon") == avonden.count("cartoon") == 4
+    # Kort en gewoon lopen door, allebei even vaak op beide tijden.
+    for soort in ("kort", "gewoon"):
+        assert ochtenden.count(soort) == avonden.count(soort) == 2
+
+    # Zijn er genoeg cartoons gemaakt, dan weer alleen kort en gewoon.
+    na = [short_variant(story_cfg, plek(dag, uur), cartoons=8) for dag in dagen for uur in (7, 18)]
+    assert "cartoon" not in na and na.count("kort") == na.count("gewoon")
+    # Zonder de proef met korte Shorts is de rest gewoon.
+    shorts["proef_kort"]["aan"] = False
+    zonder_kort = [short_variant(story_cfg, plek(dag, uur)) for dag in dagen for uur in (7, 18)]
+    assert set(zonder_kort) == {"cartoon", "gewoon"}
+    shorts["proef_stijl"]["aan"] = False
+    assert short_variant(story_cfg, plek(16, 7)) == ""
+
+
+def test_de_cartoon_config(story_cfg):
+    from ytauto.pipeline import CARTOON, cartoon_config, shorts_config
+
+    staand = shorts_config(story_cfg)
+    cartoon = cartoon_config(staand)
+    assert cartoon.raw["illustrations"]["style"] == CARTOON["style"]
+    assert cartoon.raw["illustrations"]["model"] == staand.raw["illustrations"]["model"]
+    assert cartoon.video["all_clips"] and cartoon.video["opening_clip"]
+    assert not cartoon.video["grain"]
+    assert cartoon.video["caption_words"] == 2
+    assert cartoon.video["caption_size"] > staand.video.get("caption_size", 0.074)
+    assert cartoon.raw["clips"]["prompt"] == CARTOON["clip_prompt"]
+    assert cartoon.raw["clips"]["max_seconds_per_short"] * 0.094 < 5
+    # De gewone Short-config blijft zoals hij was.
+    assert not staand.video.get("all_clips")
+    # make_video past shorts_config nog een keer toe: dat verandert niets.
+    nog_eens = shorts_config(cartoon)
+    for sleutel in ("caption_chars", "caption_words", "caption_size", "caption_y",
+                    "grain", "motion", "opening_clip", "all_clips"):
+        assert nog_eens.video[sleutel] == cartoon.video[sleutel], sleutel
+    assert nog_eens.video["caption_chars"] == CARTOON["caption_chars"]
+    # Wat in channel.yaml onder proef_stijl staat, gaat voor.
+    staand.raw["shorts"]["proef_stijl"] = {"aan": True, "max_clip_seconds": 20,
+                                           "caption_words": 1}
+    eigen = cartoon_config(staand)
+    assert eigen.raw["clips"]["max_seconds_per_short"] == 20
+    assert eigen.video["caption_words"] == 1
+
+
+def test_de_proef_kan_met_de_hand_een_cartoon_maken(monkeypatch, story_cfg, tmp_path):
+    from datetime import datetime, timezone
+
+    from ytauto import pipeline
+    from ytauto.db import Store
+
+    gebruikt: dict = {}
+    _nep_claude(monkeypatch, short_van_claude(), gebruikt)
+    monkeypatch.setattr(pipeline, "OUT_DIR", tmp_path / "out")
+    monkeypatch.setattr(pipeline, "set_current", lambda key: None)
+    monkeypatch.setattr(pipeline, "resolve_script_provider", lambda cfg: "claude")
+    story_cfg.secrets.anthropic_api_key = "test-sleutel"
+    monkeypatch.setenv("YTAUTO_VARIANT", "cartoon")
+
+    store = Store(tmp_path / "db.sqlite")
+    plek = datetime(2026, 12, 16, 7, 0, tzinfo=timezone.utc)
+    staand, episode = pipeline.make_short(story_cfg, store=store, moment=plek)
+    assert episode.blueprint.variant == "cartoon"
+    assert "een raadsel, getekend als cartoon" in gebruikt["system"]
+    # De Short wordt als cartoon gerenderd en telt mee voor het maximum.
+    assert staand.video["all_clips"]
+    assert pipeline.cartoons_made(store) == 1
+
+    # "automatisch" uit het formulier betekent: volgens het rooster.
+    monkeypatch.setenv("YTAUTO_VARIANT", "automatisch")
+    staand, episode = pipeline.make_short(story_cfg, store=store, moment=plek)
+    assert episode.blueprint.variant == pipeline.short_variant(story_cfg, plek, cartoons=1)
+    assert not staand.video.get("all_clips")
+
+
+def test_het_maximum_aan_cartoons_wordt_bewaakt(monkeypatch, story_cfg, tmp_path):
+    from datetime import datetime, timezone
+
+    from ytauto import pipeline
+    from ytauto.db import Store
+
+    _nep_claude(monkeypatch, short_van_claude(), {})
+    monkeypatch.setattr(pipeline, "OUT_DIR", tmp_path / "out")
+    monkeypatch.setattr(pipeline, "set_current", lambda key: None)
+    monkeypatch.setattr(pipeline, "resolve_script_provider", lambda cfg: "claude")
+    monkeypatch.delenv("YTAUTO_VARIANT", raising=False)
+    story_cfg.secrets.anthropic_api_key = "test-sleutel"
+    shorts = story_cfg.raw.setdefault("shorts", {})
+    shorts["proef_kort"] = {"aan": True}
+    shorts["proef_stijl"] = {"aan": True, "max": 2}
+
+    store = Store(tmp_path / "db.sqlite")
+    gemaakt = []
+    for dag in range(16, 20):
+        for uur in (7, 18):
+            plek = datetime(2026, 12, dag, uur, 0, tzinfo=timezone.utc)
+            _, episode = pipeline.make_short(story_cfg, store=store, moment=plek)
+            gemaakt.append(episode.blueprint.variant)
+    assert gemaakt.count("cartoon") == 2
+    assert pipeline.cartoons_made(store) == 2

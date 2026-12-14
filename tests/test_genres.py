@@ -143,3 +143,18 @@ def test_de_proef_met_korte_shorts_naast_elkaar():
     assert "middelste 30 weergaven" in regels[1]
     assert "gemiddeld 70% bekeken (25 s, 2 met kijkduur)" in regels[1]
     assert "gewoon" in regels[2] and "middelste 50 weergaven" in regels[2]
+
+
+def test_de_cartoons_staan_naast_de_andere_helften():
+    import json
+
+    def proef(variant, views):
+        return {"shorts": 1, "views": views, "avg_view_seconds": None,
+                "avg_view_percent": None, "raw_json": json.dumps({"variant": variant})}
+
+    regels = genres.proef_regels([proef("kort", 10), proef("cartoon", 400),
+                                  proef("cartoon", 200), proef("gewoon", 50)])
+    assert "Proeven met Shorts" in regels[0]
+    namen = [r.split()[0] for r in regels[1:]]
+    assert namen == ["kort", "cartoon", "gewoon"]
+    assert "middelste 300 weergaven" in regels[2]

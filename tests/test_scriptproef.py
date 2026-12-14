@@ -152,3 +152,10 @@ def test_zonder_sleutel_geen_proef(monkeypatch, story_cfg, tmp_path, capsys):
     assert scriptproef(story_cfg, [Onderdeel("short")], uitmap=tmp_path / "x") == 1
     assert "ANTHROPIC_API_KEY" in capsys.readouterr().out
     assert not (tmp_path / "x").exists()
+
+
+def test_een_cartoon_kan_ook_als_scriptproef():
+    deel = lees_onderdelen("short cartoon: the gambler who bet on every number")[0]
+    assert deel.variant == "cartoon" and deel.wens == "the gambler who bet on every number"
+    with pytest.raises(ValueError, match="proef met Shorts"):
+        lees_onderdelen("video cartoon")

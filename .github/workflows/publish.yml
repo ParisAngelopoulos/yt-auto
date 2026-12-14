@@ -35,6 +35,11 @@ run-name: "${{ github.event_name == 'schedule' && 'Uurcontrole dagplanning' || f
 # afspeellijsten, en wat er zou veranderen volgens 'kanaal' in channel.yaml.
 # Alleen lezen. "kanaal-bijwerken" voert die veranderingen ook door.
 #
+# Bij een Short kies je met "variant" welke versie het wordt; automatisch
+# volgt het rooster van de proeven (zie shorts in channel.yaml). Een Short
+# zonder upload op een andere tak dan main komt daarna in die tak te staan,
+# in proef/, om te bekijken.
+#
 # Kies "kanaalbeeld" voor vier bannervoorstellen: geschilderde landschappen
 # met de naam en de soorten erop (een paar cent bij fal). Op een andere tak
 # dan main komen ze in die tak te staan, in assets/kanaal/; altijd ook onder
@@ -71,6 +76,11 @@ on:
         description: "Alleen bij scriptproef: welke scripts, met | ertussen (leeg = short | video)"
         type: string
         default: ""
+      variant:
+        description: "Alleen bij een Short: welke versie (automatisch = volgens het rooster van de proeven; cartoon = raadsel als bewegende cartoon, ~$4)"
+        type: choice
+        options: [automatisch, gewoon, kort, cartoon]
+        default: automatisch
 
 jobs:
   # Licht: alleen de database en channel.yaml lezen. Bij het schema beslist
@@ -410,6 +420,7 @@ jobs:
           FAL_KEY: ${{ secrets.FAL_KEY }}
           YTAUTO_PRIVACY: ${{ inputs.zichtbaarheid }}
           YTAUTO_GENRE: ${{ inputs.genre }}
+          YTAUTO_VARIANT: ${{ inputs.variant }}
           SOORT: ${{ needs.plan.outputs.soort }}
           SLOT: ${{ needs.plan.outputs.slot }}
           PUBLICEREN: ${{ github.event_name == 'schedule' && 'true' || inputs.publish }}
@@ -438,6 +449,27 @@ jobs:
         env:
           FAL_KEY: ${{ secrets.FAL_KEY }}
         run: ytauto beeldproef
+
+      # Een proef-Short zonder upload op een andere tak dan main: de video
+      # komt in die tak te staan (proef/), zodat hij te bekijken is zonder de
+      # downloads van de run. Haal proef/ weg voordat de tak samengevoegd wordt.
+      - name: Proef-Short in de tak zetten
+        if: success() && github.ref_name != 'main' && needs.plan.outputs.soort == 'short' && !inputs.publish
+        run: |
+          mkdir -p proef
+          for video in out/*/video.mp4; do
+            [ -e "$video" ] || continue
+            naam=$(basename "$(dirname "$video")")
+            cp "$video" "proef/$naam.mp4"
+            if [ -e "out/$naam/blueprint.json" ]; then cp "out/$naam/blueprint.json" "proef/$naam.json"; fi
+          done
+          git config user.name "yt-auto"
+          git config user.email "actions@github.com"
+          git add proef
+          git diff --staged --quiet || git commit -m "Proef-Short [skip ci]"
+          # De boekhouding is in deze run veranderd maar hoort niet in de tak.
+          git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+          git push
 
       - name: Video bewaren als download
         if: always()

@@ -354,12 +354,16 @@ def _watch_text(row: Any) -> str:
 
 
 def proef_regels(rows: list[Any]) -> list[str]:
-    """De proef met korte Shorts: per helft hoeveel Shorts, de middelste
+    """De proeven met Shorts: per helft hoeveel Shorts, de middelste
     weergaven (één uitschieter trekt een gemiddelde scheef) en hoeveel van
-    de Short er gemiddeld bekeken werd. Leeg zolang er geen proef-Shorts zijn."""
+    de Short er gemiddeld bekeken werd. Leeg zolang er geen proef-Shorts zijn.
+
+    kort: zo'n 35 seconden (vanaf 15-12-2026); cartoon: een raadsel als
+    bewegende cartoon (de stijlproef); gewoon: zoals altijd.
+    """
     import statistics
 
-    helften: dict[str, list[Any]] = {"kort": [], "gewoon": []}
+    helften: dict[str, list[Any]] = {"kort": [], "cartoon": [], "gewoon": []}
     for row in rows:
         if not row["shorts"]:
             continue
@@ -371,7 +375,12 @@ def proef_regels(rows: list[Any]) -> list[str]:
             helften[variant].append(row)
     if not any(helften.values()):
         return []
-    regels = ["  Proef korte Shorts (de helft kort, de andere helft zoals altijd):"]
+    if not helften["cartoon"]:
+        del helften["cartoon"]
+        regels = ["  Proef korte Shorts (de helft kort, de andere helft zoals altijd):"]
+    else:
+        regels = ["  Proeven met Shorts (kort: zo'n 35 s; cartoon: raadsel als "
+                  "bewegende cartoon; gewoon: zoals altijd):"]
     for naam, rijen in helften.items():
         weergaven = [int(r["views"]) for r in rijen if r["views"] is not None]
         kijk = [k for k in (watch_time(r) for r in rijen) if k]
