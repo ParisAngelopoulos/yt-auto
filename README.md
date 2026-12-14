@@ -150,11 +150,12 @@ dubbele punt een wens voor het verhaal. Er wordt niets ingesproken, gemaakt of
 opgeslagen; de scripts staan daarna in `out/scriptproef/`, met per script wat
 het kostte. In GitHub doet de workflow hetzelfde met `soort: scriptproef` en
 het veld *scripts*; de scripts staan dan als artefact *scriptproef* bij de run.
-Een Short kost ongeveer $0,15 aan Claude, een lange video ongeveer $0,50.
+Een Short kost ongeveer $0,15 aan Claude, een lange video ongeveer $0,50 tot $0,70.
 
 `script.effort` in `config/channel.yaml` bepaalt hoe diep Claude nadenkt.
-Leeg is de standaard van het model; `high` geeft Claude meer denkwerk en kost
-meer uitvoertokens.
+Leeg is de standaard van het model (bij Opus 5.5 is dat `medium`); dit kanaal
+staat sinds 14-12-2026 op `high`. Dat leest net iets beter en kost een Short
+$0,17 in plaats van $0,13, samen ongeveer $8 per maand extra.
 
 ### De stem
 
