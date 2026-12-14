@@ -812,6 +812,33 @@ def test_de_keuze_vraagt_om_een_verhaal_met_iets_op_het_spel():
 
     assert "iets riskeert" in ATTENTION
     assert "een reeks momenten" in ATTENTION
-    # Ook een feit krijgt een mens, maar geen verzonnen.
-    assert "laat er een mens in voorkomen" in FACTS
+    # Ook een feit krijgt mensen, maar geen verzonnen.
+    assert "Laat er mensen in voorkomen" in FACTS
     assert "verzin geen personage" in FACTS
+
+
+def test_een_feit_wordt_anders_gekozen_dan_een_verhaal(monkeypatch, story_cfg):
+    """Een feit hoeft niemand iets te laten riskeren: het moet de kijker raken.
+
+    Zo liep "Every Window Is Named After a Viking Wind-Eye" veruit het best.
+    """
+    feit = claude_writer.build_user_prompt([], story=True, genre="facts")
+    verhaal = claude_writer.build_user_prompt([], story=True, genre="folklore")
+    assert "uit zijn eigen dag" in feit and "iets riskeert" not in feit
+    assert "iets riskeert" in verhaal and "uit zijn eigen dag" not in verhaal
+
+    gebruikt: dict = {}
+    _nep_claude(monkeypatch, short_van_claude(), gebruikt)
+    story_cfg.secrets.anthropic_api_key = "test-sleutel"
+    claude_writer.write_short(story_cfg, genre="facts")
+    assert "uit zijn eigen dag" in gebruikt["messages"][0]["content"]
+    assert "Every Window Is Named After a Viking Wind-Eye" in gebruikt["system"]
+    # Wat werkte, maar niet elke keer hetzelfde: in de proef kozen twee
+    # feitjes los van elkaar allebei de Vikingen.
+    assert "niet steeds de Vikingen" in " ".join(gebruikt["system"].split())
+
+
+def test_een_short_titel_noemt_een_tegenstelling_niet_alleen_het_onderwerp(story_cfg):
+    prompt = " ".join(claude_writer.build_short_prompt(story_cfg).split())
+    assert "titels met een tegenstelling of een verrassende bewering" in prompt
+    assert "The City That Tried to Cure Dancing With Music" in prompt

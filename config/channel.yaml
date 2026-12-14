@@ -62,7 +62,7 @@ genres:
   short:
     folklore: 1
     mystery: 1
-    facts: 1
+    facts: 2                    # sinds 14-12-2026: de feitjes liepen veruit het best
 
 # ------------------------------------------------------------
 #  ILLUSTRATIES

@@ -73,7 +73,30 @@ FACTS = """
 
 Deze keer geen verhaal maar één verrassend, WAAR feit, uit de geschiedenis,
 de mythologie, de natuur of de taal. Wat hier staat gaat voor alles wat
-hierboven over volksverhalen staat.
+hierboven over volksverhalen staat. Van "Het verhaal gaat voor" gelden hier
+vooral de vraag die trekt, concreet, ritme en een slot dat landt; een
+hoofdpersoon die iets wil, of dialoog, is niet nodig.
+
+Wat op dit kanaal veruit het best liep, was een feit over iets wat de kijker
+zelf elke dag gebruikt, met een oorsprong die niemand verwacht bij een volk
+dat iedereen kent: "Every Window Is Named After a Viking Wind-Eye". Daarna
+een mythe die bijna iedereen gelooft, met wat er echt zat: "The Horned
+Helmets Were Real, Just 1,700 Years Early". Zoek dat soort feiten:
+  - over iets uit het leven van de kijker: een woord dat hij zegt, een
+    voorwerp in huis, een gewoonte, iets wat hij eet. Of een mythe die hij
+    zelf gelooft;
+  - met een oorsprong bij een volk of tijd die iedereen kent en die tot de
+    verbeelding spreekt: Vikingen, Romeinen, Angelsaksen, de middeleeuwen;
+  - dat je in één zin kunt navertellen, zodat kijkers het doorvertellen.
+Wissel af: niet steeds een woord en niet steeds de Vikingen. Kijk in de lijst
+van wat al bestaat welk volk en welk soort feit de vorige keren aan de beurt
+waren, en kies deze keer iets anders: een voorwerp, een gewoonte, eten, een
+ander volk of een andere tijd.
+De titel zegt het verrassende feit gewoon, in de wereld van de kijker:
+"Every Window Is Named After a Viking Wind-Eye". De haak brengt het feit bij
+de kijker: "Every window in English is named after a hole for the wind."
+Het slot laat het gewone ding anders zien: "Two peoples looked at a hole in
+the wall, and both saw an eye." Kort: rond de 110 woorden, onder de minuut.
 
   - `hook`: het verrassende feit zelf, zo kort en concreet mogelijk, zodat
     de kijker denkt "dat kan niet". Geen "did you know" aan het begin.
@@ -86,9 +109,10 @@ hierboven over volksverhalen staat.
     (wel mag je een populaire mythe ontkrachten).
   - De hoofdpersoon kan een ding, een dier of een plek zijn; noem het bij
     naam in de eerste zin.
-  - Ook een feit vertel je als verhaal: laat er een mens in voorkomen (wie
-    het ontdekte, wie het gebruikte, wie zich vergiste), op een plek en een
-    moment, zodat er iets gebeurt in plaats van dat er iets uitgelegd wordt.
+  - Laat er mensen in voorkomen, op een plek en een moment, zodat er iets
+    gebeurt in plaats van dat er iets uitgelegd wordt: wie het gebruikte,
+    wie het ontdekte, wie zich vergiste. Een groep is genoeg ("Norse
+    settlers", "Old English scribes"); het feit blijft de hoofdpersoon.
     Alleen wie en wat er echt gedocumenteerd is; verzin geen personage.
   - `tradition` is "facts".
 """
@@ -113,6 +137,25 @@ blijft kijken. Bedenk eerst in stilte vijf kandidaten en kies de sterkste:
     weinig gebeurtenissen);
   - liever iets wat weinig mensen kennen dan het bekendste voorbeeld.
 """
+
+
+# Bij een feit kies je anders dan bij een verhaal: er hoeft niemand iets te
+# riskeren, het moet de kijker zelf raken.
+FACTS_ATTENTION = """
+Kies het feit met zorg; dat bepaalt meer dan iets anders of iemand blijft
+kijken. Bedenk eerst in stilte vijf kandidaten en kies de sterkste:
+  - iets wat de kijker kent uit zijn eigen dag, met een oorsprong of een
+    waarheid die hij niet verwacht;
+  - een eerste zin die je niet kunt wegswipen: concreet, en over de kijker;
+  - een beeld dat je meteen ziet;
+  - een tweede verrassing voor het slot;
+  - liever iets wat weinig mensen weten dan het bekendste voorbeeld.
+"""
+
+
+def attention(genre: str) -> str:
+    """Hoe Claude het onderwerp kiest: anders voor een feit dan voor een verhaal."""
+    return FACTS_ATTENTION if genre == "facts" else ATTENTION
 
 
 # ---------------------------------------------------------------------------
