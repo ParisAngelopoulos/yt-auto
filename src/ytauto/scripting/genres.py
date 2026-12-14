@@ -153,9 +153,37 @@ kijken. Bedenk eerst in stilte vijf kandidaten en kies de sterkste:
 """
 
 
-def attention(genre: str) -> str:
-    """Hoe Claude het onderwerp kiest: anders voor een feit dan voor een verhaal."""
-    return FACTS_ATTENTION if genre == "facts" else ATTENTION
+# Een lange video wordt vooral gevonden via zoeken, dus daar telt wat mensen
+# kennen. Een Short komt vanzelf voorbij in de feed; daar werkt het onbekende.
+VIDEO_ATTENTION = """
+Kies het onderwerp met zorg; dat bepaalt meer dan iets anders of deze video
+ooit bekeken wordt. Een lange video op een klein kanaal wordt vooral
+gevonden doordat iemand ernaar zoekt. Bedenk eerst in stilte vijf kandidaten
+en kies de sterkste:
+  - een verhaal, figuur, wezen, plek of gebeurtenis waar mensen naar zoeken:
+    een naam die ze ergens van kennen (Baba Yaga, de Wilde Jacht, de
+    Flannan Isles). Liever een minder bekend verhaal over een bekende naam
+    dan een verhaal waar bijna niemand van hoorde;
+  - als het past bij de tijd van het jaar (zie de datum hieronder), iets
+    waar mensen nu naar zoeken: in december winter- en midwinterfolklore,
+    rond Halloween spoken en wezens;
+  - een koude opening die je niet kunt wegklikken: concreet, vreemd, met
+    gevolgen;
+  - iemand die iets wil en iets riskeert, met een prijs die oploopt;
+  - een wending of onthulling waar het verhaal naartoe werkt, en een slot
+    dat iets kost of omdraait;
+  - een verhaal dat zich laat vertellen als een reeks momenten, niet een dat
+    vooral uit uitleg bestaat (stambomen, lijsten van goden, een moraal met
+    weinig gebeurtenissen).
+"""
+
+
+def attention(genre: str, lang: bool = False) -> str:
+    """Hoe Claude het onderwerp kiest: anders voor een feit dan voor een
+    verhaal, en bij een lange video anders dan bij een Short."""
+    if genre == "facts":
+        return FACTS_ATTENTION
+    return VIDEO_ATTENTION if lang else ATTENTION
 
 
 # ---------------------------------------------------------------------------

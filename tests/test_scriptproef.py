@@ -95,6 +95,28 @@ def test_de_proef_schrijft_alleen_scripts(monkeypatch, story_cfg, tmp_path):
     assert store.all_episodes() == []
 
 
+def test_een_volgend_onderdeel_ziet_wat_de_proef_al_schreef(monkeypatch, story_cfg, tmp_path):
+    """Op 14-12-2026 kozen twee korte feitjes in één proef allebei de vork."""
+    from ytauto import pipeline
+    from ytauto.db import Store
+
+    aanroepen = _nep_claude_reeks(monkeypatch, [short_van_claude()])
+    monkeypatch.setattr(pipeline, "resolve_script_provider", lambda cfg: "claude")
+    monkeypatch.setattr(pipeline, "already_made", lambda store: ["The Snow Maiden"])
+    story_cfg.secrets.anthropic_api_key = "test-sleutel"
+
+    code = scriptproef(story_cfg, lees_onderdelen("short | short: de klok | short"),
+                       uitmap=tmp_path / "uit", store=Store(tmp_path / "db.sqlite"))
+
+    assert code == 0 and len(aanroepen) == 3
+    eerste, tweede, derde = (a["messages"][0]["content"] for a in aanroepen)
+    net = "The Bell Under Aurland Fjord (The drowned bell of Aurland)"
+    assert net not in eerste and "The Snow Maiden" in eerste
+    assert "The Snow Maiden" not in tweede          # met een wens: geen lijst
+    assert derde.count(net) == 2 and "The Snow Maiden" in derde
+    assert derde.index(net) < derde.index("The Snow Maiden")    # nieuwste eerst
+
+
 def test_een_mislukt_onderdeel_stopt_de_rest_niet(monkeypatch, story_cfg, tmp_path):
     from ytauto import pipeline
     from ytauto.db import Store

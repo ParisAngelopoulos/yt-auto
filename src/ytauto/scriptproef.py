@@ -222,6 +222,9 @@ def scriptproef(cfg: Config, onderdelen: list[Onderdeel], uitmap: Path | None = 
                         deel.effort or claude_writer.effort_van(cfg), aanroepen)
         (uitmap / f"{nummer:02d}-{deel.soort}-{bp.key}.md").write_text(tekst, encoding="utf-8")
         delen.append(tekst)
+        # Zoals in het echt: het volgende onderdeel ziet wat er net geschreven
+        # is. Op 14-12-2026 kozen twee korte feitjes allebei de vork.
+        gemaakt = [f"{bp.title} ({bp.idea})" if bp.idea else bp.title, *gemaakt]
         totaal += kosten(aanroepen) or 0.0
         print(tekst)
 

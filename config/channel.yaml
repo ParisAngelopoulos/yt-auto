@@ -63,8 +63,8 @@ shorts:
 # ------------------------------------------------------------
 genres:
   video:
-    folklore: 2
-    mystery: 1
+    folklore: 1                 # sinds 15-12-2026 gelijk: waargebeurde mysteries
+    mystery: 1                  # zijn op YouTube een groot genre voor lange video's
   short:
     folklore: 1
     mystery: 1

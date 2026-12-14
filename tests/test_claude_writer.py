@@ -845,6 +845,58 @@ def test_een_short_titel_noemt_een_tegenstelling_niet_alleen_het_onderwerp(story
 
 
 # ---------------------------------------------------------------------------
+#  Lange video's: gevonden worden via zoeken
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("genre", ["folklore", "mystery"])
+def test_een_lange_video_begint_zijn_titel_met_de_naam_waarop_mensen_zoeken(story_cfg, genre):
+    """Vijf lange video's met een haak als titel ("He Cheated Death by Turning
+    the Bed Around") kregen samen vijf weergaven: niemand zoekt op een haak."""
+    lang = " ".join(claude_writer.build_system_prompt(story_cfg, genre).split())
+    assert "eerst de naam waaronder mensen dit kennen of zoeken" in lang
+    assert "Koschei the Deathless: The Prisoner Who Begged for Water" in lang
+    assert "niet de naam van het verhaal" not in lang
+    assert "hooguit 70 tekens" in lang
+    # Een Short houdt zijn haak: die komt voorbij in de feed, niemand zoekt hem.
+    kort = " ".join(claude_writer.build_short_prompt(story_cfg).split())
+    assert "liever de kern die nieuwsgierig maakt dan de naam van het verhaal" in kort
+    assert "eerst de naam waaronder mensen" not in kort
+
+
+def test_een_lange_video_kiest_wat_mensen_zoeken_en_kent_de_datum(monkeypatch, story_cfg):
+    from datetime import date
+
+    lang = claude_writer.build_user_prompt([], story=True, genre="folklore", lang=True,
+                                           vandaag=date(2026, 12, 15))
+    assert "waar mensen naar zoeken" in lang and "winter- en midwinterfolklore" in lang
+    assert "Vandaag is het 15-12-2026" in lang
+    assert "weinig mensen kennen" not in lang
+    kort = claude_writer.build_user_prompt([], story=True, genre="folklore")
+    assert "weinig mensen kennen" in kort
+    assert "waar mensen naar zoeken" not in kort and "Vandaag is het" not in kort
+
+    class Klaar(Exception):
+        pass
+
+    gevraagd: list[str] = []
+
+    def vang(cfg, system, user, schema):
+        gevraagd.append(user)
+        raise Klaar
+
+    monkeypatch.setattr(claude_writer, "_ask", vang)
+    story_cfg.secrets.anthropic_api_key = "test-sleutel"
+    with pytest.raises(Klaar):
+        claude_writer.write_blueprint(story_cfg, genre="mystery")
+    with pytest.raises(Klaar):
+        claude_writer.write_short(story_cfg, genre="mystery")
+    video, short = gevraagd
+    assert "waar mensen naar zoeken" in video and "Vandaag is het" in video
+    assert "waar mensen naar zoeken" not in short and "Vandaag is het" not in short
+
+
+# ---------------------------------------------------------------------------
 #  De proef met korte Shorts
 # ---------------------------------------------------------------------------
 

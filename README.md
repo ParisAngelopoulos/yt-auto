@@ -134,6 +134,18 @@ Keurt de veiligheidscontrole een script van Claude af (meestal om één woord of
 zin), dan krijgt Claude de reden te horen en één herkansing. Pas als ook die
 wordt afgekeurd, neemt de ingebouwde verteller het over.
 
+**Een lange video wordt gezocht, een Short komt voorbij.** Een Short toont
+YouTube zelf in de feed; daar werken een titel met een haak en een verhaal dat
+weinig mensen kennen. Een lange video op een klein kanaal wordt vooral gevonden
+doordat iemand ernaar zoekt, en mensen zoeken op een naam. Daarom kiest Claude
+voor een lange video sinds 15-12-2026 een onderwerp waar mensen naar zoeken (een
+bekend verhaal, figuur, wezen, plek of gebeurtenis, en wat bij de tijd van het
+jaar past: in december winterfolklore), en begint de titel met die naam:
+"Koschei the Deathless: The Prisoner Who Begged for Water" in plaats van "He
+Gave Three Buckets of Water to a Chained Prisoner". De haak staat op de
+thumbnail. De lange video's zijn sindsdien half volksverhalen, half
+waargebeurde mysteries (`genres` → `video` in `config/channel.yaml`).
+
 ### Eerst lezen: de scriptproef
 
 Wil je weten wat een andere opdracht of een ander model oplevert voordat het

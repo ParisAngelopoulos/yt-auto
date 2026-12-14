@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import time
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 from ..config import ROOT, Config
@@ -515,18 +516,28 @@ Rond de {woorden} woorden narration (zie boven), verdeeld over ongeveer
 {HOOFDSTUKKEN}
 
 # Titel en beschrijving
-`title` is de YouTube-titel. Die bepaalt samen met de thumbnail of iemand
-klikt, dus niet de naam van het verhaal (die staat op de titelkaart), maar
-wat het verhaal vreemd of spannend maakt, in hooguit 60 tekens. Bijvoorbeeld
-"He Lived Twenty Years in One Afternoon" of "The Wife Who Wished for Too
-Much". Wat de titel belooft moet waar zijn en het verhaal moet het
-waarmaken. Geen hoofdletters door elkaar, geen emoji, geen "you won't
-believe".
-`description` begint met een zin die nieuwsgierig maakt en noemt daarna de
-naam van het verhaal en waar het vandaan komt; drie tot vijf zinnen.
+`title` is de YouTube-titel, hooguit 70 tekens. Een lange video van een klein
+kanaal wordt vooral gevonden doordat iemand ernaar zoekt, en mensen zoeken
+op een naam: van een verhaal, een figuur, een wezen, een plek of een
+gebeurtenis ("koschei the deathless", "godfather death", "the flannan isles
+mystery"). Op dit kanaal kregen de lange video's met een titel zonder zo'n
+naam ("He Cheated Death by Turning the Bed Around") geen enkele kijker.
+Daarom: eerst de naam waaronder mensen dit kennen of zoeken, dan een dubbele
+punt, dan wat het verhaal vreemd of spannend maakt. Bijvoorbeeld "Godfather
+Death: The Doctor Who Tricked Death Twice" of "Koschei the Deathless: The
+Prisoner Who Begged for Water". Is een figuur uit het verhaal bekender dan
+de naam van het verhaal zelf (Koschei en Baba Yaga zijn bekender dan Marya
+Morevna), begin dan met die figuur. Wat de titel belooft moet waar zijn en
+het verhaal moet het waarmaken. Geen hoofdletters door elkaar, geen emoji,
+geen "you won't believe".
+`description` begint met een zin die nieuwsgierig maakt en noemt in de eerste
+twee zinnen de naam van het verhaal en waar het vandaan komt (zoekresultaten
+tonen alleen het begin); drie tot vijf zinnen.
 {REACTIEVRAAG}
 `idea` noemt het verhaal bij zijn gewone naam, zodat later te zien is welk
-verhaal het was. `tags` zijn zes tot twaalf korte zoektermen."""
+verhaal het was. `tags` zijn zes tot twaalf zoektermen zoals mensen ze
+intypen: de naam van het verhaal en van de figuren of wezens erin, de
+herkomst ("russian folklore") en het soort verhaal."""
 
 
 def build_short_prompt(cfg: Config) -> str:
@@ -800,10 +811,16 @@ ouder. Geen links, geen oproepen tot actie.
 
 def build_user_prompt(already_made: list[str], hint: str | None = None,
                       feedback: str = "", story: bool = False,
-                      genre: str = "folklore") -> str:
+                      genre: str = "folklore", lang: bool = False,
+                      vandaag: date | None = None) -> str:
+    """De vraag aan Claude. `lang` is een lange video: die kiest zijn
+    onderwerp op wat mensen zoeken, en krijgt de datum voor de tijd van het jaar."""
     lines = ["Bedenk en schrijf de volgende aflevering."]
     if story:
-        lines.append(attention(genre))
+        lines.append(attention(genre, lang=lang))
+        if lang:
+            dag = vandaag or datetime.now(timezone.utc).date()
+            lines.append(f"Vandaag is het {dag:%d-%m-%Y}; de video komt binnen een dag online.")
     if feedback:
         lines.append(feedback)
     if hint:
@@ -837,7 +854,8 @@ def write_blueprint(
     vorm = cfg.channel.get("format", "kids")
     data, model, usage = _ask(cfg, build_system_prompt(cfg, genre),
                               build_user_prompt(already_made or [], hint, feedback,
-                                                story=vorm == "folklore", genre=genre),
+                                                story=vorm == "folklore", genre=genre,
+                                                lang=True),
                               output_schema(vorm))
     data["source"] = "claude"
     data["format"] = vorm
