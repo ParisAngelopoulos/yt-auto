@@ -17,6 +17,7 @@
     ytauto voice      de gratis stem bekijken en testen
     ytauto beeldproef dezelfde beelden met twee modellen naast elkaar
     ytauto scriptproef alleen scripts laten schrijven, om ze te lezen
+    ytauto kanaal     de kanaalpagina op YouTube bekijken
     ytauto check      controleer de sleutels en de omgeving
 """
 
@@ -170,6 +171,24 @@ def cmd_scriptproef(args) -> int:
         print(f"  {exc}")
         return 2
     return scriptproef(load_config(), onderdelen)
+
+
+def cmd_kanaal(args) -> int:
+    """Laat zien wat er op de kanaalpagina staat."""
+    from .youtube.kanaal import KanaalFout, lees_kanaal, toon
+    from .youtube.upload import build_client
+
+    cfg = load_config()
+    if not cfg.secrets.can_upload():
+        print("  Geen YouTube-sleutels: de kanaalpagina is niet te lezen.")
+        return 1
+    try:
+        stand = lees_kanaal(build_client(cfg))
+    except KanaalFout as exc:
+        print(f"  {exc}")
+        return 1
+    print("\n".join(toon(stand)))
+    return 0
 
 
 def cmd_descent(args) -> int:
@@ -699,6 +718,9 @@ def main() -> int:
         "onderdelen", nargs="?", default="short | video",
         help="bijvoorbeeld 'short: King Labraid | video folklore high: Godfather Death | short'")
     scriptproef.set_defaults(func=cmd_scriptproef)
+
+    subparsers.add_parser("kanaal", help="de kanaalpagina op YouTube bekijken"
+                          ).set_defaults(func=cmd_kanaal)
 
     subparsers.add_parser("status", help="wat is er gemaakt").set_defaults(func=cmd_status)
     subparsers.add_parser("check", help="controleer sleutels en omgeving").set_defaults(func=cmd_check)
