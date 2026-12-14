@@ -1,5 +1,289 @@
 [
   {
+    "idea": "The Green Children of Woolpit (12th-century England, recorded by William of Newburgh and Ralph of Coggeshall)",
+    "title": "Two Green Children Walked Out of a Wolf Pit",
+    "description": "The Green Children of Woolpit, recorded in the twelfth century by the English chroniclers William of Newburgh and Ralph of Coggeshall. Reapers in Suffolk found a boy and a girl with green skin who spoke no known language, and years later the girl explained where they had come from. Would you have believed the girl's story?\n\n#Shorts",
+    "tags": [
+      "shorts",
+      "green children of woolpit",
+      "woolpit",
+      "suffolk",
+      "medieval mystery",
+      "william of newburgh",
+      "ralph of coggeshall",
+      "unexplained history",
+      "true mystery",
+      "english folklore"
+    ],
+    "lesson_kind": "mystery",
+    "backdrop_top": "#0B1026",
+    "backdrop_bottom": "#2A2B52",
+    "items": [],
+    "beats": [
+      {
+        "mode": "hook",
+        "narration": "Two children climbed out of a wolf pit, and their skin was green.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "medium",
+        "focus": 1,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "open",
+        "narration": "Reapers found them at Woolpit in Suffolk, two English chroniclers wrote, in the twelfth century.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "several reapers in wool tunics lowering their sickles in a wheat field, staring at the boy and the girl with faintly green skin at the edge of a grassy pit",
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "The boy and girl spoke no language anyone knew.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "close",
+        "focus": 1,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "close on the girl with faintly green skin, mouth open as if speaking, the boy half hidden behind her shoulder, wheat stalks around them",
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "At a knight's house, they refused every food set before them.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "Then someone brought in beans, still on the stalk. The children split the hollow stalks, found nothing, and wept.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "close",
+        "focus": 1,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": "close on small green-tinted hands breaking open a hollow bean stalk over a wooden table, an armful of bean plants with pods beside them, firelight",
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "Shown the pods, they ate, and for a long time ate nothing else.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "medium",
+        "focus": 2,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "the boy and the girl with faintly green skin eating raw beans from opened pods at the table, a pile of empty pods between them",
+        "chapter": null
+      },
+      {
+        "mode": "turn",
+        "narration": "The boy weakened, and died.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "wide",
+        "focus": null,
+        "pace": "slow",
+        "pause": "long",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "His sister lived. Slowly the green left her skin, and she learned English.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "medium",
+        "focus": 1,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "the girl, a little older, with ordinary pale skin, walking along a snowy village lane past thatched timber houses, a basket on her arm",
+        "chapter": null
+      },
+      {
+        "mode": "speech",
+        "narration": "Home, she said, was Saint Martin's Land, where everyone was green and the sun never quite rose.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "wide",
+        "focus": null,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": null,
+        "chapter": null
+      },
+      {
+        "mode": "close",
+        "narration": "Herding their father's flock, they had heard bells, followed them into a cave, and walked out into our sunlight.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 3,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "slow",
+        "pause": "long",
+        "picture": "from deep inside a dark cave, the boy and the girl with green skin seen from behind, shielding their eyes at the mouth of the cave as blazing golden harvest sunlight floods in",
+        "chapter": null
+      }
+    ],
+    "source": "claude",
+    "key": "two-green-children-walked-out-of-a-wolf-pit-short",
+    "format": "folklore",
+    "shorts": true,
+    "scenes": [
+      {
+        "setting": "plain",
+        "time": "day",
+        "weather": "none",
+        "caption": "Woolpit, Suffolk",
+        "subjects": [
+          {
+            "draw": "child",
+            "x": 0.42,
+            "scale": 0.18,
+            "depth": 0.9
+          },
+          {
+            "draw": "child",
+            "x": 0.57,
+            "scale": 0.2,
+            "depth": 0.9
+          },
+          {
+            "draw": "man",
+            "x": 0.18,
+            "scale": 0.15,
+            "depth": 0.75
+          }
+        ],
+        "illustration": "a golden wheat field at harvest under a bright sky, the edge of a deep grassy pit in the foreground, the boy and the girl with faintly green skin standing at its rim, a reaper in a plain wool tunic holding a sickle at a distance, a small stone church tower far behind"
+      },
+      {
+        "setting": "village",
+        "time": "dusk",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "cottage",
+            "x": 0.5,
+            "scale": 0.32,
+            "depth": 0.85
+          },
+          {
+            "draw": "child",
+            "x": 0.36,
+            "scale": 0.17,
+            "depth": 0.92
+          },
+          {
+            "draw": "child",
+            "x": 0.62,
+            "scale": 0.19,
+            "depth": 0.92
+          }
+        ],
+        "illustration": "inside a timber hall at dusk, firelight on a rough wooden table set with bread, cheese and a bowl of pottage, the boy and the girl with faintly green skin sitting on a bench, untouched food before them, a servant in a linen tunic watching from the doorway"
+      },
+      {
+        "setting": "village",
+        "time": "winter",
+        "weather": "snow",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "church",
+            "x": 0.62,
+            "scale": 0.32,
+            "depth": 0.85
+          },
+          {
+            "draw": "child",
+            "x": 0.4,
+            "scale": 0.19,
+            "depth": 0.92
+          }
+        ],
+        "illustration": "a small stone parish church in falling snow under a grey sky, the girl in a wool cloak standing alone in the churchyard, a single fresh grave mound beside her"
+      },
+      {
+        "setting": "hills",
+        "time": "dusk",
+        "weather": "mist",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "child",
+            "x": 0.42,
+            "scale": 0.18,
+            "depth": 0.9
+          },
+          {
+            "draw": "child",
+            "x": 0.57,
+            "scale": 0.2,
+            "depth": 0.9
+          }
+        ],
+        "illustration": "soft hills under a dim sunless twilight sky, everything in muted green and grey, the boy and the girl with green skin herding a few sheep toward the dark mouth of a cave in a hillside"
+      }
+    ],
+    "genre": "mystery",
+    "thumbnail_text": "",
+    "thumbnail_picture": "",
+    "period": "rural England in the 12th century, wool tunics, thatched timber houses and stone parish churches",
+    "cast": [
+      {
+        "name": "the boy",
+        "look": "a thin boy of about eight with cropped dark hair, wide frightened eyes and a tunic of strange greyish woven cloth"
+      },
+      {
+        "name": "the girl",
+        "look": "a slight girl of about ten with long dark hair, a watchful narrow face and a tunic of strange greyish woven cloth"
+      }
+    ],
+    "variant": "gewoon",
+    "status": "uploaded",
+    "video_id": "bScMutKJdNA",
+    "created_at": "2026-12-14T19:49:16+00:00",
+    "published_at": "2026-12-15T07:00:00+00:00"
+  },
+  {
     "idea": "The Little Shroud (Das Totenhemdchen), Brothers Grimm KHM 109: a mother cannot stop weeping for her dead seven-year-old son. He returns at night, and finally comes in his burial shroud to tell her that her tears keep it wet and he cannot sleep in his grave.",
     "title": "The Dead Boy Whose Shroud Would Not Dry",
     "description": "The Little Shroud (Das Totenhemdchen) is one of the shortest tales collected by the Brothers Grimm in Germany. A mother weeps for her son until he comes back at night to ask her for one thing. Is there such a thing as grieving too long?\n\n#Shorts",
@@ -279,6 +563,7 @@
         "look": "a small boy of seven with pale fair hair cut straight across his brow, a thin face and large grey eyes"
       }
     ],
+    "variant": "",
     "status": "uploaded",
     "video_id": "ppdHfJ_IOh0",
     "created_at": "2026-12-14T14:10:36+00:00",
@@ -555,6 +840,7 @@
         "look": "a woman of thirty-five with braided fair hair under a linen headcloth, a long green wool dress and rolled-up sleeves"
       }
     ],
+    "variant": "",
     "status": "uploaded",
     "video_id": "DYIWpTfXKWU",
     "created_at": "2026-12-14T06:48:52+00:00",
@@ -2152,6 +2438,7 @@
         "look": "a bony old woman with a hooked nose, iron-grey hair under a dark headscarf, ragged layered skirts, long fingers"
       }
     ],
+    "variant": "",
     "status": "uploaded",
     "video_id": "Ykt0bS4hzO8",
     "created_at": "2026-12-14T00:51:13+00:00",
@@ -2444,6 +2731,7 @@
         "look": "a thin woman of about thirty in a plain grey wool gown, white linen cap, loose dark hair escaping, worn leather shoes"
       }
     ],
+    "variant": "",
     "status": "uploaded",
     "video_id": "-d_30-8PrfU",
     "created_at": "2026-12-13T19:48:56+00:00",
@@ -2732,6 +3020,7 @@
         "look": "a large Greek banquet hall of pale stone and timber, painted columns, a heavy red-tiled roof"
       }
     ],
+    "variant": "",
     "status": "uploaded",
     "video_id": "erCDfSreyeU",
     "created_at": "2026-12-13T06:48:54+00:00",
@@ -4303,6 +4592,7 @@
         "look": "a young woman of eighteen with long loose fair hair, a pale oval face and a white linen nightgown"
       }
     ],
+    "variant": "",
     "status": "uploaded",
     "video_id": "PZ7IA3T0kFk",
     "created_at": "2026-12-13T00:51:43+00:00",
@@ -4577,6 +4867,7 @@
         "look": "an Anglo-Saxon monk of forty, thin, tonsured brown hair, plain undyed wool habit with a rope belt"
       }
     ],
+    "variant": "",
     "status": "uploaded",
     "video_id": "BPKS7AWOVsg",
     "created_at": "2026-12-12T19:49:01+00:00",
@@ -4867,6 +5158,7 @@
     "thumbnail_picture": "",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "uploaded",
     "video_id": "ccJbTrrFHGQ",
     "created_at": "2026-12-12T06:49:04+00:00",
@@ -6358,6 +6650,7 @@
         "look": "an enormous black wild boar with a bristling ridge of hair along its back and long curved yellowed tusks"
       }
     ],
+    "variant": "",
     "status": "uploaded",
     "video_id": "IofEzSGPDjU",
     "created_at": "2026-12-12T00:51:25+00:00",
@@ -6639,6 +6932,7 @@
         "look": "a broad-shouldered man of thirty-five with a braided fair beard, wool tunic, round shield and a plain rounded iron helmet"
       }
     ],
+    "variant": "",
     "status": "uploaded",
     "video_id": "swV2CBA9q-k",
     "created_at": "2026-12-11T19:48:54+00:00",
@@ -8410,6 +8704,7 @@
         "look": "a heavy gold signet ring set with a large carved green emerald"
       }
     ],
+    "variant": "",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-12-11T13:47:57+00:00",
@@ -8688,6 +8983,7 @@
     "thumbnail_picture": "",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "uploaded",
     "video_id": "ZzL9SRRy-IQ",
     "created_at": "2026-12-11T06:22:36+00:00",
@@ -10363,6 +10659,7 @@
     "thumbnail_picture": "an enormous ancient pagoda tree on the right side of the frame at dusk, a glowing golden miniature city visible inside the dark hollow between its roots, a sleeping man in a faded blue robe on a veranda in deep shadow nearby, strong contrast between the warm glow and the dark night",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "uploaded",
     "video_id": "973H1hxlHfU",
     "created_at": "2026-12-11T00:34:47+00:00",
@@ -10668,6 +10965,7 @@
     "thumbnail_picture": "",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "uploaded",
     "video_id": "8HysXX16nvs",
     "created_at": "2026-12-11T00:27:31+00:00",
@@ -12362,6 +12660,7 @@
     "thumbnail_picture": "towering walls of dark gleaming brass blazing in low dawn light on the right of the frame, a single long wooden ladder leaning against them, one tiny figure silhouetted at the very top, deep shadowed desert on the left",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "uploaded",
     "video_id": "AQNMkZIJ9kg",
     "created_at": "2026-12-10T17:33:30+00:00",
@@ -13930,6 +14229,7 @@
     "thumbnail_picture": "a squat white stone lighthouse with a black lantern dome on the right of the frame, standing on a black cliff top against a stormy twilight sky, its lantern completely dark, a single yellow oilskin coat hanging alone in its lit open doorway",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-12-10T15:59:25+00:00",
@@ -15523,6 +15823,7 @@
     "thumbnail_picture": "",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "planned",
     "video_id": null,
     "created_at": "2026-12-10T15:05:00+00:00",
@@ -15799,6 +16100,7 @@
     "thumbnail_picture": "",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-12-10T14:52:53+00:00",
@@ -16090,6 +16392,7 @@
     "thumbnail_picture": "",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-12-10T14:48:14+00:00",
@@ -16396,6 +16699,7 @@
     "thumbnail_picture": "",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "uploaded",
     "video_id": "2Fk4uC3wmTM",
     "created_at": "2026-12-10T14:14:21+00:00",
@@ -16671,6 +16975,7 @@
     "thumbnail_picture": "",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-12-10T13:42:32+00:00",
@@ -16985,6 +17290,7 @@
     "thumbnail_picture": "",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-12-10T13:00:25+00:00",
@@ -17282,6 +17588,7 @@
     "thumbnail_picture": "",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-12-10T12:56:12+00:00",
@@ -17569,6 +17876,7 @@
     "thumbnail_picture": "",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-12-10T12:16:24+00:00",
@@ -17867,6 +18175,7 @@
     "thumbnail_picture": "",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-12-10T12:11:15+00:00",
@@ -19540,6 +19849,7 @@
     "thumbnail_picture": "",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-12-10T11:40:57+00:00",
@@ -19842,6 +20152,7 @@
     "thumbnail_picture": "",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-12-10T11:30:55+00:00",
@@ -20133,6 +20444,7 @@
     "thumbnail_picture": "",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-12-10T11:22:58+00:00",
@@ -21674,6 +21986,7 @@
     "thumbnail_picture": "",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-12-10T11:00:53+00:00",
@@ -22917,6 +23230,7 @@
     "thumbnail_picture": "",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-09-30T11:41:20+00:00",
@@ -24028,6 +24342,7 @@
     "thumbnail_picture": "",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-09-28T12:32:11+00:00",
@@ -24950,6 +25265,7 @@
     "thumbnail_picture": "",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-09-27T11:07:09+00:00",
@@ -25940,6 +26256,7 @@
     "thumbnail_picture": "",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-09-25T10:54:40+00:00",
@@ -26910,6 +27227,7 @@
     "thumbnail_picture": "",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-09-23T10:33:30+00:00",
@@ -27950,6 +28268,7 @@
     "thumbnail_picture": "",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-09-21T11:35:44+00:00",
@@ -28409,6 +28728,7 @@
     "thumbnail_picture": "",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-09-14T11:21:55+00:00",
@@ -28818,6 +29138,7 @@
     "thumbnail_picture": "",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-09-13T10:52:28+00:00",
@@ -29432,6 +29753,7 @@
     "thumbnail_picture": "",
     "period": "",
     "cast": [],
+    "variant": "",
     "status": "produced",
     "video_id": null,
     "created_at": "2026-09-11T10:20:23+00:00",
