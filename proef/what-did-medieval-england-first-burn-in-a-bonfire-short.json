@@ -1,0 +1,295 @@
+{
+  "idea": "The origin of the word bonfire (bone-fire, Middle English banefire) and John Mirk's Festial, c. 1400, on Midsummer Eve bone fires lit to drive away dragons",
+  "title": "What Did Medieval England First Burn in a Bonfire?",
+  "description": "A bonfire was once a bone-fire. Around 1400, the Shropshire canon John Mirk wrote in his Festial that Midsummer Eve fires were made of clean bones and no wood. He also explained why: the smoke drove off dragons that poisoned the wells. Would you have stood downwind of a bone fire for safety?\n\n#Shorts",
+  "tags": [
+    "shorts",
+    "bonfire",
+    "etymology",
+    "midsummer",
+    "john mirk",
+    "medieval england",
+    "dragons",
+    "folklore",
+    "word origins",
+    "quiz"
+  ],
+  "lesson_kind": "english",
+  "backdrop_top": "#0B1026",
+  "backdrop_bottom": "#2A2B52",
+  "items": [],
+  "beats": [
+    {
+      "mode": "hook",
+      "narration": "What did people in medieval England first burn in a bonfire?",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 0,
+      "shot": "wide",
+      "focus": null,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": null,
+      "chapter": null
+    },
+    {
+      "mode": "open",
+      "narration": "On Midsummer Eve, English villages lit great fires in the street.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 0,
+      "shot": "medium",
+      "focus": 0,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": "villagers in wool tunics and hoods gathering around a tall fire stack in a thatched village street at midsummer dusk",
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "A. Straw figures of winter.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 0,
+      "shot": "close",
+      "focus": 0,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": "a straw figure bound with twine on top of a stacked fire pile in a village street at dusk",
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "B. Animal bones.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 0,
+      "shot": "close",
+      "focus": 0,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": "a heap of pale cattle bones stacked for burning on a village street at dusk",
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "C. Green oak branches.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 0,
+      "shot": "close",
+      "focus": 0,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": "freshly cut green oak branches piled high for a fire beside a thatched cottage at dusk",
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "Lock it in.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 0,
+      "shot": "wide",
+      "focus": null,
+      "pace": "slow",
+      "pause": "long",
+      "picture": "a tall unlit fire stack alone in an empty village street at dusk, the last light fading",
+      "chapter": null
+    },
+    {
+      "mode": "turn",
+      "narration": "It's B. A bonfire was a bone-fire, spelled banefire in Middle English.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 1,
+      "shot": "wide",
+      "focus": null,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": null,
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "Around 1400, John Mirk, a canon in Shropshire, wrote of Midsummer fires made of clean bones and no wood.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 2,
+      "shot": "medium",
+      "focus": 0,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": null,
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "Dragons, he explained, flew over the land that night and poisoned the wells.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 3,
+      "shot": "wide",
+      "focus": null,
+      "pace": "slow",
+      "pause": "normal",
+      "picture": null,
+      "chapter": null
+    },
+    {
+      "mode": "close",
+      "narration": "And dragons hate nothing more than the stink of burning bones.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 4,
+      "shot": "medium",
+      "focus": 1,
+      "pace": "slow",
+      "pause": "long",
+      "picture": null,
+      "chapter": null
+    }
+  ],
+  "source": "claude",
+  "key": "what-did-medieval-england-first-burn-in-a-bonfire-short",
+  "format": "folklore",
+  "shorts": true,
+  "scenes": [
+    {
+      "setting": "village",
+      "time": "dusk",
+      "weather": "none",
+      "caption": "Midsummer Eve, England",
+      "subjects": [
+        {
+          "draw": "campfire",
+          "x": 0.5,
+          "scale": 0.3,
+          "depth": 0.9
+        },
+        {
+          "draw": "man",
+          "x": 0.28,
+          "scale": 0.2,
+          "depth": 0.85
+        },
+        {
+          "draw": "woman",
+          "x": 0.74,
+          "scale": 0.18,
+          "depth": 0.85
+        }
+      ],
+      "illustration": "a village street of thatched timber-framed cottages at midsummer dusk, villagers in wool tunics and hoods stacking a tall pile for a fire, warm orange sky"
+    },
+    {
+      "setting": "village",
+      "time": "night",
+      "weather": "none",
+      "caption": null,
+      "subjects": [
+        {
+          "draw": "campfire",
+          "x": 0.5,
+          "scale": 0.32,
+          "depth": 0.9
+        },
+        {
+          "draw": "man",
+          "x": 0.3,
+          "scale": 0.18,
+          "depth": 0.85
+        }
+      ],
+      "illustration": "a great fire of pale bones burning in a village street at night, thick grey smoke rising, villagers in wool hoods standing back with cloths to their faces"
+    },
+    {
+      "setting": "valley",
+      "time": "night",
+      "weather": "none",
+      "caption": null,
+      "subjects": [
+        {
+          "draw": "monk",
+          "x": 0.45,
+          "scale": 0.24,
+          "depth": 0.9
+        },
+        {
+          "draw": "church",
+          "x": 0.75,
+          "scale": 0.4,
+          "depth": 0.6
+        }
+      ],
+      "illustration": "John Mirk writing by candlelight at a wooden desk in a stone abbey cell at night, seen from behind, a closed book beside him"
+    },
+    {
+      "setting": "hills",
+      "time": "moonlit",
+      "weather": "mist",
+      "caption": null,
+      "subjects": [
+        {
+          "draw": "dragon",
+          "x": 0.5,
+          "scale": 0.4,
+          "depth": 0.8
+        },
+        {
+          "draw": "well",
+          "x": 0.3,
+          "scale": 0.2,
+          "depth": 0.9
+        }
+      ],
+      "illustration": "the dragon gliding low over misty moonlit hills toward a stone village well, a sleeping thatched village below"
+    },
+    {
+      "setting": "village",
+      "time": "night",
+      "weather": "none",
+      "caption": null,
+      "subjects": [
+        {
+          "draw": "campfire",
+          "x": 0.45,
+          "scale": 0.3,
+          "depth": 0.9
+        },
+        {
+          "draw": "dragon",
+          "x": 0.68,
+          "scale": 0.3,
+          "depth": 0.6
+        }
+      ],
+      "illustration": "the dragon twisting away into the night sky above a village, driven back by a column of grey smoke from a bone fire below"
+    }
+  ],
+  "genre": "folklore",
+  "thumbnail_text": "",
+  "thumbnail_picture": "",
+  "period": "late medieval England around 1400, wool tunics and hoods, timber-framed thatched villages",
+  "cast": [
+    {
+      "name": "John Mirk",
+      "look": "a lean Augustinian canon of forty, tonsured brown hair, black cloak over white robe, ink-stained fingers"
+    },
+    {
+      "name": "the dragon",
+      "look": "a long lean grey-green dragon with ragged bat-like wings, a serpent tail and a narrow horned head"
+    }
+  ],
+  "variant": "quiz"
+}
