@@ -467,3 +467,77 @@ def test_de_renderer_maakt_er_een_echte_video_van(cfg, tmp_path, monkeypatch):
     assert (tmp_path / "houtsnede" / "manifest.json").exists()
     assert not (tmp_path / "houtsnede" / "plates").exists()
     shutil.rmtree(tmp_path / "houtsnede", ignore_errors=True)
+
+
+# ---------------------------------------------------------------------------
+#  De staande houtsnede (Short)
+# ---------------------------------------------------------------------------
+
+
+def _staand():
+    return pipeline.shorts_config(load_config())
+
+
+def test_een_staande_houtsnede_houdt_zijn_maat_en_betaalt_geen_bewegend_beeld():
+    staand = _staand()
+    hout = woodcut.woodcut_short_config(staand)
+    assert (hout.video["width"], hout.video["height"]) == (1080, 1920)
+    assert hout.video["style"] == "woodcut" and hout.video["woodcut_short"]
+    assert not hout.video["opening_clip"] and not hout.video["all_clips"]
+    eigen = woodcut.settings(hout)
+    assert eigen["caption_chars"] == 24 and eigen["title_page"] is False
+    assert eigen["max_plate_seconds"] < woodcut.WOODCUT["max_plate_seconds"]
+    # make_video past shorts_config nog een keer toe: dat verandert niets.
+    nog_eens = pipeline.shorts_config(hout)
+    assert not nog_eens.video["opening_clip"] and nog_eens.video["woodcut_short"]
+    # De gewone Short-config blijft zoals hij was.
+    assert "woodcut_short" not in staand.video
+
+
+def test_een_staande_houtsnede_trekt_geen_vel_af_maar_snijdt(tmp_path):
+    hout = woodcut.woodcut_short_config(_staand())
+    a, b = _beeld(tmp_path / "a.png"), _beeld(tmp_path / "b.png")
+    tl, bp = _film([a, b, a], hoofdstukken={0: "Een", 2: "Twee"})
+    bp.shorts = True
+    platen = woodcut.plan_plates(hout, bp, tl, focus=MIDDEN)
+    assert [p.enter for p in platen] == ["first", "cut", "cut"]
+    manifest = woodcut.write_film(hout, bp, tl, tmp_path / "houtsnede", seed=1)
+    assert manifest["size"] == [1080, 1920]
+
+
+def test_het_manifest_van_een_lange_video_is_liggend(cfg, tmp_path):
+    tl, bp = _film([_beeld(tmp_path / "a.png")])
+    manifest = woodcut.write_film(cfg, bp, tl, tmp_path / "houtsnede", seed=1)
+    assert manifest["size"] == [1920, 1080]
+
+
+def test_de_stijl_van_een_short_is_met_de_hand_te_kiezen(monkeypatch):
+    staand = _staand()
+    monkeypatch.delenv("YTAUTO_STIJL", raising=False)
+    assert pipeline.short_look(staand) == (staand, "")
+    monkeypatch.setenv("YTAUTO_STIJL", "standaard")
+    assert pipeline.short_look(staand)[1] == ""
+    monkeypatch.setenv("YTAUTO_STIJL", "houtsnede")
+    hout, naam = pipeline.short_look(staand)
+    assert naam and hout.video["woodcut_short"]
+    monkeypatch.setenv("YTAUTO_STIJL", "grote-woorden")
+    groot, naam = pipeline.short_look(staand)
+    assert naam and groot.video["caption_words"] == 2
+    assert groot.video["caption_size"] > staand.video.get("caption_size", 0.074)
+    nog_eens = pipeline.shorts_config(groot)
+    for sleutel in ("caption_chars", "caption_words", "caption_size", "caption_y"):
+        assert nog_eens.video[sleutel] == groot.video[sleutel], sleutel
+
+
+def test_een_short_wordt_alleen_een_houtsnede_als_hij_zo_gekozen_is(tmp_path, monkeypatch):
+    gevraagd = []
+    montage, bp, gemaakt = _montage_zonder_werk(
+        tmp_path, monkeypatch, lambda *a, **k: gevraagd.append(1) or tmp_path / "hout.mp4")
+    bp.shorts, bp.variant = True, ""
+    # channel.yaml zegt woodcut, maar een gewone Short blijft geschilderd.
+    gewoon = _staand()
+    gewoon.raw["video"]["style"] = "woodcut"
+    montage.assemble(gewoon, bp, tmp_path, seed=1)
+    assert gemaakt == ["motion"] and not gevraagd
+    video, _ = montage.assemble(woodcut.woodcut_short_config(_staand()), bp, tmp_path, seed=1)
+    assert gevraagd == [1] and video == tmp_path / "hout.mp4"

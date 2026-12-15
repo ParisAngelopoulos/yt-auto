@@ -571,8 +571,9 @@ def assemble(
         attach_opening_clip(cfg, timeline, workdir, seed=seed, progress=progress)
 
     audio = build_audio_track(cfg, timeline, workdir / "mix.wav", seed=seed, progress=progress)
-    if (cfg.video.get("style") == "woodcut" and not blueprint.shorts
-            and getattr(blueprint, "variant", "") == "houtsnede"):
+    houtsnede = (cfg.video.get("woodcut_short") if blueprint.shorts
+                 else getattr(blueprint, "variant", "") == "houtsnede")
+    if cfg.video.get("style") == "woodcut" and houtsnede:
         # Houtsnede: elk beeld wordt in code uitgesneden en gedrukt (woodcut/).
         # Lukt dat niet, dan wordt het de gewone video, met dezelfde beelden:
         # liever een gewone video op tijd dan geen.
@@ -584,7 +585,7 @@ def assemble(
             return video, timeline.total
         except Exception as exc:                                # noqa: BLE001
             print(f"  houtsnede mislukt ({exc}); het wordt de gewone video.")
-            if blueprint.variant == "houtsnede":
+            if not blueprint.shorts and blueprint.variant == "houtsnede":
                 blueprint.variant = ""
     if cfg.video.get("motion", True):
         # Bewegend beeld: parallax, camera, sfeer en geanimeerde tekst.

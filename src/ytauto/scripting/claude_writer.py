@@ -791,7 +791,96 @@ nieuws te zien is. Elk beeld wordt een paar seconden bewegende cartoon.
     of van ver zien, zonder dat je de tekens leest.
 """
 
-VARIANTEN = ("kort", "gewoon", "cartoon")
+# Proefvormen voor Shorts (vanaf 15-12-2026, alleen met de hand gekozen): elk een
+# andere manier van vertellen. Ook als laatste in de opdracht.
+_VORM_KOP = """
+
+# Deze Short: {naam}
+
+Deze Short hoort bij een proef met een andere vorm. Wat hier staat gaat voor
+alles wat hierboven over de haak, de lengte, het aantal beats, de titel en het
+slot staat, ook bij de soort. Het blijft waar, of een bestaand volksverhaal dat
+je juist navertelt; verzin niets bij om de vorm sluitend te maken.
+"""
+
+JIJ_KIEST = _VORM_KOP.format(naam="jij kiest") + """
+De vorm: de kijker staat zelf in het verhaal ("You are ...") en moet aan het
+eind kiezen. Neem een echt moment uit een volksverhaal of uit de geschiedenis
+waarin iemand moest kiezen, en zet de kijker op die plek.
+
+  - `hook`: "You are ..." met wie, waar en wanneer, en meteen wat er mis is,
+    hooguit zestien woorden.
+  - Daarna in de tweede persoon wat de kijker ziet, hoort en weet. De herkomst
+    staat terloops in de tweede of derde zin.
+  - De voorlaatste beat zet de keuze neer als twee duidelijke opties: "Do you A,
+    or B?". Allebei verleidelijk, allebei met een prijs.
+  - `close`: vraag de kijker om in de reacties A of B te kiezen, en zeg in een
+    halve zin dat het echte antwoord in de beschrijving staat. Verklap niet wat
+    er echt gebeurde, nergens in de beats of de titel.
+  - De beschrijving begint met wat er echt gebeurde, in twee zinnen.
+  - Samen 75 tot 95 woorden, acht tot tien beats, één korte zin per beat.
+
+`title`: de keuze als vraag aan de kijker, hooguit 60 tekens ("Would You Open
+the Door for the Frost King?").
+"""
+
+QUIZ = _VORM_KOP.format(naam="een quiz") + """
+De vorm, de opbouw die bij goede uitleg-Shorts werkt: haak, opzet, vraag,
+onthulling, draai.
+
+  - `hook`: een vraag over iets echts met een verrassend antwoord, hooguit
+    veertien woorden, eindigend op een vraagteken.
+  - Daarna drie mogelijke antwoorden, elk in een eigen korte beat die begint
+    met "A.", "B." of "C." (bijvoorbeeld "A. A sailor's knot."). Eén is waar;
+    de andere twee klinken even geloofwaardig.
+  - Een beat die de kijker laat raden: "Pick one." of "Lock it in.", met
+    `pause` long.
+  - Dan het antwoord, en waarom het zo is, in twee of drie zinnen. De herkomst
+    staat erin.
+  - `close`: een draai, iets wat het antwoord nog vreemder maakt. Daarna niets.
+  - Samen 75 tot 95 woorden, negen tot elf beats.
+
+`title`: de vraag uit de haak, hooguit 60 tekens, zonder het antwoord.
+"""
+
+TOP3 = _VORM_KOP.format(naam="top drie") + """
+De vorm: drie korte, echte dingen over één onderwerp, van vreemd naar het
+vreemdste, met nummers. Het onderwerp komt uit de soort hierboven: drie
+volksverhalen, drie mysteries, of drie feitjes uit het dagelijks leven.
+
+  - `hook`: wat er komt en waarom het vreemd is, hooguit twaalf woorden
+    ("Three ordinary words that started as curses.").
+  - Elk van de drie: een beat die begint met "Three.", "Two." of "One.", dan
+    één of twee zinnen met wie, waar en wat. Elk staat op zichzelf.
+  - "One." is het sterkste. Bewaar het voor het eind.
+  - `close`: één korte zin die de drie aan elkaar knoopt, of een vraag welke
+    de kijker het vreemdst vond.
+  - Samen 80 tot 100 woorden, negen tot elf beats.
+
+`title`: het onderwerp met het getal, hooguit 60 tekens ("3 Words That Started
+as Curses").
+"""
+
+MYTHE = _VORM_KOP.format(naam="mythe tegen waarheid") + """
+De vorm: iets wat bijna iedereen gelooft over een verhaal, een volk of een
+gewoonte, en wat er werkelijk in de bronnen staat. Alleen een mythe die echt
+wijdverbreid is, en een waarheid die je met een bron kunt aanwijzen.
+
+  - `hook`: de mythe als bewering, en meteen dat hij niet klopt, hooguit
+    veertien woorden ("Vikings wore horned helmets. They never did.").
+  - Waar de mythe vandaan komt: wie hem verzon of verspreidde, en wanneer.
+  - Wat de bronnen echt zeggen: concreet, met waar het staat of wat er
+    gevonden is.
+  - `close`: waarom de waarheid eigenlijk beter is dan de mythe, in één zin.
+  - Samen 75 tot 95 woorden, acht tot tien beats.
+
+`title`: de mythe met een tegenspraak, hooguit 60 tekens ("Vikings Never Wore
+Horned Helmets").
+"""
+
+VORMEN = {"jij-kiest": JIJ_KIEST, "quiz": QUIZ, "top3": TOP3, "mythe": MYTHE}
+
+VARIANTEN = ("kort", "gewoon", "cartoon", *VORMEN)
 
 
 def build_kids_prompt(cfg: Config) -> str:
@@ -1069,6 +1158,8 @@ def write_short(
         opdracht += KORT
     elif variant == "cartoon":
         opdracht += RAADSEL
+    elif variant in VORMEN:
+        opdracht += VORMEN[variant]
     data, model, usage = _ask(cfg, opdracht,
                               build_user_prompt(already_made or [], hint, feedback, story=True,
                                                 genre=genre),

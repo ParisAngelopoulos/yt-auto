@@ -1112,3 +1112,28 @@ def test_het_maximum_aan_cartoons_wordt_bewaakt(monkeypatch, story_cfg, tmp_path
             gemaakt.append(episode.blueprint.variant)
     assert gemaakt.count("cartoon") == 2
     assert pipeline.cartoons_made(store) == 2
+
+
+# ---------------------------------------------------------------------------
+#  Proefvormen voor Shorts (vanaf 15-12-2026)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("vorm, kenmerk", [
+    ("jij-kiest", "You are"),
+    ("quiz", "Pick one."),
+    ("top3", "Three."),
+    ("mythe", "myth"),
+])
+def test_elke_proefvorm_komt_als_laatste_in_de_opdracht(monkeypatch, story_cfg, vorm, kenmerk):
+    from ytauto.pipeline import VARIANT_NAMEN
+
+    story_cfg.secrets.anthropic_api_key = "test-sleutel"
+    gebruikt: dict = {}
+    _nep_claude(monkeypatch, short_van_claude(), gebruikt)
+    bp = claude_writer.write_short(story_cfg, genre="facts", variant=vorm)
+    assert bp.variant == vorm and vorm in claude_writer.VARIANTEN and vorm in VARIANT_NAMEN
+    opdracht = gebruikt["system"]
+    vormtekst = claude_writer.VORMEN[vorm]
+    assert kenmerk in vormtekst and opdracht.endswith(vormtekst)
+    assert "een raadsel, getekend als cartoon" not in opdracht
