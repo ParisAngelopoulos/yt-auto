@@ -571,7 +571,8 @@ def assemble(
         attach_opening_clip(cfg, timeline, workdir, seed=seed, progress=progress)
 
     audio = build_audio_track(cfg, timeline, workdir / "mix.wav", seed=seed, progress=progress)
-    if cfg.video.get("style") == "woodcut" and not blueprint.shorts:
+    if (cfg.video.get("style") == "woodcut" and not blueprint.shorts
+            and getattr(blueprint, "variant", "") == "houtsnede"):
         # Houtsnede: elk beeld wordt in code uitgesneden en gedrukt (woodcut/).
         # Lukt dat niet, dan wordt het de gewone video, met dezelfde beelden:
         # liever een gewone video op tijd dan geen.

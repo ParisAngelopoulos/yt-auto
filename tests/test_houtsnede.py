@@ -244,8 +244,28 @@ def test_de_stijl_is_met_de_hand_te_kiezen_en_anders_volgt_hij_channel_yaml(monk
     assert pipeline.long_style(cfg) == ""
 
 
-def test_mislukt_de_houtsnede_dan_wordt_het_de_gewone_video(tmp_path, monkeypatch):
-    """Liever een gewone video op tijd dan geen; en dan telt hij ook als gewone."""
+def test_één_plek_kiest_de_stijl_van_een_lange_video(monkeypatch):
+    cfg = load_config()
+    cfg.raw["video"]["style"] = "woodcut"
+    bp = SimpleNamespace(variant="", shorts=False)
+    # Met de hand 'gewoon': geschilderd, ook al zegt channel.yaml woodcut.
+    monkeypatch.setenv("YTAUTO_STIJL", "gewoon")
+    gekozen, nieuw = pipeline.long_config(cfg, bp)
+    assert gekozen.video["style"] == "painted" and bp.variant == "" and not nieuw
+    assert cfg.video["style"] == "woodcut"            # het origineel blijft zoals het was
+    # Standaard volgt channel.yaml, en dan wordt de blueprint een houtsnede.
+    monkeypatch.setenv("YTAUTO_STIJL", "standaard")
+    gekozen, nieuw = pipeline.long_config(cfg, bp)
+    assert gekozen.video["style"] == "woodcut" and bp.variant == "houtsnede" and nieuw
+    # Een herkansing van een houtsnede blijft een houtsnede.
+    cfg.raw["video"]["style"] = "painted"
+    monkeypatch.delenv("YTAUTO_STIJL", raising=False)
+    gekozen, nieuw = pipeline.long_config(cfg, bp)
+    assert gekozen.video["style"] == "woodcut" and not nieuw
+
+
+def _montage_zonder_werk(tmp_path, monkeypatch, houtsnede):
+    """assemble zonder beelden, geluid of controle; houtsnede: wat build_woodcut_video doet."""
     from ytauto.render import animate
     from ytauto.video import assemble as montage
     from ytauto.video import motion
@@ -258,18 +278,34 @@ def test_mislukt_de_houtsnede_dan_wordt_het_de_gewone_video(tmp_path, monkeypatc
     monkeypatch.setattr(montage, "build_audio_track", lambda *a, **k: tmp_path / "mix.wav")
     monkeypatch.setattr(safety, "check_frames", lambda *a, **k: SimpleNamespace(ok=True))
     monkeypatch.setattr(animate, "attach_opening_clip", lambda *a, **k: None)
+    gemaakt = []
+    monkeypatch.setattr(woodcut, "build_woodcut_video", houtsnede)
+    monkeypatch.setattr(motion, "build_motion_video",
+                        lambda *a, **k: gemaakt.append("motion") or tmp_path / "video.mp4")
+    return montage, bp, gemaakt
 
+
+def test_mislukt_de_houtsnede_dan_wordt_het_de_gewone_video(tmp_path, monkeypatch):
+    """Liever een gewone video op tijd dan geen; en dan telt hij ook als gewone."""
     def stuk(*a, **k):
         raise RuntimeError("geen chrome")
 
-    gemaakt = []
-    monkeypatch.setattr(woodcut, "build_woodcut_video", stuk)
-    monkeypatch.setattr(motion, "build_motion_video",
-                        lambda *a, **k: gemaakt.append("motion") or tmp_path / "video.mp4")
+    montage, bp, gemaakt = _montage_zonder_werk(tmp_path, monkeypatch, stuk)
     cfg = woodcut.woodcut_config(load_config())
     video, _ = montage.assemble(cfg, bp, tmp_path, seed=1)
     assert gemaakt == ["motion"] and video == tmp_path / "video.mp4"
     assert bp.variant == ""
+
+
+def test_alleen_een_houtsnede_blueprint_wordt_een_houtsnede(tmp_path, monkeypatch):
+    """Zegt de config woodcut maar is de blueprint gewoon, dan de gewone video."""
+    def niet(*a, **k):
+        raise AssertionError("geen houtsnede verwacht")
+
+    montage, bp, gemaakt = _montage_zonder_werk(tmp_path, monkeypatch, niet)
+    bp.variant = ""
+    montage.assemble(woodcut.woodcut_config(load_config()), bp, tmp_path, seed=1)
+    assert gemaakt == ["motion"]
 
 
 # ---------------------------------------------------------------------------

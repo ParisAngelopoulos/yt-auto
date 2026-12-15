@@ -88,6 +88,17 @@ def woodcut_config(cfg: Config) -> Config:
     return Config(raw=raw, curriculum=cfg.curriculum, secrets=cfg.secrets)
 
 
+def painted_config(cfg: Config) -> Config:
+    """De config voor een gewone lange video: zegt channel.yaml woodcut, dan toch geschilderd."""
+    if str(cfg.video.get("style", "")).strip().lower() not in ("woodcut", "houtsnede"):
+        return cfg
+    import copy
+
+    raw = copy.deepcopy(cfg.raw)
+    raw["video"]["style"] = "painted"
+    return Config(raw=raw, curriculum=cfg.curriculum, secrets=cfg.secrets)
+
+
 # ---------------------------------------------------------------------------
 #  De film plannen
 # ---------------------------------------------------------------------------
