@@ -107,7 +107,7 @@ def woodcut_config(cfg: Config) -> Config:
 # Een staande houtsnede (Short): sneller tempo, korte ondertitels, geen
 # titelpagina, en geen betaald bewegend openingsbeeld (de houtsnede beweegt zelf).
 WOODCUT_SHORT: dict = {
-    "caption_chars": 24,
+    "caption_chars": 18,            # groot genoeg voor een telefoon, op één regel
     "max_plate_seconds": 7.0,
     "first_reveal": 2.0,
     "cut_reveal": 1.4,

@@ -485,7 +485,7 @@ def test_een_staande_houtsnede_houdt_zijn_maat_en_betaalt_geen_bewegend_beeld():
     assert hout.video["style"] == "woodcut" and hout.video["woodcut_short"]
     assert not hout.video["opening_clip"] and not hout.video["all_clips"]
     eigen = woodcut.settings(hout)
-    assert eigen["caption_chars"] == 24 and eigen["title_page"] is False
+    assert eigen["caption_chars"] == 18 and eigen["title_page"] is False
     assert eigen["max_plate_seconds"] < woodcut.WOODCUT["max_plate_seconds"]
     # make_video past shorts_config nog een keer toe: dat verandert niets.
     nog_eens = pipeline.shorts_config(hout)

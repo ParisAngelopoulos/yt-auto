@@ -31,8 +31,10 @@ let CUR, cur, TXT, txt, OUT, out;
 function layout(size) {
   [W, H] = size || [1920, 1080];
   if (H > W) {
-    const w = W - 96, h = Math.round(w * 1.4);
-    IMG = { x: 48, y: Math.round(H * .08), w, h }; TS = 1.5;
+    // Staand (Short): de prent hoog in beeld en de tekst er direct onder, op
+    // ~71 % van de hoogte, boven waar YouTube titel en knoppen over het beeld legt.
+    const w = W - 96, h = Math.round(w * 1.2);
+    IMG = { x: 48, y: Math.round(H * .05), w, h }; TS = 2;
   } else {
     IMG = { x: 36, y: 36, w: W - 72, h: H - 168 }; TS = 1;
   }
@@ -244,8 +246,8 @@ function margin(tekst) {
     const max = IMG.w - 80, w = txt.measureText(text).width;
     if (w > max) { px = Math.floor(px * max / w); txt.font = font(px); }
     txt.fillStyle = '#000';
-    // staand: een derde onder de prent, waar de duim niet zit; liggend: midden in de rand
-    const y = H > W ? IMG.y + IMG.h + (H - IMG.y - IMG.h) * .3 : IMG.y + IMG.h + (H - IMG.y - IMG.h) / 2 + 2;
+    // staand: direct onder de prent; liggend: midden in de rand
+    const y = H > W ? IMG.y + IMG.h + px * .95 : IMG.y + IMG.h + (H - IMG.y - IMG.h) / 2 + 2;
     txt.fillText(text, W / 2, y);
   }
   P.text(TXT); op.tekst = sleutel;
