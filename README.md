@@ -799,8 +799,9 @@ kernen zo'n tien minuten; zet `motion: false` als dat te lang is.
 
 ### Houtsnede
 
-Een tweede stijl voor lange video's (`video.style: woodcut` in
-`config/channel.yaml`, of in de workflow `stijl: houtsnede`). Elk beeld wordt
+De standaardstijl voor lange video's (`video.style: woodcut` in
+`config/channel.yaml`; voor één video de gewone stijl: in de workflow
+`stijl: gewoon`). Elk beeld wordt
 in code tot een houtsnede uitgesneden en op papier gedrukt: eerst snijdt het
 eerste beeld zichzelf uit, licht eerst, daarna is elk nieuw beeld een nieuwe
 afdruk, en bij elk hoofdstuk wordt het vel afgetrokken. De naam van het
