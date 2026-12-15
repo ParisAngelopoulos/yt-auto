@@ -602,3 +602,10 @@ def test_een_gewone_short_krijgt_geen_kaartje(cfg, tmp_path):
     tl, bp = _film([_beeld(tmp_path / "a.png")] * 3)
     assert woodcut.quiz_board(cfg, tl) is None
     assert woodcut.write_film(cfg, bp, tl, tmp_path / "houtsnede", seed=1)["boards"] == []
+
+
+def test_het_eerste_beeldje_van_een_short_is_niet_zwart(tmp_path):
+    hout = woodcut.woodcut_short_config(_staand())
+    tl, bp = _film([_beeld(tmp_path / "a.png")] * 2)
+    eerste = woodcut.plan_plates(hout, bp, tl, focus=MIDDEN)[0]
+    assert eerste.enter == "first" and eerste.r0 < 0 < eerste.r1

@@ -259,36 +259,52 @@ function margin(tekst, bord = null) {
 // letter in kleinkapitalen en het antwoord. Na de onthulling krijgen de
 // verkeerde antwoorden een streep en staat er een kader om het goede.
 function card({ b, n, open }) {
-  const regels = b.lines.slice(0, n);
   const fs = px => `400 ${px}px "IM Fell English"`, sc = px => `400 ${px}px "IM Fell English SC"`;
-  const rand = Math.round(40 * TS), pad = Math.round(30 * TS);
+  const rand = Math.round(24 * TS), pad = Math.round(26 * TS);
   const kx = IMG.x + rand, kb = IMG.w - 2 * rand;
-  let px = Math.round(40 * TS);
-  const tekstMax = kb - 2 * pad - px * 1.4;
+  const px = Math.round(34 * TS), letter = px * 1.5;        // zo groot als de ondertitels bijna
+  const lx = kx + pad, tx = lx + letter, max = kx + kb - pad - tx;
   txt.font = fs(px); txt.letterSpacing = '0px';
-  const breedst = Math.max(...b.lines.map(r => txt.measureText(r.text).width));
-  if (breedst > tekstMax) px = Math.max(Math.round(22 * TS), Math.floor(px * tekstMax / breedst));
-  const regel = Math.round(px * 1.45), kh = regel * b.lines.length + 2 * pad;
+  // Elk antwoord op hooguit twee regels; het kaartje is meteen zo hoog als het wordt.
+  const delen = b.lines.map(r => {
+    const woorden = r.text.split(/\s+/); const uit = [''];
+    for (const w of woorden) {
+      const proef = uit[uit.length - 1] ? `${uit[uit.length - 1]} ${w}` : w;
+      if (txt.measureText(proef).width <= max || !uit[uit.length - 1]) uit[uit.length - 1] = proef;
+      else uit.push(w);
+    }
+    return uit;
+  });
+  const regel = Math.round(px * 1.2), tussen = Math.round(px * .45);
+  const kh = delen.reduce((h, d) => h + d.length * regel, 0) + tussen * (delen.length - 1) + 2 * pad;
   const ky = IMG.y + IMG.h - rand - kh;
   txt.fillStyle = '#fff'; txt.fillRect(kx, ky, kb, kh);
   txt.strokeStyle = '#000'; txt.lineWidth = Math.max(2, 2 * TS);
   txt.strokeRect(kx + 3 * TS, ky + 3 * TS, kb - 6 * TS, kh - 6 * TS);
   txt.lineWidth = Math.max(1, TS);
   txt.strokeRect(kx + 9 * TS, ky + 9 * TS, kb - 18 * TS, kh - 18 * TS);
-  txt.fillStyle = '#000'; txt.textBaseline = 'middle';
-  regels.forEach((r, i) => {
-    const y = ky + pad + regel * i + regel / 2, lx = kx + pad + px * .2;
-    txt.textAlign = 'left';
-    txt.font = sc(Math.round(px * 1.05)); txt.fillText(r.letter, lx, y);
-    txt.font = fs(px); const tx = lx + px * 1.2; txt.fillText(r.text, tx, y);
-    if (!open) return;
-    const w = px * 1.2 + txt.measureText(r.text).width;
-    if (r.letter === b.answer) {
-      txt.lineWidth = Math.max(2, 2.5 * TS);
-      txt.strokeRect(lx - px * .35, y - regel * .42, w + px * .7, regel * .84);
-    } else {
-      txt.fillRect(lx - px * .15, y - Math.max(2, 1.5 * TS), w + px * .3, Math.max(4, 3 * TS));
+  txt.fillStyle = '#000'; txt.textBaseline = 'middle'; txt.textAlign = 'left';
+  let y = ky + pad;
+  b.lines.forEach((r, i) => {
+    const d = delen[i], hoog = d.length * regel;
+    if (i < n) {
+      txt.font = sc(Math.round(px * 1.1)); txt.fillText(`${r.letter}.`, lx, y + regel / 2);
+      txt.font = fs(px);
+      d.forEach((tekst, k) => txt.fillText(tekst, tx, y + regel * k + regel / 2));
+      if (open) {
+        const w = Math.max(...d.map(t => txt.measureText(t).width));
+        if (r.letter === b.answer) {
+          txt.lineWidth = Math.max(2, 2.5 * TS);
+          txt.strokeRect(lx - px * .3, y - px * .12, tx - lx + w + px * .6, hoog + px * .24);
+        } else {
+          d.forEach((t, k) => {                    // een streep door het verkeerde antwoord
+            const x0 = k ? tx - px * .1 : lx - px * .1;
+            txt.fillRect(x0, y + regel * k + regel / 2 - 1.5 * TS, tx + txt.measureText(t).width + px * .1 - x0, 3 * TS);
+          });
+        }
+      }
     }
+    y += hoog + tussen;
   });
 }
 

@@ -832,8 +832,9 @@ onthulling, draai.
     veertien woorden, eindigend op een vraagteken.
   - Daarna drie mogelijke antwoorden, elk in een eigen korte beat die begint
     met "A.", "B." of "C." (bijvoorbeeld "A. A sailor's knot."), elk hooguit
-    zes woorden, want ze komen als tekst in beeld. Eén is waar; de andere twee
-    klinken even geloofwaardig.
+    zes woorden, want ze komen als tekst in beeld, en niet beginnend met het
+    woordje "A" (dus "B. Toasted bread.", niet "B. A slice of bread."). Eén is
+    waar; de andere twee klinken even geloofwaardig.
   - Een beat die de kijker laat raden: "Pick one." of "Lock it in.", met
     `pause` long.
   - Dan het antwoord: die beat begint met "It's A.", "It's B." of "It's C.",

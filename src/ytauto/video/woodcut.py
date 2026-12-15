@@ -110,7 +110,8 @@ def woodcut_config(cfg: Config) -> Config:
 WOODCUT_SHORT: dict = {
     "caption_chars": 18,            # groot genoeg voor een telefoon, op één regel
     "max_plate_seconds": 7.0,
-    "first_reveal": 2.0,
+    "first_reveal": 1.6,
+    "first_head_start": 0.8,        # het eerste beeldje is al half gesneden, niet zwart
     "cut_reveal": 1.4,
     "cut_head_start": 0.6,
     "title_page": False,
@@ -359,7 +360,8 @@ def plan_plates(cfg: Config, blueprint: Blueprint, timeline: Timeline, seed: int
         else:
             plaat.seed, plaat.ink = nummer + 3, nummer + 1
             if soort == "first":
-                plaat.r0, plaat.r1 = 0.0, float(s["first_reveal"])
+                voor = float(s.get("first_head_start", 0.0))
+                plaat.r0, plaat.r1 = -voor, float(s["first_reveal"])
             elif soort == "peel":
                 plaat.r0, plaat.r1 = -10.0, -9.0      # ligt al klaar onder het vel
             else:
