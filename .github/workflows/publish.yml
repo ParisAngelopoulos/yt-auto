@@ -507,6 +507,7 @@ jobs:
             out/**/thumbnail.jpg
             out/**/blueprint.json
             out/**/beschrijving.txt
+            out/**/houtsnede/manifest.json
             out/**/beeldproef.jpg
             out/**/beeldproef.txt
           retention-days: 14
