@@ -1,0 +1,245 @@
+{
+  "idea": "The Sibylline Books: an old woman offers King Tarquin of Rome nine books of prophecy, burns them three at a time when he refuses, and keeps the same price",
+  "title": "Would You Buy Three Books for the Price of Nine?",
+  "description": "Tarquin laughed off the first two offers, then paid the full price of nine for the last three books, and the old woman was never seen again. Rome kept those Sibylline Books in the temple of Jupiter on the Capitol and consulted them in times of crisis for centuries. The tale is told by Dionysius of Halicarnassus and Aulus Gellius. Would you have paid, or walked away?\n\n#Shorts",
+  "tags": [
+    "shorts",
+    "sibylline books",
+    "ancient rome",
+    "tarquin",
+    "roman legend",
+    "sibyl",
+    "aulus gellius",
+    "prophecy",
+    "you choose",
+    "history short"
+  ],
+  "lesson_kind": "roman",
+  "backdrop_top": "#0B1026",
+  "backdrop_bottom": "#2A2B52",
+  "items": [],
+  "beats": [
+    {
+      "mode": "hook",
+      "narration": "You are Tarquin, king of Rome, and an old woman wants a fortune for nine books.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 0,
+      "shot": "wide",
+      "focus": null,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": null,
+      "chapter": null
+    },
+    {
+      "mode": "open",
+      "narration": "She says, as Roman writers tell it, they hold your city's fate.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 0,
+      "shot": "medium",
+      "focus": 0,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": "the old woman holding nine rolled scrolls tied with cord out toward the viewer, dusk light on her lined hands",
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "You laugh, and say no.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 0,
+      "shot": "close",
+      "focus": 1,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": "Tarquin leaning back in his carved chair, laughing, one hand raised to wave her away",
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "She drops three books into your fire.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 1,
+      "shot": "wide",
+      "focus": null,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": null,
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "Then she asks the same price for the six left.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 1,
+      "shot": "close",
+      "focus": 1,
+      "pace": "slow",
+      "pause": "normal",
+      "picture": "the old woman kneeling by the bronze brazier, three scrolls curling in the flames, six more held calmly in her lap",
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "You laugh again, and three more burn.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 1,
+      "shot": "medium",
+      "focus": 2,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": "Tarquin gripping the arms of his chair, no longer smiling, as smoke rises from the brazier in front of him",
+      "chapter": null
+    },
+    {
+      "mode": "speech",
+      "narration": "\"Three left,\" says the old woman. \"Same price.\"",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 2,
+      "shot": "close",
+      "focus": 0,
+      "pace": "slow",
+      "pause": "normal",
+      "picture": null,
+      "chapter": null
+    },
+    {
+      "mode": "turn",
+      "narration": "Do you pay a fortune for three books, or let her burn them?",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 2,
+      "shot": "medium",
+      "focus": 0,
+      "pace": "slow",
+      "pause": "long",
+      "picture": "three rolled scrolls held above the glowing bronze brazier by the old woman's thin hand, Tarquin watching from the shadows",
+      "chapter": null
+    },
+    {
+      "mode": "close",
+      "narration": "Pay or burn? Tell me in the comments; what really happened is in the description.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 2,
+      "shot": "wide",
+      "focus": null,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": null,
+      "chapter": null
+    }
+  ],
+  "source": "claude",
+  "key": "would-you-buy-three-books-for-the-price-of-nine-short",
+  "format": "folklore",
+  "shorts": true,
+  "scenes": [
+    {
+      "setting": "village",
+      "time": "dusk",
+      "weather": "none",
+      "caption": "Rome",
+      "subjects": [
+        {
+          "draw": "woman",
+          "x": 0.55,
+          "scale": 0.22,
+          "depth": 0.88
+        },
+        {
+          "draw": "man",
+          "x": 0.3,
+          "scale": 0.24,
+          "depth": 0.85
+        }
+      ],
+      "illustration": "a timber and mud-brick royal hall at dusk, Tarquin seated on a carved wooden chair, the old woman standing before him with nine rolled scrolls in her arms, warm low light"
+    },
+    {
+      "setting": "village",
+      "time": "night",
+      "weather": "none",
+      "caption": null,
+      "subjects": [
+        {
+          "draw": "campfire",
+          "x": 0.5,
+          "scale": 0.2,
+          "depth": 0.9
+        },
+        {
+          "draw": "woman",
+          "x": 0.68,
+          "scale": 0.22,
+          "depth": 0.88
+        },
+        {
+          "draw": "man",
+          "x": 0.3,
+          "scale": 0.24,
+          "depth": 0.82
+        }
+      ],
+      "illustration": "the same hall at night, a bronze brazier glowing in the middle, the old woman kneeling beside it, Tarquin watching from his chair in the firelight"
+    },
+    {
+      "setting": "village",
+      "time": "night",
+      "weather": "none",
+      "caption": null,
+      "subjects": [
+        {
+          "draw": "woman",
+          "x": 0.5,
+          "scale": 0.25,
+          "depth": 0.9
+        },
+        {
+          "draw": "campfire",
+          "x": 0.32,
+          "scale": 0.18,
+          "depth": 0.92
+        },
+        {
+          "draw": "man",
+          "x": 0.75,
+          "scale": 0.2,
+          "depth": 0.8
+        }
+      ],
+      "illustration": "close in the dark hall, the old woman standing by the smoking bronze brazier holding out three rolled scrolls, Tarquin half in shadow behind her, ash drifting in the air"
+    }
+  ],
+  "genre": "facts",
+  "thumbnail_text": "",
+  "thumbnail_picture": "",
+  "period": "regal-era Rome, sixth century BC, wool tunics and togas, timber and mud-brick halls",
+  "cast": [
+    {
+      "name": "Tarquin",
+      "look": "a proud man of forty with a dark curled beard, heavy brows and a purple-bordered wool toga"
+    },
+    {
+      "name": "the old woman",
+      "look": "a very old stooped woman, deeply lined face, white hair under a dark wool shawl, bare feet"
+    }
+  ],
+  "variant": "jij-kiest"
+}
