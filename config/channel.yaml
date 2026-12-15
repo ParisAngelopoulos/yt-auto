@@ -241,6 +241,10 @@ publish:
   # Elke plek wordt ruim van tevoren gemaakt en ingepland geüpload: YouTube
   # zet hem zelf precies op tijd online. Mislukt het maken, dan probeert de
   # workflow het een uur later opnieuw; er is tijd genoeg.
+  # Op 15-12-2026 stilgezet: eerst testen en verbeteren, daarna weer live.
+  # false = de dagplanning maakt en publiceert niets meer (met de hand testen
+  # kan gewoon). Weer aan: true.
+  automatisch: false
   daily:
     - {at: "07:00", soort: short}
     - {at: "12:00", soort: video}
