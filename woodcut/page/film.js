@@ -117,6 +117,13 @@ async function plate(i) {
   if (platen.has(i)) return platen.get(i);
   for (const k of [...platen.keys()]) if (k < i - 1 || k > i + 1) platen.delete(k);
   const p = F.plates[i];
+  if (p.title) {                                   // de titelpagina: een leeg vel, de tekst komt erbij
+    const [done, dg] = WC.canvas(PW, PH);
+    const b = { i, p, strokes: [], done, dg, next: 0, tot: -1, versie: 0, colour: null };
+    reset(b);
+    platen.set(i, b);
+    return b;
+  }
   const img = await loadImage('/work/' + p.img);
   const lv = levels(img);
   // Het snijden loopt van r0 tot r1 (seconden vanaf het begin van de prent). Ligt r1 voor nul,
@@ -137,7 +144,7 @@ async function plate(i) {
 
 function reset(b) {
   b.dg.setTransform(1, 0, 0, 1, 0, 0);
-  b.dg.fillStyle = '#000'; b.dg.fillRect(0, 0, PW, PH);
+  b.dg.fillStyle = b.p.title ? '#fff' : '#000'; b.dg.fillRect(0, 0, PW, PH);   // wit = papier, zwart = inkt
   b.next = 0; b.tot = -1; b.versie++;
 }
 
@@ -213,6 +220,51 @@ function margin(tekst) {
   P.text(TXT); op.tekst = sleutel;
 }
 
+// De titelpagina, zoals in een oud volksboek: de naam van het verhaal groot in
+// kleinkapitalen (een lange naam op twee regels), een lijn met een ruitje, en
+// eronder waar het verhaal vandaan komt. Wordt gedrukt zoals de rest.
+function titlePage(titel, i) {
+  const sleutel = `titel|${i}`;
+  if (op.tekst === sleutel) return;
+  txt.setTransform(1, 0, 0, 1, 0, 0); txt.clearRect(0, 0, W, H);
+  txt.textAlign = 'center'; txt.textBaseline = 'alphabetic'; txt.fillStyle = '#000';
+  const mx = W / 2, max = IMG.w - 280;
+  const kop = px => `400 ${px}px "IM Fell English SC"`;
+  const woorden = String(titel.text || '').split(/\s+/).filter(Boolean);
+  let px = 136;
+  txt.font = kop(px); txt.letterSpacing = '10px';
+  let regels = [woorden.join(' ')];
+  if (woorden.length > 1 && txt.measureText(regels[0]).width > max) {
+    let beste = null;                              // twee regels, zo gelijk mogelijk
+    for (let k = 1; k < woorden.length; k++) {
+      const r = [woorden.slice(0, k).join(' '), woorden.slice(k).join(' ')];
+      const w = Math.max(...r.map(x => txt.measureText(x).width));
+      if (!beste || w < beste.w) beste = { w, r };
+    }
+    regels = beste.r;
+  }
+  const breedst = () => Math.max(...regels.map(r => txt.measureText(r).width));
+  while (px > 48 && breedst() > max) { px -= 4; txt.font = kop(px); }
+  const sub = String(titel.sub || '').trim();
+  let sp = 50;
+  const klein = sp => `400 ${sp}px "IM Fell English"`;
+  if (sub) {
+    txt.font = klein(sp); txt.letterSpacing = '1px';
+    while (sp > 26 && txt.measureText(sub).width > max) { sp -= 2; txt.font = klein(sp); }
+  }
+  // Hoe hoog het geheel is, zodat het in het midden van de prent staat.
+  const regel = px * 1.08, lijn = px * .42 + 30, onder = sub ? 40 + sp : 0;
+  const hoog = px * .72 + regel * (regels.length - 1) + lijn + onder;
+  let y = IMG.y + (IMG.h - hoog) / 2 + px * .72;
+  txt.font = kop(px); txt.letterSpacing = '10px';
+  for (const r of regels) { txt.fillText(r, mx, y); y += regel; }
+  y += lijn - regel;
+  txt.fillRect(mx - 170, y - 1.5, 140, 3); txt.fillRect(mx + 30, y - 1.5, 140, 3);
+  txt.save(); txt.translate(mx, y); txt.rotate(Math.PI / 4); txt.fillRect(-8, -8, 16, 16); txt.restore();
+  if (sub) { txt.font = klein(sp); txt.letterSpacing = '1px'; txt.fillText(sub, mx, y + 40 + sp * .72); }
+  P.text(TXT); op.tekst = sleutel;
+}
+
 function textAt(t) {
   const pick = (L, sc) => {
     for (const s of L || []) if (t >= s.t0 && t < s.t1) {
@@ -230,7 +282,8 @@ async function lastSheet(i) {
   vellen.clear();
   const p = F.plates[i];
   const druk = await compose(i, p.t1 - p.t0);
-  const beeld = P.print({ ...druk, textA: 0 });
+  if (p.title) titlePage(p.title, i);              // de titelpagina neemt zijn tekst mee
+  const beeld = P.print({ ...druk, textA: p.title ? 1 : 0 });
   const [up, ug] = WC.canvas(W, H); ug.drawImage(beeld, 0, 0);
   // de achterkant: papier met de inkt er spiegelverkeerd en flauw doorheen
   const [down, dg] = WC.canvas(W, H);
@@ -249,9 +302,10 @@ export async function frame(t, type = 'image/jpeg', q = .92) {
   const afpellen = p.enter === 'peel' && i > 0 && u < PEEL;
   const vel = afpellen ? await lastSheet(i - 1) : null;
   const druk = await compose(i, u);
-  const tekst = textAt(t);
-  margin(tekst);
-  const beeld = P.print({ ...druk, textA: tekst ? tekst.a : 0 });
+  let dekking = 1;
+  if (p.title) titlePage(p.title, i);
+  else { const tekst = textAt(t); margin(tekst); dekking = tekst ? tekst.a : 0; }
+  const beeld = P.print({ ...druk, textA: dekking });
   if (!vel) return beeld.toDataURL(type, q);
   out.setTransform(1, 0, 0, 1, 0, 0); out.globalAlpha = 1; out.globalCompositeOperation = 'source-over';
   out.drawImage(beeld, 0, 0);

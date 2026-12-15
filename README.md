@@ -803,7 +803,8 @@ Een tweede stijl voor lange video's (`video.style: woodcut` in
 `config/channel.yaml`, of in de workflow `stijl: houtsnede`). Elk beeld wordt
 in code tot een houtsnede uitgesneden en op papier gedrukt: eerst snijdt het
 eerste beeld zichzelf uit, licht eerst, daarna is elk nieuw beeld een nieuwe
-afdruk, en bij elk hoofdstuk wordt het vel afgetrokken. De ondertitels staan
+afdruk, en bij elk hoofdstuk wordt het vel afgetrokken. De naam van het
+verhaal staat op een eigen titelpagina, zoals in een oud volksboek. De ondertitels staan
 in de papieren rand, in een drukletter. Er is hooguit één kleur, koper, en
 alleen waar vuur of een lamp brandt.
 

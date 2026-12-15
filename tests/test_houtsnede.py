@@ -147,12 +147,60 @@ def test_hoofdstuktitels_krijgen_een_romeins_nummer(cfg):
     assert titels[1].t0 == pytest.approx(tl.starts[2])
 
 
-def test_de_naam_van_het_verhaal_gaat_voor_een_hoofdstuktitel_op_dezelfde_plek(cfg):
+def test_zonder_titelpagina_gaat_de_naam_voor_een_hoofdstuktitel_in_de_rand(cfg):
+    cfg.raw["woodcut"] = {"title_page": False}
     tl, bp = _film(["a.png", "b.png", "c.png"], hoofdstukken={0: "Een", 1: "Twee"}, titel=1)
     titels, onder = woodcut.plan_texts(cfg, bp, tl)
     assert [t.text for t in titels] == ["I · Een", "Marya Morevna"]
     # De titelzin zelf staat niet ook nog als ondertitel in beeld.
     assert not [o for o in onder if tl.starts[1] <= o.t0 < tl.starts[2]]
+    assert not [p for p in woodcut.plan_plates(cfg, bp, tl, focus=MIDDEN) if p.title]
+
+
+def test_de_naam_van_het_verhaal_krijgt_een_eigen_bladzijde(cfg):
+    tl, bp = _film(["a.png", "a.png", "b.png"], holds=[6.0, 9.0, 6.0], titel=1)
+    tl.scenes[1].visual["subtitle"] = {"text": "A folk tale  from Russia"}
+    platen = woodcut.plan_plates(cfg, bp, tl, focus=MIDDEN)
+    assert [(p.image, p.enter) for p in platen] == [
+        ("a.png", "first"), ("", "peel"), ("a.png", "peel"), ("b.png", "cut")]
+    pagina = platen[1]
+    assert pagina.title == {"text": "Marya Morevna", "sub": "A folk tale from Russia"}
+    assert pagina.t0 == pytest.approx(tl.starts[1])
+    assert pagina.t1 == pytest.approx(tl.starts[1] + woodcut.WOODCUT["title_page_seconds"])
+    # Daarna slaat de bladzijde om naar hetzelfde beeld, tot het volgende komt.
+    assert platen[2].t0 == pytest.approx(pagina.t1) and platen[2].t1 == pytest.approx(tl.starts[2])
+    for voor, na in zip(platen, platen[1:]):
+        assert voor.t1 == pytest.approx(na.t0)
+    # In de rand staat dan geen naam en geen ondertitel van de titelzin.
+    titels, onder = woodcut.plan_texts(cfg, bp, tl)
+    assert not [t for t in titels if t.text == "Marya Morevna"]
+    assert not [o for o in onder if tl.starts[1] <= o.t0 < tl.starts[2]]
+
+
+def test_een_hoofdstuk_op_de_titelpagina_krijgt_zijn_titel_erna(cfg):
+    tl, bp = _film(["a.png", "b.png", "c.png"], hoofdstukken={0: "Een", 1: "Twee"}, titel=1)
+    platen = woodcut.plan_plates(cfg, bp, tl, focus=MIDDEN)
+    pagina = next(p for p in platen if p.title)
+    titels, _ = woodcut.plan_texts(cfg, bp, tl)
+    assert [t.text for t in titels] == ["I · Een", "II · Twee"]
+    assert titels[1].t0 == pytest.approx(pagina.t1)
+
+
+def test_blijft_er_na_de_titelpagina_weinig_over_dan_blijft_hij_staan(cfg):
+    """Anders slaat de bladzijde maar half om voordat het volgende beeld er al is."""
+    tl, bp = _film(["a.png", "b.png"], holds=[6.0, 6.0], titel=0)
+    platen = woodcut.plan_plates(cfg, bp, tl, focus=MIDDEN)
+    assert [(p.image, p.enter) for p in platen] == [("", "first"), ("b.png", "peel")]
+    assert platen[0].t1 == pytest.approx(tl.starts[1])
+
+
+def test_een_korte_titelzin_krijgt_toch_tijd_om_om_te_slaan(cfg):
+    tl, bp = _film(["a.png", "b.png", "c.png"], holds=[6.0, 1.5, 9.0], titel=1)
+    platen = woodcut.plan_plates(cfg, bp, tl, focus=MIDDEN)
+    pagina = next(p for p in platen if p.title)
+    assert pagina.t1 - pagina.t0 >= woodcut.SHORTEST_AFTER_PEEL - 1e-6
+    assert all(p.t1 - p.t0 >= woodcut.SHORTEST_AFTER_PEEL - 1e-6
+               for p in platen if p.enter == "peel")
 
 
 def test_ondertitels_lopen_met_de_zin_mee_en_passen_op_één_regel(cfg):

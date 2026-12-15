@@ -62,11 +62,18 @@ WOODCUT: dict = {
     "first_reveal": 3.2,            # het eerste beeld: helemaal uitsnijden
     "cut_reveal": 2.2,              # een harde snede: de rest van de sneden
     "cut_head_start": 0.9,          # zoveel seconden snijden staat er bij de snede al in
-    "title_seconds": 4.0,
+    "title_seconds": 4.0,           # de naam van het verhaal in de rand (zonder titelpagina)
+    "title_page": True,             # de naam van het verhaal op een eigen bladzijde
+    "title_page_seconds": 4.5,      # zo lang hooguit; daarna slaat de bladzijde om
     "chapter_seconds": 2.6,
     "workers": 0,                   # 0 = één per kern
     "timeout_minutes": 80,
 }
+
+# Zo lang duurt het aftrekken van een vel (PEEL in woodcut/page/film.js). Een
+# prent die met omslaan binnenkomt, staat er minstens zo lang plus wat.
+PEEL_SECONDS = 1.6
+SHORTEST_AFTER_PEEL = PEEL_SECONDS + 1.2
 
 CAMERA_ROUND = ("push", "pan-l", "push", "pan-r", "locked", "push", "pan-r", "pan-l")
 ROMAN = ("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII")
@@ -118,13 +125,17 @@ class Plate:
     seed: int = 0                   # zelfde getal = zelfde sneden
     ink: int = 1                    # zelfde getal = zelfde afdruk
     scenes: list[int] = field(default_factory=list)
+    title: dict | None = None       # de titelpagina: {"text", "sub"}, en dan geen beeld
 
     def as_json(self, name: str) -> dict:
-        return {"img": name, "t0": round(self.t0, 3), "t1": round(self.t1, 3),
-                "enter": self.enter, "cam": self.cam, "r0": round(self.r0, 3),
-                "r1": round(self.r1, 3), "mode": self.mode,
-                "focus": [round(self.focus[0], 3), round(self.focus[1], 3)],
-                "seed": self.seed, "ink": self.ink}
+        uit = {"img": name, "t0": round(self.t0, 3), "t1": round(self.t1, 3),
+               "enter": self.enter, "cam": self.cam, "r0": round(self.r0, 3),
+               "r1": round(self.r1, 3), "mode": self.mode,
+               "focus": [round(self.focus[0], 3), round(self.focus[1], 3)],
+               "seed": self.seed, "ink": self.ink}
+        if self.title:
+            uit["title"] = dict(self.title)
+        return uit
 
 
 def chapter_starts(blueprint: Blueprint, timeline: Timeline) -> dict[int, str]:
@@ -213,6 +224,54 @@ def _groups(timeline: Timeline, hoofdstukken: dict[int, str],
     return uit
 
 
+def title_page(cfg: Config, timeline: Timeline) -> tuple[int, float, float, dict] | None:
+    """De titelpagina: bij welke scene, van wanneer tot wanneer, en wat erop staat.
+
+    Zoals in een oud volksboek: een leeg vel met de naam van het verhaal en
+    eronder waar het vandaan komt. Hij komt in plaats van het beeld bij de
+    titelzin; staat die zin lang, dan slaat de bladzijde daarna om.
+    """
+    s = settings(cfg)
+    if not s.get("title_page", True):
+        return None
+    for index, scene in enumerate(timeline.scenes):
+        titel = " ".join(str((scene.visual.get("title") or {}).get("text") or "").split())
+        if not titel:
+            continue
+        begin = timeline.starts[index]
+        lang = min(timeline.holds[index], float(s["title_page_seconds"]))
+        eind = begin + max(lang, SHORTEST_AFTER_PEEL)
+        tekst = {"text": titel}
+        onder = " ".join(str((scene.visual.get("subtitle") or {}).get("text") or "").split())
+        if onder:
+            tekst["sub"] = onder
+        return index, begin, eind, tekst
+    return None
+
+
+def _with_title_page(groepen: list[tuple[list[int], float]], timeline: Timeline,
+                     van: float, tot: float, einde: float) -> list[tuple[list[int], float]]:
+    """Zet de titelpagina (een groep zonder scenes) van `van` tot `tot` tussen de prenten."""
+    uit: list[tuple[list[int], float]] = []
+    erin = False
+    for nummer, (groep, a) in enumerate(groepen):
+        b = groepen[nummer + 1][1] if nummer + 1 < len(groepen) else einde
+        if b <= van + 1e-6 or a >= tot - 1e-6:
+            uit.append((groep, a))
+            continue
+        if a < van - 1e-6:
+            uit.append(([i for i in groep if timeline.starts[i] < van - 1e-6] or groep[:1], a))
+        if not erin:
+            uit.append(([], van))
+            erin = True
+        # Wat er van deze prent na de titelpagina over is. Te kort om de bladzijde
+        # helemaal om te laten slaan: dan blijft de titelpagina zo lang staan.
+        if b > tot + SHORTEST_AFTER_PEEL - 1e-6:
+            na = [i for i in groep if timeline.starts[i] + timeline.holds[i] > tot + 1e-6]
+            uit.append((na or groep[-1:], tot))
+    return uit
+
+
 def plan_plates(cfg: Config, blueprint: Blueprint, timeline: Timeline, seed: int = 0,
                 focus=focus_point) -> list[Plate]:
     """De prenten met hun tijden, camera en hoe ze binnenkomen."""
@@ -223,16 +282,27 @@ def plan_plates(cfg: Config, blueprint: Blueprint, timeline: Timeline, seed: int
     ronde = list(CAMERA_ROUND)
     stap = kans.randrange(len(ronde))
     einde = timeline.total + 1.0                     # het geluid loopt een seconde door
+    pagina = title_page(cfg, timeline)
+    if pagina is not None:
+        groepen = _with_title_page(groepen, timeline, pagina[1], pagina[2], einde)
 
     platen: list[Plate] = []
     punten: dict[str, tuple[float, float]] = {}
     for nummer, (groep, t0) in enumerate(groepen):
-        eerste = groep[0]
-        beeld = str(timeline.scenes[eerste].visual.get("image") or "")
         t1 = groepen[nummer + 1][1] if nummer + 1 < len(groepen) else einde
         vorige = platen[-1] if platen else None
+        if not groep:
+            # De titelpagina: het vorige vel wordt afgetrokken, en daaronder ligt hij.
+            platen.append(Plate(image="", t0=t0, t1=t1, enter="peel" if vorige else "first",
+                                cam="locked", r0=-10.0, r1=-9.0, seed=nummer + 3,
+                                ink=nummer + 1, scenes=[pagina[0]], title=dict(pagina[3])))
+            continue
+        eerste = groep[0]
+        beeld = str(timeline.scenes[eerste].visual.get("image") or "")
         if vorige is None:
             soort = "first"
+        elif vorige.title is not None:
+            soort = "peel"                            # na de titelpagina slaat de bladzijde om
         elif eerste in hoofdstukken and abs(timeline.starts[eerste] - t0) < 1e-6:
             soort = "peel"
         elif beeld == vorige.image:
@@ -290,15 +360,21 @@ def plan_texts(cfg: Config, blueprint: Blueprint, timeline: Timeline) -> tuple[l
     from .captions import time_chunks
 
     s = settings(cfg)
+    # Waar de titelpagina staat, precies zoals de prenten gepland worden.
+    pagina = next(((p.t0, p.t1) for p in plan_plates(cfg, blueprint, timeline,
+                                                       focus=lambda _: (0.5, 0.45))
+                   if p.title is not None), None)
     titels: list[Text] = []
     for index, title in chapter_starts(blueprint, timeline).items():
         nummer = len(titels)
         start = timeline.starts[index]
+        if pagina is not None and pagina[0] - 1e-6 <= start < pagina[1]:
+            start = pagina[1]                         # niet op de titelpagina, maar erna
         voor = f"{ROMAN[nummer]} · " if nummer < len(ROMAN) else ""
         titels.append(Text(start, start + float(s["chapter_seconds"]), f"{voor}{title}"))
     for scene, start, hold in zip(timeline.scenes, timeline.starts, timeline.holds):
         titel = (scene.visual.get("title") or {}).get("text")
-        if titel:
+        if titel and pagina is None:
             # De naam van het verhaal gaat voor een hoofdstuktitel op dezelfde plek.
             titels = [t for t in titels if t.t1 <= start or t.t0 >= start + hold]
             titels.append(Text(start, start + min(hold, float(s["title_seconds"])),
@@ -332,6 +408,9 @@ def write_film(cfg: Config, blueprint: Blueprint, timeline: Timeline, werk: Path
     namen: dict[str, str] = {}
     lijst = []
     for plaat in platen:
+        if plaat.title is not None:
+            lijst.append(plaat.as_json(""))           # de titelpagina heeft geen beeld
+            continue
         if not plaat.image or not Path(plaat.image).exists():
             raise FileNotFoundError(f"beeld voor de houtsnede ontbreekt: {plaat.image or '(geen)'}")
         if plaat.image not in namen:

@@ -12,6 +12,9 @@ de ondertitels, in IM Fell English.
   twee beeldjes verschoven, de rest van de sneden volgt in twee seconden.
 - Een nieuw hoofdstuk: het vel van de vorige prent wordt afgetrokken, en de
   titel van het hoofdstuk staat even in de rand (I · …, II · …).
+- De naam van het verhaal krijgt een eigen titelpagina, zoals in een oud
+  volksboek: groot in kleinkapitalen, met eronder waar het vandaan komt.
+  Daarna slaat de bladzijde om.
 - De camera beweegt langzaam over de prent (naar achteren aan het begin van
   een hoofdstuk, daarna wisselend inzoomen en schuiven).
 
