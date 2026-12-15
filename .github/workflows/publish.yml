@@ -83,14 +83,14 @@ on:
         type: string
         default: ""
       variant:
-        description: "Alleen bij een Short: welke versie (automatisch = volgens het rooster van de proeven; cartoon = raadsel als bewegende cartoon, ~$4)"
+        description: "Alleen bij een Short: welke versie (automatisch = volgens het rooster van de proeven; cartoon = raadsel als bewegende cartoon, ~$4; jij-kiest, quiz, top3, mythe = proefvormen)"
         type: choice
-        options: [automatisch, gewoon, kort, cartoon]
+        options: [automatisch, gewoon, kort, cartoon, jij-kiest, quiz, top3, mythe]
         default: automatisch
       stijl:
-        description: "Alleen bij een lange video: beeldstijl (standaard = video.style in channel.yaml; houtsnede = elk beeld in code uitgesneden en gedrukt)"
+        description: "Beeldstijl (standaard = video.style in channel.yaml; houtsnede = elk beeld in code uitgesneden en gedrukt, ook staand bij een Short; grote-woorden = alleen bij een Short: twee woorden tegelijk, groot in beeld)"
         type: choice
-        options: [standaard, gewoon, houtsnede]
+        options: [standaard, gewoon, houtsnede, grote-woorden]
         default: standaard
 
 jobs:
@@ -429,16 +429,16 @@ jobs:
 
       # De houtsnede (woodcut/) tekent in Chrome, met Node. Chrome staat al op
       # de runner; Node en playwright-core komen hier, alleen bij een lange
-      # video. Lukt dat niet, dan wordt een houtsnede vanzelf de gewone video.
+      # video of een staande houtsnede-Short. Lukt dat niet, dan wordt een houtsnede vanzelf de gewone video.
       - uses: actions/setup-node@v4
-        if: needs.plan.outputs.soort == 'video'
+        if: needs.plan.outputs.soort == 'video' || inputs.stijl == 'houtsnede'
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: woodcut/package-lock.json
 
       - name: Houtsnede-renderer installeren
-        if: needs.plan.outputs.soort == 'video'
+        if: needs.plan.outputs.soort == 'video' || inputs.stijl == 'houtsnede'
         run: npm ci --prefix woodcut --no-audit --no-fund || echo "::warning::de houtsnede-renderer is niet te installeren; een houtsnede wordt dan de gewone video"
 
       - name: Video maken en publiceren

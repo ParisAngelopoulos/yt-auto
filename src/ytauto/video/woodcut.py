@@ -85,6 +85,7 @@ SHORTEST_AFTER_PEEL = PEEL_SECONDS + 1.2
 # Geen prent staat stil: "drift" schuift langzaam schuin en zoomt een beetje in.
 # Alleen de titelpagina is "locked" (een bladzijde met tekst).
 CAMERA_ROUND = ("push", "pan-l", "push", "pan-r", "drift", "push", "pan-r", "pan-l")
+GAP_HOLD = 0.6                  # seconden: zo'n korte pauze overbrugt de ondertitel
 ROMAN = ("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII")
 
 
@@ -101,6 +102,32 @@ def woodcut_config(cfg: Config) -> Config:
     raw["illustrations"] = {**(raw.get("illustrations") or {}),
                             "style": " ".join(str(stijl["style"]).split())}
     raw["video"].update({"style": "woodcut", "fps": int(stijl["fps"])})
+    return Config(raw=raw, curriculum=cfg.curriculum, secrets=cfg.secrets)
+
+
+# Een staande houtsnede (Short): sneller tempo, korte ondertitels, geen
+# titelpagina, en geen betaald bewegend openingsbeeld (de houtsnede beweegt zelf).
+WOODCUT_SHORT: dict = {
+    "caption_chars": 18,            # groot genoeg voor een telefoon, op één regel
+    "max_plate_seconds": 7.0,
+    "first_reveal": 2.0,
+    "cut_reveal": 1.4,
+    "cut_head_start": 0.6,
+    "title_page": False,
+}
+
+
+def woodcut_short_config(staand: Config) -> Config:
+    """De Short-config als staande houtsnede (proef, vanaf 15-12-2026)."""
+    import copy
+
+    cfg = woodcut_config(staand)
+    raw = copy.deepcopy(cfg.raw)
+    eigen = raw.get("woodcut") or {}
+    raw["woodcut"] = {**eigen, **WOODCUT_SHORT, **(eigen.get("short") or {})}
+    raw["video"].update({"woodcut_short": True, "opening_clip": False, "all_clips": False})
+    # make_video past shorts_config nog een keer toe; dat leest `shorts`.
+    raw.setdefault("shorts", {}).update({"opening_clip": False})
     return Config(raw=raw, curriculum=cfg.curriculum, secrets=cfg.secrets)
 
 
@@ -291,6 +318,7 @@ def plan_plates(cfg: Config, blueprint: Blueprint, timeline: Timeline, seed: int
     ronde = list(CAMERA_ROUND)
     stap = kans.randrange(len(ronde))
     einde = timeline.total + 1.0                     # het geluid loopt een seconde door
+    staand = int(cfg.video.get("height", 1080)) > int(cfg.video.get("width", 1920))
     pagina = title_page(cfg, timeline)
     if pagina is not None:
         groepen = _with_title_page(groepen, timeline, pagina[1], pagina[2], einde)
@@ -318,6 +346,8 @@ def plan_plates(cfg: Config, blueprint: Blueprint, timeline: Timeline, seed: int
             soort = "same"
         else:
             soort = "cut"
+        if soort == "peel" and staand:
+            soort = "cut"                             # het aftrekken van het vel kent alleen liggend
         if beeld not in punten:
             punten[beeld] = focus(beeld) if beeld else (0.5, 0.45)
         plaat = Plate(image=beeld, t0=t0, t1=t1, enter=soort, focus=punten[beeld],
@@ -401,6 +431,11 @@ def plan_texts(cfg: Config, blueprint: Blueprint, timeline: Timeline) -> tuple[l
                                      max_chars=tekens, words=scene.words):
                 if chunk.end - chunk.start > 0.05:
                     onder.append(Text(chunk.start, chunk.end, chunk.text))
+        # Bij een korte adempauze blijft de tekst staan tot de volgende: anders
+        # knippert de marge leeg tussen twee stukjes van dezelfde zin.
+        for nu, volgende in zip(onder, onder[1:]):
+            if 0 < volgende.t0 - nu.t1 < GAP_HOLD:
+                nu.t1 = volgende.t0
     return titels, onder
 
 
@@ -434,6 +469,7 @@ def write_film(cfg: Config, blueprint: Blueprint, timeline: Timeline, werk: Path
         "seed": seed % 997 + 1,
         "sp": 7,
         "colour": bool(s.get("colour", True)),
+        "size": [int(cfg.video.get("width", 1920)), int(cfg.video.get("height", 1080))],
         "plates": lijst,
         "titles": [t.as_json() for t in titels],
         "captions": [t.as_json() for t in onder],

@@ -18,24 +18,43 @@ import { makePress } from './drukker.js';
 import { curl, peelState } from './trans.js';
 import { clamp, lerp, ss, eo } from '/core/lib.js';
 
-const W = 1920, H = 1080;
-const IMG = { x: 36, y: 36, w: 1848, h: 912 };   // de prent; de onderrand (132 px) is voor de tekst
-const WIN = [IMG.x, IMG.y, IMG.w, IMG.h];
 const S = 1.15;                                   // de plaat is iets groter dan het venster, zodat de camera kan bewegen
-const PW = Math.round(IMG.w * S), PH = Math.round(IMG.h * S);
+// Liggend (lange video): de prent met onderaan een rand van 132 px voor de tekst.
+// Staand (Short, manifest.size [1080, 1920]): de prent bovenaan in 4:5, de
+// ondertitels groot in het papier eronder. Alles hangt aan layout().
+let W = 1920, H = 1080, TS = 1;                   // TS: hoeveel groter de tekst is
+let IMG = { x: 36, y: 36, w: 1848, h: 912 };
+let WIN = [IMG.x, IMG.y, IMG.w, IMG.h];
+let PW = Math.round(IMG.w * S), PH = Math.round(IMG.h * S);
+let CUR, cur, TXT, txt, OUT, out;
+
+function layout(size) {
+  [W, H] = size || [1920, 1080];
+  if (H > W) {
+    // Staand (Short): de prent hoog in beeld en de tekst er direct onder, op
+    // ~71 % van de hoogte, boven waar YouTube titel en knoppen over het beeld legt.
+    const w = W - 96, h = Math.round(w * 1.2);
+    IMG = { x: 48, y: Math.round(H * .05), w, h }; TS = 2;
+  } else {
+    IMG = { x: 36, y: 36, w: W - 72, h: H - 168 }; TS = 1;
+  }
+  WIN = [IMG.x, IMG.y, IMG.w, IMG.h];
+  PW = Math.round(IMG.w * S); PH = Math.round(IMG.h * S);
+  [CUR, cur] = WC.canvas(PW, PH);                 // de plaat terwijl er nog gesneden wordt
+  [TXT, txt] = WC.canvas(W, H);                   // de tekst in de marge
+  [OUT, out] = WC.canvas(W, H);                   // voor de beeldjes met het aftrekken
+}
 const PEEL = 1.6;                                 // seconden dat het aftrekken van het vel duurt
 const KLEUR_MAX = .06;                            // hoogstens 6 % van de prent in kleur
 
 let F = null, P = null;
 const platen = new Map();                         // index → uitgesneden plaat
 const vellen = new Map();                         // index → laatste afdruk (voor het aftrekken)
-const [CUR, cur] = WC.canvas(PW, PH);             // de plaat terwijl er nog gesneden wordt
-const [TXT, txt] = WC.canvas(W, H);               // de tekst in de marge
-const [OUT, out] = WC.canvas(W, H);               // voor de beeldjes met het aftrekken
 const op = { plaat: null, versie: -1, kleur: null, tekst: null };   // wat er nu in de pers ligt
 
 export async function init() {
   F = await (await fetch('/work/manifest.json')).json();
+  layout(F.size);
   P = makePress(W, H, PW, PH, { seed: F.seed ?? 7 });
   await Promise.all([
     document.fonts.load('400 42px "IM Fell English"'),
@@ -222,12 +241,14 @@ function margin(tekst) {
     const { text, sc } = tekst;
     const font = px => sc ? `400 ${px}px "IM Fell English SC"` : `400 ${px}px "IM Fell English"`;
     txt.textAlign = 'center'; txt.textBaseline = 'middle';
-    let px = sc ? 44 : 48;                                    // ondertitels zo groot dat ze op een telefoon te lezen zijn
+    let px = Math.round((sc ? 44 : 48) * TS);                 // ondertitels zo groot dat ze op een telefoon te lezen zijn
     txt.font = font(px); txt.letterSpacing = sc ? '7px' : '0px';
     const max = IMG.w - 80, w = txt.measureText(text).width;
     if (w > max) { px = Math.floor(px * max / w); txt.font = font(px); }
     txt.fillStyle = '#000';
-    txt.fillText(text, W / 2, IMG.y + IMG.h + (H - IMG.y - IMG.h) / 2 + 2);
+    // staand: direct onder de prent; liggend: midden in de rand
+    const y = H > W ? IMG.y + IMG.h + px * .95 : IMG.y + IMG.h + (H - IMG.y - IMG.h) / 2 + 2;
+    txt.fillText(text, W / 2, y);
   }
   P.text(TXT); op.tekst = sleutel;
 }

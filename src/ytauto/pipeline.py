@@ -336,7 +336,33 @@ CARTOON: dict = {
 }
 
 VARIANT_NAMEN = {"kort": "korte Short", "gewoon": "gewone Short",
-                 "cartoon": "cartoon-Short (raadsel)"}
+                 "cartoon": "cartoon-Short (raadsel)",
+                 # Proefvormen, alleen met de hand (workflow: variant).
+                 "jij-kiest": "jij-kiest-Short", "quiz": "quiz-Short",
+                 "top3": "top-drie-Short", "mythe": "mythe-tegen-waarheid-Short"}
+
+# Hoe een Short eruitziet, met de hand te kiezen (workflow: stijl).
+# Grote woorden: één of twee woorden tegelijk groot in beeld, zoals bij de
+# cartoon, maar zonder betaald bewegend beeld.
+GROTE_WOORDEN = {"caption_chars": 14, "caption_words": 2, "caption_size": 0.105,
+                 "caption_y": 0.64}
+
+
+def short_look(staand: Config) -> tuple[Config, str]:
+    """De Short-config naar de met de hand gekozen stijl (YTAUTO_STIJL)."""
+    import copy
+
+    gekozen = os.getenv("YTAUTO_STIJL", "").strip().lower()
+    if gekozen in ("houtsnede", "woodcut"):
+        from .video.woodcut import woodcut_short_config
+
+        return woodcut_short_config(staand), "staande houtsnede"
+    if gekozen == "grote-woorden":
+        raw = copy.deepcopy(staand.raw)
+        raw["video"].update(GROTE_WOORDEN)
+        raw.setdefault("shorts", {}).update({"caption_chars": GROTE_WOORDEN["caption_chars"]})
+        return Config(raw=raw, curriculum=staand.curriculum, secrets=staand.secrets), "grote woorden"
+    return staand, ""
 
 # Per plek op de dag (twee per dag, zie short_variant): zo komt de cartoon
 # één keer per dag, om en om 's ochtends en 's avonds, en blijven kort en
@@ -486,6 +512,10 @@ def make_short(cfg: Config, hint: str | None = None,
     set_current(blueprint.key)
     if blueprint.variant == "cartoon":
         staand = cartoon_config(staand)
+    else:
+        staand, look = short_look(staand)
+        if look:
+            print(f"  stijl: {look}")
     return staand, Episode(blueprint=blueprint, workdir=workdir)
 
 
