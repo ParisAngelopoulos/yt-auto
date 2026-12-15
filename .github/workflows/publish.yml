@@ -505,6 +505,7 @@ jobs:
           path: |
             out/**/video.mp4
             out/**/thumbnail.jpg
+            out/**/thumbnail-source.jpg
             out/**/blueprint.json
             out/**/beschrijving.txt
             out/**/houtsnede/manifest.json
