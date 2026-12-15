@@ -19,3 +19,5 @@ assets/voices/
 assets/music/*.mp3
 assets/music/*.wav
 !assets/music/.gitkeep
+# De houtsnede-renderer haalt zijn Node-pakketten op met 'npm ci --prefix woodcut'.
+woodcut/node_modules/

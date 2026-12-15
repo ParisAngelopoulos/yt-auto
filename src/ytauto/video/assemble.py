@@ -571,6 +571,21 @@ def assemble(
         attach_opening_clip(cfg, timeline, workdir, seed=seed, progress=progress)
 
     audio = build_audio_track(cfg, timeline, workdir / "mix.wav", seed=seed, progress=progress)
+    if (cfg.video.get("style") == "woodcut" and not blueprint.shorts
+            and getattr(blueprint, "variant", "") == "houtsnede"):
+        # Houtsnede: elk beeld wordt in code uitgesneden en gedrukt (woodcut/).
+        # Lukt dat niet, dan wordt het de gewone video, met dezelfde beelden:
+        # liever een gewone video op tijd dan geen.
+        from .woodcut import build_woodcut_video
+
+        try:
+            video = build_woodcut_video(cfg, blueprint, timeline, audio, workdir / "video.mp4",
+                                        workdir, seed=seed, progress=progress)
+            return video, timeline.total
+        except Exception as exc:                                # noqa: BLE001
+            print(f"  houtsnede mislukt ({exc}); het wordt de gewone video.")
+            if blueprint.variant == "houtsnede":
+                blueprint.variant = ""
     if cfg.video.get("motion", True):
         # Bewegend beeld: parallax, camera, sfeer en geanimeerde tekst.
         from .motion import build_motion_video

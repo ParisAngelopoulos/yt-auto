@@ -40,6 +40,12 @@ run-name: "${{ github.event_name == 'schedule' && 'Uurcontrole dagplanning' || f
 # zonder upload op een andere tak dan main komt daarna in die tak te staan,
 # in proef/, om te bekijken.
 #
+# Bij een lange video kies je met "stijl" hoe hij eruitziet: standaard volgt
+# video.style in channel.yaml; "houtsnede" maakt van elk beeld in code een
+# houtsnede die zichzelf uitsnijdt, gedrukt op papier met de ondertitels in de
+# rand (woodcut/, geen extra kosten). Een proef zonder upload staat daarna
+# onder de downloads van de run.
+#
 # Kies "kanaalbeeld" voor vier bannervoorstellen: geschilderde landschappen
 # met de naam en de soorten erop (een paar cent bij fal). Op een andere tak
 # dan main komen ze in die tak te staan, in assets/kanaal/; altijd ook onder
@@ -81,6 +87,11 @@ on:
         type: choice
         options: [automatisch, gewoon, kort, cartoon]
         default: automatisch
+      stijl:
+        description: "Alleen bij een lange video: beeldstijl (standaard = video.style in channel.yaml; houtsnede = elk beeld in code uitgesneden en gedrukt)"
+        type: choice
+        options: [standaard, gewoon, houtsnede]
+        default: standaard
 
 jobs:
   # Licht: alleen de database en channel.yaml lezen. Bij het schema beslist
@@ -352,7 +363,10 @@ jobs:
     needs: plan
     if: needs.plan.outputs.soort == 'short' || needs.plan.outputs.soort == 'video'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # Een lange video duurt zo'n 45 minuten, als houtsnede zo'n 50. Loopt de
+    # houtsnede vast, dan stopt yt-auto hem na hooguit 65 minuten en maakt de
+    # gewone video alsnog; daar is deze ruimte voor.
+    timeout-minutes: 120
     # Eén video tegelijk. Op deze job en niet op de hele workflow, zodat een
     # uurcontrole nooit een met de hand gestarte run uit de wachtrij duwt.
     concurrency:
@@ -413,6 +427,20 @@ jobs:
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: ytauto stats --top 5
 
+      # De houtsnede (woodcut/) tekent in Chrome, met Node. Chrome staat al op
+      # de runner; Node en playwright-core komen hier, alleen bij een lange
+      # video. Lukt dat niet, dan wordt een houtsnede vanzelf de gewone video.
+      - uses: actions/setup-node@v4
+        if: needs.plan.outputs.soort == 'video'
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: woodcut/package-lock.json
+
+      - name: Houtsnede-renderer installeren
+        if: needs.plan.outputs.soort == 'video'
+        run: npm ci --prefix woodcut --no-audit --no-fund || echo "::warning::de houtsnede-renderer is niet te installeren; een houtsnede wordt dan de gewone video"
+
       - name: Video maken en publiceren
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -421,6 +449,7 @@ jobs:
           YTAUTO_PRIVACY: ${{ inputs.zichtbaarheid }}
           YTAUTO_GENRE: ${{ inputs.genre }}
           YTAUTO_VARIANT: ${{ inputs.variant }}
+          YTAUTO_STIJL: ${{ inputs.stijl }}
           SOORT: ${{ needs.plan.outputs.soort }}
           SLOT: ${{ needs.plan.outputs.slot }}
           PUBLICEREN: ${{ github.event_name == 'schedule' && 'true' || inputs.publish }}
@@ -479,8 +508,10 @@ jobs:
           path: |
             out/**/video.mp4
             out/**/thumbnail.jpg
+            out/**/thumbnail-source.jpg
             out/**/blueprint.json
             out/**/beschrijving.txt
+            out/**/houtsnede/manifest.json
             out/**/beeldproef.jpg
             out/**/beeldproef.txt
           retention-days: 14

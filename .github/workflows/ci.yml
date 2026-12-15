@@ -27,4 +27,12 @@ jobs:
       - run: |
           python -m pip install --upgrade pip
           pip install -e ".[voice]" pytest
+      # Voor de test die de houtsnede echt rendert (tests/test_houtsnede.py);
+      # Chrome staat al op de runner. Zonder Node slaat die test zichzelf over.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: woodcut/package-lock.json
+      - run: npm ci --prefix woodcut --no-audit --no-fund
       - run: pytest -q

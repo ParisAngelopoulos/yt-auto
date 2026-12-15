@@ -9,10 +9,15 @@ Google. Zo ziet de pagina er ook zonder internet goed uit.
 | `IBMPlexSans.ttf` | bediening en lopende tekst | SIL OFL 1.1 — `OFL-IBMPlex.txt` |
 | `IBMPlexMono-Regular.ttf` | labels, aantallen, tijden | SIL OFL 1.1 — `OFL-IBMPlex.txt` |
 | `IBMPlexMono-Medium.ttf` | idem, iets zwaarder | SIL OFL 1.1 — `OFL-IBMPlex.txt` |
+| `IMFellEnglish.ttf` | ondertitels in de houtsnede-video's | SIL OFL 1.1 — `OFL-IMFell.txt` |
+| `IMFellEnglishSC.ttf` | titels in de houtsnede-video's | SIL OFL 1.1 — `OFL-IMFell.txt` |
 
 **Baloo 2** is ook de letter die in de video's zelf getekend wordt
 (`src/ytauto/render/scene.py`). Dat is bewust: wat je op het scherm van de
 studio ziet, is dezelfde hand als wat er uit komt.
+
+**IM Fell English** is de letter van de houtsnede-video's (`woodcut/`): een
+drukletter uit de zeventiende eeuw, die past bij een gedrukte prent.
 
 De SIL Open Font License staat gebruik in commerciële video's toe, ook zonder
 naamsvermelding.

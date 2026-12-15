@@ -797,6 +797,21 @@ naast elkaar in aparte processen getekend worden, en daarna zonder opnieuw te
 coderen aan elkaar geplakt. Een lang verhaal van elf minuten duurt op vier
 kernen zo'n tien minuten; zet `motion: false` als dat te lang is.
 
+### Houtsnede
+
+Een tweede stijl voor lange video's (`video.style: woodcut` in
+`config/channel.yaml`, of in de workflow `stijl: houtsnede`). Elk beeld wordt
+in code tot een houtsnede uitgesneden en op papier gedrukt: eerst snijdt het
+eerste beeld zichzelf uit, licht eerst, daarna is elk nieuw beeld een nieuwe
+afdruk, en bij elk hoofdstuk wordt het vel afgetrokken. De naam van het
+verhaal staat op een eigen titelpagina, zoals in een oud volksboek. De ondertitels staan
+in de papieren rand, in een drukletter. Er is hooguit één kleur, koper, en
+alleen waar vuur of een lamp brandt.
+
+Daarvoor is Node nodig (`npm ci --prefix woodcut`) en Chrome; de motor komt
+uit Lemo-Opuscar (MIT). Meer in `woodcut/README.md`. Lukt het drukken niet,
+dan wordt het vanzelf de gewone bewegende video.
+
 ---
 
 ## Alle commando's
@@ -900,6 +915,7 @@ src/ytauto/
   audio/         muzieksynthesizer
   tts/           Kokoro en Piper (gratis), ElevenLabs en de teststem
   video/         ffmpeg-montage
+woodcut/         houtsnede-renderer (Node + headless Chrome, motor uit Lemo-Opuscar)
   youtube/       upload
   ui/            bedieningspagina
 out/             gerenderde video's (niet in git, altijd opnieuw te maken)
