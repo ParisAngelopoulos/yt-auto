@@ -81,22 +81,31 @@ function colourPlate(img) {
   const sw = img.naturalWidth, sh = img.naturalHeight, k = Math.max(PW / sw, PH / sh);
   g.drawImage(img, (PW - sw * k) / 2, (PH - sh * k) / 2, sw * k, sh * k);
   const id = g.getImageData(0, 0, PW, PH), d = id.data, n = PW * PH;
-  const A = new Float32Array(n), hist = new Uint32Array(256);
+  const A = new Float32Array(n);
+  let top = 0;
   for (let i = 0, j = 0; j < n; i += 4, j++) {
     const r = d[i] / 255, gg = d[i + 1] / 255, b = d[i + 2] / 255;
     const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), s = mx > 0 ? (mx - mn) / mx : 0;
     // warm: rood boven groen boven blauw, tint tussen rood-oranje en goud
     const tint = r > mn ? (gg - b) / (r - mn + 1e-6) : 0;
     const warm = r >= gg && gg >= b && tint > .12 && tint < .85 ? 1 : 0;
-    const a = warm * clamp((s - .45) / .25) * clamp((mx - .45) / .25);
-    A[j] = a; if (a > 0) hist[Math.min(255, Math.floor(a * 256))]++;
+    // het helderste (de vlam zelf) telt iets zwaarder dan de gloed eromheen
+    const a = warm * clamp((s - .45) / .25) * clamp((mx - .45) / .25) * (.5 + .5 * mx);
+    A[j] = a; if (a > top) top = a;
   }
-  // te veel kleur: alleen het sterkste deel houden
-  let cut = 0, boven = 0;
-  for (let v = 255; v >= 0; v--) { if (boven + hist[v] > KLEUR_MAX * n) { cut = (v + 1) / 256; break; } boven += hist[v]; }
+  if (top <= 0) return null;
+  // Te veel kleur: alleen het sterkste deel houden. Is één vlak van gelijke
+  // sterkte al te groot (een oranje lucht), dan blijft dat vlak, maar lichter.
+  const B = 1024, hist = new Uint32Array(B), max = KLEUR_MAX * n;
+  for (let j = 0; j < n; j++) if (A[j] > 0) hist[Math.min(B - 1, Math.floor(A[j] / top * B))]++;
+  let v = B - 1, boven = 0;
+  for (; v >= 0; v--) { if (boven + hist[v] > max) break; boven += hist[v]; }
+  let cut = 0, licht = 1;
+  if (v === B - 1) { cut = v / B * top; licht = max / hist[v]; }
+  else if (v >= 0) cut = (v + 1) / B * top;
   let som = 0;
   for (let i = 3, j = 0; j < n; i += 4, j++) {
-    const a = cut > 0 ? clamp((A[j] - cut) / (1 - cut + 1e-6)) : A[j];
+    const a = cut > 0 ? licht * top * clamp((A[j] - cut) / (top - cut + 1e-6)) : A[j];
     d[i - 3] = d[i - 2] = d[i - 1] = 0; d[i] = Math.round(a * 255); som += a;
   }
   if (som / n < .002) return null;
