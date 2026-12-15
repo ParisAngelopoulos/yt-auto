@@ -552,3 +552,53 @@ def test_bij_een_korte_pauze_blijft_de_ondertitel_staan(cfg):
     for voor, na in zip(onder, onder[1:]):
         gat = na.t0 - voor.t1
         assert gat == pytest.approx(0) or gat >= woodcut.GAP_HOLD
+
+
+# ---------------------------------------------------------------------------
+#  Het kaartje van de quiz
+# ---------------------------------------------------------------------------
+
+
+def _quiz(tmp_path, onthulling="It's B. Spiced toast floated in the wine."):
+    zinnen = ["Why is raising a glass called a toast?", "A. A sailors' word.",
+              "B. Bread in the wine.", "C. The clink of glasses.", "Lock it in.",
+              onthulling, "And the woman you drank to was the toast."]
+    beeld = _beeld(tmp_path / "a.png")
+    tl, bp = _film([beeld] * len(zinnen))
+    for scene, zin in zip(tl.scenes, zinnen):
+        scene.narration = zin
+        scene.words = [(w, k * 0.3, k * 0.3 + 0.25) for k, w in enumerate(zin.split())]
+    bp.shorts = True
+    return tl, bp
+
+
+def test_een_quiz_krijgt_een_kaartje_met_de_drie_antwoorden(tmp_path):
+    hout = woodcut.woodcut_short_config(_staand())
+    tl, bp = _quiz(tmp_path)
+    bord = woodcut.quiz_board(hout, tl)
+    assert [r["letter"] for r in bord["lines"]] == ["A", "B", "C"]
+    assert bord["lines"][1]["text"] == "Bread in the wine."
+    # Elk antwoord verschijnt als het klinkt, en het kaartje blijft tot na de onthulling.
+    assert [r["t0"] for r in bord["lines"]] == sorted(r["t0"] for r in bord["lines"])
+    assert bord["answer"] == "B" and tl.starts[5] < bord["reveal"] < bord["t1"]
+    assert bord["t1"] == pytest.approx(tl.starts[5] + tl.holds[5])
+    # De antwoorden staan op het kaartje, dus niet nog eens als ondertitel.
+    _, onder = woodcut.plan_texts(hout, bp, tl)
+    assert not any("sailors" in o.text or "clink" in o.text for o in onder)
+    assert any("Lock it in" in o.text for o in onder)
+    manifest = woodcut.write_film(hout, bp, tl, tmp_path / "houtsnede", seed=1)
+    assert manifest["boards"][0]["answer"] == "B" and "scenes" not in manifest["boards"][0]
+
+
+def test_zonder_onthulling_blijft_het_kaartje_dicht(tmp_path):
+    hout = woodcut.woodcut_short_config(_staand())
+    tl, _ = _quiz(tmp_path, onthulling="Spiced toast floated in the wine.")
+    bord = woodcut.quiz_board(hout, tl)
+    assert bord["reveal"] is None and bord["answer"] is None
+    assert bord["t1"] == pytest.approx(tl.starts[4] + tl.holds[4])
+
+
+def test_een_gewone_short_krijgt_geen_kaartje(cfg, tmp_path):
+    tl, bp = _film([_beeld(tmp_path / "a.png")] * 3)
+    assert woodcut.quiz_board(cfg, tl) is None
+    assert woodcut.write_film(cfg, bp, tl, tmp_path / "houtsnede", seed=1)["boards"] == []

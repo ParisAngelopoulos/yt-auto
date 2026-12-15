@@ -831,12 +831,13 @@ onthulling, draai.
   - `hook`: een vraag over iets echts met een verrassend antwoord, hooguit
     veertien woorden, eindigend op een vraagteken.
   - Daarna drie mogelijke antwoorden, elk in een eigen korte beat die begint
-    met "A.", "B." of "C." (bijvoorbeeld "A. A sailor's knot."). Eén is waar;
-    de andere twee klinken even geloofwaardig.
+    met "A.", "B." of "C." (bijvoorbeeld "A. A sailor's knot."), elk hooguit
+    zes woorden, want ze komen als tekst in beeld. Eén is waar; de andere twee
+    klinken even geloofwaardig.
   - Een beat die de kijker laat raden: "Pick one." of "Lock it in.", met
     `pause` long.
-  - Dan het antwoord, en waarom het zo is, in twee of drie zinnen. De herkomst
-    staat erin.
+  - Dan het antwoord: die beat begint met "It's A.", "It's B." of "It's C.",
+    en daarna waarom het zo is, in twee of drie zinnen. De herkomst staat erin.
   - `close`: een draai, iets wat het antwoord nog vreemder maakt. Daarna niets.
   - Samen 75 tot 95 woorden, negen tot elf beats.
 

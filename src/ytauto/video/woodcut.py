@@ -394,6 +394,34 @@ class Text:
         return {"t0": round(self.t0, 3), "t1": round(self.t1, 3), "text": self.text}
 
 
+OPTION = re.compile(r"^\s*([ABC])[.:)]\s+(.+?)\s*$")
+REVEAL = re.compile(r"^\s*(?:it'?s|it is|the answer is|answer:?)\s*([ABC])\b", re.IGNORECASE)
+
+
+def quiz_board(cfg: Config, timeline: Timeline) -> dict | None:
+    """Het kaartje van een quiz: drie scenes na elkaar die met "A.", "B." en "C."
+    beginnen. Elk antwoord verschijnt als het klinkt; bij "It's B." gaat het open."""
+    lead = float(cfg.video.get("lead_in", LEAD_IN))
+    scenes = timeline.scenes
+    for i in range(len(scenes) - 2):
+        drie = [OPTION.match(scenes[i + k].narration or "") for k in range(3)]
+        if not all(drie) or [m.group(1) for m in drie] != ["A", "B", "C"]:
+            continue
+        lines = [{"t0": round(timeline.starts[i + k] + lead, 3), "letter": m.group(1),
+                  "text": m.group(2)} for k, m in enumerate(drie)]
+        onthul = next(((j, REVEAL.match(scenes[j].narration or ""))
+                       for j in range(i + 3, len(scenes)) if REVEAL.match(scenes[j].narration or "")),
+                      None)
+        laatste = onthul[0] if onthul else min(i + 3, len(scenes) - 1)
+        return {"t0": lines[0]["t0"],
+                "t1": round(timeline.starts[laatste] + timeline.holds[laatste], 3),
+                "lines": lines,
+                "reveal": round(timeline.starts[onthul[0]] + lead, 3) if onthul else None,
+                "answer": onthul[1].group(1).upper() if onthul else None,
+                "scenes": list(range(i, i + 3))}
+    return None
+
+
 def plan_texts(cfg: Config, blueprint: Blueprint, timeline: Timeline) -> tuple[list[Text], list[Text]]:
     """De titels (kleinkapitalen) en de ondertitels in de marge."""
     from .captions import time_chunks
@@ -424,9 +452,13 @@ def plan_texts(cfg: Config, blueprint: Blueprint, timeline: Timeline) -> tuple[l
     if s.get("captions", True):
         lead = float(cfg.video.get("lead_in", LEAD_IN))
         tekens = int(s["caption_chars"])
-        for scene, start in zip(timeline.scenes, timeline.starts):
+        bord = quiz_board(cfg, timeline)
+        op_kaartje = set(bord["scenes"]) if bord else set()
+        for nummer, (scene, start) in enumerate(zip(timeline.scenes, timeline.starts)):
             if (scene.visual.get("title") or {}).get("text"):
                 continue                              # de titelzin staat al als titel in beeld
+            if nummer in op_kaartje:
+                continue                              # dit antwoord staat al op het kaartje
             for chunk in time_chunks(scene.narration, start + lead, scene.duration,
                                      max_chars=tekens, words=scene.words):
                 if chunk.end - chunk.start > 0.05:
@@ -448,6 +480,7 @@ def write_film(cfg: Config, blueprint: Blueprint, timeline: Timeline, werk: Path
     (werk / "plates").mkdir(parents=True)
     platen = plan_plates(cfg, blueprint, timeline, seed)
     titels, onder = plan_texts(cfg, blueprint, timeline)
+    bord = quiz_board(cfg, timeline)
 
     namen: dict[str, str] = {}
     lijst = []
@@ -473,6 +506,7 @@ def write_film(cfg: Config, blueprint: Blueprint, timeline: Timeline, werk: Path
         "plates": lijst,
         "titles": [t.as_json() for t in titels],
         "captions": [t.as_json() for t in onder],
+        "boards": [{k: v for k, v in bord.items() if k != "scenes"}] if bord else [],
     }
     (werk / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False),
                                         encoding="utf-8")
