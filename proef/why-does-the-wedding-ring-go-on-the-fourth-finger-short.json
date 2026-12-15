@@ -1,0 +1,264 @@
+{
+  "idea": "The Roman explanation for wearing a wedding ring on the fourth finger of the left hand: Aulus Gellius, in Attic Nights (2nd century AD), wrote that Egyptian anatomists had found a fine nerve running from that finger alone to the heart. Later writers turned it into the 'vena amoris', the vein of love. No such vein exists.",
+  "title": "Why Does the Wedding Ring Go on the Fourth Finger?",
+  "description": "The ring finger was chosen for a reason the Romans thought was medical. Aulus Gellius, writing his Attic Nights around 170 AD, said Egyptian anatomists had traced a fine nerve from that finger straight to the heart, and later writers renamed it the vein of love. Do you wear a ring, and on which finger?\n\n#Shorts",
+  "tags": [
+    "shorts",
+    "wedding ring",
+    "ring finger",
+    "vena amoris",
+    "ancient rome",
+    "aulus gellius",
+    "attic nights",
+    "history facts",
+    "quiz",
+    "folklore"
+  ],
+  "lesson_kind": "facts",
+  "backdrop_top": "#0B1026",
+  "backdrop_bottom": "#2A2B52",
+  "items": [],
+  "beats": [
+    {
+      "mode": "hook",
+      "narration": "Why does a wedding ring go on the fourth finger of the left hand?",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 0,
+      "shot": "medium",
+      "focus": 0,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": "close view of the bride's left hand resting in the groom's hand, a thin iron ring on her fourth finger",
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "A. It's the hand that works least.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 0,
+      "shot": "medium",
+      "focus": 0,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": "the bride spinning wool with her right hand, her left hand resting idle in her lap",
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "B. Romans believed it ran straight to the heart.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 0,
+      "shot": "close",
+      "focus": 0,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": "the bride pressing her left hand over her heart, the thin iron ring on her fourth finger",
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "C. It kept clear of the sword hand.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 0,
+      "shot": "medium",
+      "focus": 1,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": "a Roman soldier in a red wool tunic and leather armour, short sword in his right hand, a ring on his left hand",
+      "chapter": null
+    },
+    {
+      "mode": "speech",
+      "narration": "Lock it in.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 0,
+      "shot": "wide",
+      "focus": null,
+      "pace": "slow",
+      "pause": "long",
+      "picture": null,
+      "chapter": null
+    },
+    {
+      "mode": "turn",
+      "narration": "It's B. Aulus Gellius, a Roman writer, recorded it around 170 AD.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 1,
+      "shot": "medium",
+      "focus": 0,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": null,
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "Egyptian doctors, he wrote, had found a fine nerve running from that finger to the heart.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 2,
+      "shot": "medium",
+      "focus": 0,
+      "pace": "slow",
+      "pause": "normal",
+      "picture": null,
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "Later writers made it a vein: the vein of love.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 3,
+      "shot": "wide",
+      "focus": null,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": "the groom slipping a thin iron ring onto the fourth finger of the bride's left hand, lamplight at dusk",
+      "chapter": null
+    },
+    {
+      "mode": "close",
+      "narration": "There is no such vein. Every finger is just as close to your heart.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 3,
+      "shot": "close",
+      "focus": 0,
+      "pace": "slow",
+      "pause": "long",
+      "picture": "close view of the bride's left hand over her heart in the dusk light, the ring catching a little lamplight",
+      "chapter": null
+    }
+  ],
+  "source": "claude",
+  "key": "why-does-the-wedding-ring-go-on-the-fourth-finger-short",
+  "format": "folklore",
+  "shorts": true,
+  "scenes": [
+    {
+      "setting": "village",
+      "time": "day",
+      "weather": "none",
+      "caption": "A Roman town",
+      "subjects": [
+        {
+          "draw": "woman",
+          "x": 0.42,
+          "scale": 0.22,
+          "depth": 0.88
+        },
+        {
+          "draw": "man",
+          "x": 0.6,
+          "scale": 0.24,
+          "depth": 0.86
+        },
+        {
+          "draw": "church",
+          "x": 0.2,
+          "scale": 0.3,
+          "depth": 0.6
+        }
+      ],
+      "illustration": "the bride and the groom standing hand in hand in a sunny Roman courtyard, a stone temple with columns behind them, guests in wool tunics in the distance"
+    },
+    {
+      "setting": "hills",
+      "time": "dusk",
+      "weather": "none",
+      "caption": null,
+      "subjects": [
+        {
+          "draw": "man",
+          "x": 0.5,
+          "scale": 0.24,
+          "depth": 0.9
+        },
+        {
+          "draw": "tower",
+          "x": 0.76,
+          "scale": 0.34,
+          "depth": 0.6
+        }
+      ],
+      "illustration": "Aulus Gellius seated on a stone bench in a villa garden on a hillside at dusk, writing on a wax tablet, cypress trees and a stone tower behind him"
+    },
+    {
+      "setting": "plain",
+      "time": "day",
+      "weather": "none",
+      "caption": null,
+      "subjects": [
+        {
+          "draw": "man",
+          "x": 0.44,
+          "scale": 0.22,
+          "depth": 0.88
+        },
+        {
+          "draw": "man",
+          "x": 0.62,
+          "scale": 0.2,
+          "depth": 0.84
+        }
+      ],
+      "illustration": "two Egyptian physicians in white linen kilts in a dim stone chamber lit by oil lamps, studying a long table draped in a plain linen sheet, desert light at the doorway"
+    },
+    {
+      "setting": "village",
+      "time": "dusk",
+      "weather": "none",
+      "caption": null,
+      "subjects": [
+        {
+          "draw": "woman",
+          "x": 0.42,
+          "scale": 0.24,
+          "depth": 0.9
+        },
+        {
+          "draw": "man",
+          "x": 0.6,
+          "scale": 0.25,
+          "depth": 0.88
+        }
+      ],
+      "illustration": "the bride and the groom facing each other in a Roman courtyard at dusk, warm lamplight, the groom holding the bride's left hand"
+    }
+  ],
+  "genre": "facts",
+  "thumbnail_text": "",
+  "thumbnail_picture": "",
+  "period": "Roman Empire, second century AD, wool tunics, draped togas and pale stone villas",
+  "cast": [
+    {
+      "name": "the bride",
+      "look": "a young Roman woman of twenty, dark hair in braids, saffron-orange veil, pale wool tunic, a thin iron ring"
+    },
+    {
+      "name": "the groom",
+      "look": "a young Roman man of twenty-five, clean-shaven, short dark hair, white toga with a narrow purple border"
+    },
+    {
+      "name": "Aulus Gellius",
+      "look": "a Roman man of forty, short dark beard, receding hair, cream wool toga, ink-stained fingers"
+    }
+  ],
+  "variant": "quiz"
+}
