@@ -807,7 +807,8 @@ eerste beeld zichzelf uit, licht eerst, daarna is elk nieuw beeld een nieuwe
 afdruk, en bij elk hoofdstuk wordt het vel afgetrokken. De naam van het
 verhaal staat op een eigen titelpagina, zoals in een oud volksboek. De ondertitels staan
 in de papieren rand, in een drukletter. Er is hooguit één kleur, koper, en
-alleen waar vuur of een lamp brandt.
+alleen waar vuur of een lamp brandt. Geen prent staat stil: de camera
+schuift, zoomt of drijft altijd, en het koper van vuur en lampen flakkert.
 
 Daarvoor is Node nodig (`npm ci --prefix woodcut`) en Chrome; de motor komt
 uit Lemo-Opuscar (MIT). Meer in `woodcut/README.md`. Lukt het drukken niet,

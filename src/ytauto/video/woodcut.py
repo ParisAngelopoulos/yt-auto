@@ -82,7 +82,9 @@ WOODCUT: dict = {
 PEEL_SECONDS = 1.6
 SHORTEST_AFTER_PEEL = PEEL_SECONDS + 1.2
 
-CAMERA_ROUND = ("push", "pan-l", "push", "pan-r", "locked", "push", "pan-r", "pan-l")
+# Geen prent staat stil: "drift" schuift langzaam schuin en zoomt een beetje in.
+# Alleen de titelpagina is "locked" (een bladzijde met tekst).
+CAMERA_ROUND = ("push", "pan-l", "push", "pan-r", "drift", "push", "pan-r", "pan-l")
 ROMAN = ("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII")
 
 

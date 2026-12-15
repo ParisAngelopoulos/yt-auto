@@ -102,6 +102,14 @@ def test_nooit_twee_keer_dezelfde_camerabeweging_achter_elkaar(cfg):
             assert voor.cam != na.cam
 
 
+def test_geen_prent_staat_stil_alleen_de_titelpagina(cfg):
+    tl, bp = _film([f"{i}.png" for i in range(12)], titel=1)
+    platen = woodcut.plan_plates(cfg, bp, tl, seed=3, focus=MIDDEN)
+    assert all(p.cam != "locked" for p in platen if p.title is None)
+    assert "drift" in woodcut.CAMERA_ROUND and "locked" not in woodcut.CAMERA_ROUND
+    assert [p.cam for p in platen if p.title is not None] == ["locked"]
+
+
 def test_een_lang_beeld_krijgt_onderweg_een_ander_kader_van_dezelfde_prent(cfg):
     tl, bp = _film(["a.png", "b.png", "b.png", "b.png", "b.png", "c.png"],
                    holds=[6.0, 9.0, 9.0, 9.0, 9.0, 6.0])
