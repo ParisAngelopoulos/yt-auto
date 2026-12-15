@@ -1,0 +1,10 @@
+{
+  "name": "ytauto-woodcut",
+  "private": true,
+  "type": "module",
+  "description": "Houtsnede-renderer voor de lange video's (snij- en drukmotor uit Lemo-Opuscar, MIT)",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "playwright-core": "1.63.0"
+  }
+}

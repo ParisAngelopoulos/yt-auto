@@ -547,16 +547,40 @@ def episode_seed(key: str) -> int:
     return int(hashlib.sha256(key.encode()).hexdigest()[:8], 16) % 100_000
 
 
+def long_style(cfg: Config) -> str:
+    """Welke beeldstijl een lange video krijgt: "houtsnede", of leeg voor de gewone.
+
+    Met de hand te kiezen in de workflow (YTAUTO_STIJL), anders video.style
+    in channel.yaml.
+    """
+    gevraagd = os.getenv("YTAUTO_STIJL", "").strip().lower()
+    if gevraagd in ("houtsnede", "woodcut"):
+        return "houtsnede"
+    if gevraagd in ("gewoon", "geschilderd", "painted"):
+        return ""
+    return "houtsnede" if str(cfg.video.get("style", "")).strip().lower() in ("woodcut", "houtsnede") else ""
+
+
 def make_video(cfg: Config, episode: Episode, progress: Progress = _noop) -> Episode:
     if episode.blueprint.shorts:
         # Een Short is staand, ook als hij later met 'ytauto video' of via de
         # pagina gemaakt wordt in plaats van meteen met 'ytauto short'.
         # shorts_config is herhaalbaar: twee keer toepassen geeft hetzelfde.
         cfg = shorts_config(cfg)
+    elif episode.blueprint.variant == "houtsnede":
+        from .video.woodcut import woodcut_config
+
+        cfg = woodcut_config(cfg)
     seed = episode_seed(episode.blueprint.key)
+    stijl = episode.blueprint.variant
     # assemble keurt het beeld zelf af (flitscontrole) voordat hij rendert.
     video, planned = assemble(cfg, episode.blueprint, episode.workdir,
                               seed=seed, progress=progress)
+    if episode.blueprint.variant != stijl:
+        # De houtsnede lukte niet en het werd de gewone video: zo telt hij
+        # bij het vergelijken ook als gewone.
+        Store().save_blueprint(episode.blueprint)
+        episode.blueprint.save(episode.workdir / "blueprint.json")
 
     omslag = episode.workdir / THUMBNAIL_SOURCE
     build_thumbnail(episode.blueprint, episode.thumbnail_path,
@@ -687,6 +711,11 @@ def run_once(cfg: Config, progress: Progress = _noop, do_publish: bool = True,
             return {"status": "skipped", "reason": reden}
 
     episode = make_script(cfg, store=store)
+    if long_style(cfg) == "houtsnede" and not episode.blueprint.shorts:
+        print("  stijl: houtsnede")
+        episode.blueprint.variant = "houtsnede"
+        store.save_blueprint(episode.blueprint)
+        episode.blueprint.save(episode.workdir / "blueprint.json")
     progress("script klaar", 0.05)
     make_video(cfg, episode, progress=progress)
 

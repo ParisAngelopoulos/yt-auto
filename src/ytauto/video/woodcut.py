@@ -1,0 +1,423 @@
+"""Houtsnede: een lange video als een reeks houtsnedes.
+
+Het beeld komt uit woodcut/ (Node met headless Chrome, zie woodcut/README.md).
+Hier wordt de film bepaald: welke prent wanneer komt, hoe de camera beweegt,
+waar een hoofdstuk begint en welke tekst er in de papieren rand staat.
+
+Elk geschilderd beeld wordt één prent. Het allereerste beeld wordt helemaal
+uitgesneden voor je ogen (licht eerst, grof naar fijn). Een nieuw beeld binnen
+een hoofdstuk is een harde snede: een nieuwe afdruk die twee beeldjes
+verschoven ligt, waarvan de lichtste sneden er al in staan en de rest in twee
+seconden volgt. Een nieuw hoofdstuk begint doordat het vel van de vorige prent
+wordt afgetrokken; daaronder ligt de volgende prent al klaar. Blijft één beeld
+lang staan, dan krijgt het halverwege een ander kader (zelfde prent, andere
+camera), zodat er niets twintig seconden stilstaat.
+
+In de onderrand staan de ondertitels, in IM Fell English, met de zin mee;
+bij het begin van een hoofdstuk even de titel van dat hoofdstuk, en bij de
+titelzin de naam van het verhaal.
+
+Er gaat niets naar een betaalde dienst: de beelden zijn er al (fal), het
+snijden en drukken gebeurt hier, in code. Een lange video van elf minuten
+kost op een machine met vier kernen zo'n twintig tot dertig minuten.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import random
+import re
+import shutil
+import subprocess
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+
+from ..config import ROOT, Config
+from ..scripting.blueprint import Blueprint
+from .assemble import LEAD_IN, Progress, Timeline, _noop, mux_audio
+
+WOODCUT_DIR = ROOT / "woodcut"
+RENDER_SCRIPT = WOODCUT_DIR / "render.mjs"
+
+# De standaard; alles is te overschrijven onder 'woodcut' in channel.yaml.
+WOODCUT: dict = {
+    # Wat er achter elke beeldopdracht komt. Een houtsnede wordt mooi van een
+    # beeld met duidelijk licht en donker en eenvoudige vormen; vuur en lampen
+    # mogen warm oranje zijn, want dat wordt de ene kleurplaat.
+    "style": ("dramatic black and white charcoal and ink wash illustration, strong "
+              "directional light, deep shadows and bright highlights, bold simple "
+              "shapes and clear silhouettes, uncluttered composition with open sky "
+              "or plain walls, any fire, lamp or candle glows warm orange, full-bleed "
+              "artwork filling the whole frame, no borders, no text, no letters, no "
+              "signature, no watermark"),
+    "fps": 24,
+    "captions": True,
+    "caption_chars": 72,            # één regel in de marge
+    "colour": True,                 # de kleurplaat (vuur, lampen); false = alleen zwart
+    "max_plate_seconds": 16.0,      # langer: zelfde prent, ander kader
+    "first_reveal": 3.2,            # het eerste beeld: helemaal uitsnijden
+    "cut_reveal": 2.2,              # een harde snede: de rest van de sneden
+    "cut_head_start": 0.9,          # zoveel seconden snijden staat er bij de snede al in
+    "title_seconds": 4.0,
+    "chapter_seconds": 2.6,
+    "workers": 0,                   # 0 = één per kern
+    "timeout_minutes": 80,
+}
+
+CAMERA_ROUND = ("push", "pan-l", "push", "pan-r", "locked", "push", "pan-r", "pan-l")
+ROMAN = ("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII")
+
+
+def settings(cfg: Config) -> dict:
+    return {**WOODCUT, **(cfg.raw.get("woodcut") or {})}
+
+
+def woodcut_config(cfg: Config) -> Config:
+    """De config voor een lange video als houtsnede: andere beeldstijl, 24 beeldjes per seconde."""
+    import copy
+
+    raw = copy.deepcopy(cfg.raw)
+    stijl = {**WOODCUT, **(raw.get("woodcut") or {})}
+    raw["illustrations"] = {**(raw.get("illustrations") or {}),
+                            "style": " ".join(str(stijl["style"]).split())}
+    raw["video"].update({"style": "woodcut", "fps": int(stijl["fps"])})
+    return Config(raw=raw, curriculum=cfg.curriculum, secrets=cfg.secrets)
+
+
+# ---------------------------------------------------------------------------
+#  De film plannen
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class Plate:
+    image: str
+    t0: float
+    t1: float
+    enter: str                      # first | cut | peel | same
+    cam: str = "push"
+    r0: float = 0.0                 # het snijden loopt van r0 tot r1 (seconden vanaf t0)
+    r1: float = 0.0
+    mode: str = "light"
+    focus: tuple[float, float] = (0.5, 0.45)
+    seed: int = 0                   # zelfde getal = zelfde sneden
+    ink: int = 1                    # zelfde getal = zelfde afdruk
+    scenes: list[int] = field(default_factory=list)
+
+    def as_json(self, name: str) -> dict:
+        return {"img": name, "t0": round(self.t0, 3), "t1": round(self.t1, 3),
+                "enter": self.enter, "cam": self.cam, "r0": round(self.r0, 3),
+                "r1": round(self.r1, 3), "mode": self.mode,
+                "focus": [round(self.focus[0], 3), round(self.focus[1], 3)],
+                "seed": self.seed, "ink": self.ink}
+
+
+def chapter_starts(blueprint: Blueprint, timeline: Timeline) -> dict[int, str]:
+    """Bij welke scene een hoofdstuk begint, met de titel. Leeg als het niet te koppelen is."""
+    from ..youtube.chapters import clean_title
+
+    if len(blueprint.beats) != len(timeline.scenes):
+        return {}
+    uit: dict[int, str] = {}
+    for index, beat in enumerate(blueprint.beats):
+        titel = clean_title(beat.chapter)
+        if titel and (not uit or titel != list(uit.values())[-1]):
+            uit[index] = titel
+    return uit
+
+
+def focus_point(path: str | Path) -> tuple[float, float]:
+    """Waar in het beeld het meeste te zien is: het zwaartepunt van de drukste plekken.
+
+    Daar gaat de camera naartoe. Een vlak of leeg beeld geeft het midden.
+    """
+    from PIL import Image
+
+    try:
+        with Image.open(path) as beeld:
+            klein = np.asarray(beeld.convert("L").resize((64, 36)), dtype=np.float32) / 255.0
+    except (OSError, ValueError):
+        return (0.5, 0.45)
+    gy, gx = np.gradient(klein)
+    druk = np.hypot(gx, gy)
+    druk[:2, :] = druk[-2:, :] = 0                   # niet de randen in
+    druk[:, :3] = druk[:, -3:] = 0
+    grens = np.quantile(druk, 0.85)
+    gewicht = np.where(druk >= grens, druk, 0.0)
+    if gewicht.sum() <= 1e-6:
+        return (0.5, 0.45)
+    ys, xs = np.mgrid[0:36, 0:64]
+    fx = float((xs * gewicht).sum() / gewicht.sum() / 63)
+    fy = float((ys * gewicht).sum() / gewicht.sum() / 35)
+    # Halverwege naar het midden: de camera schuift erheen, niet erin.
+    fx = min(0.75, max(0.25, 0.5 + (fx - 0.5) * 0.7))
+    fy = min(0.7, max(0.25, 0.45 + (fy - 0.45) * 0.7))
+    return (round(fx, 3), round(fy, 3))
+
+
+def _groups(timeline: Timeline, hoofdstukken: dict[int, str],
+            langst: float) -> list[tuple[list[int], float]]:
+    """Wanneer elke prent begint, met de scenes die eronder vallen.
+
+    Eén prent per beeld en per hoofdstuk. Staat één beeld langer dan `langst`
+    seconden, dan krijgt het onderweg een ander kader, liefst waar een zin
+    begint en anders midden in een zin: het is dezelfde prent, alleen de
+    camera verspringt.
+    """
+    groepen: list[list[int]] = []
+    vorige = None
+    for index, scene in enumerate(timeline.scenes):
+        beeld = scene.visual.get("image")
+        if not groepen or beeld != vorige or (index in hoofdstukken and index > 0):
+            groepen.append([index])
+        else:
+            groepen[-1].append(index)
+        vorige = beeld
+
+    uit: list[tuple[list[int], float]] = []
+    for groep in groepen:
+        begin = timeline.starts[groep[0]]
+        eind = timeline.starts[groep[-1]] + timeline.holds[groep[-1]]
+        zinnen = [timeline.starts[i] for i in groep[1:]]
+        grenzen = [begin]
+        while langst > 0 and eind - grenzen[-1] > langst + 1e-6:
+            vanaf = grenzen[-1]
+            stuk = (eind - vanaf) / math.ceil((eind - vanaf) / langst - 1e-9)
+            doel = vanaf + stuk
+            # Liefst waar een zin begint, als dat niet te ver van het doel ligt
+            # en het stuk niet te lang of te kort maakt; anders midden in de zin.
+            kandidaten = [t for t in zinnen if vanaf + 4.0 < t <= vanaf + langst + 1e-6]
+            beste = min(kandidaten, key=lambda t: abs(t - doel), default=None)
+            grenzen.append(beste if beste is not None and abs(beste - doel) <= 0.4 * stuk else doel)
+        for k, a in enumerate(grenzen):
+            b = grenzen[k + 1] if k + 1 < len(grenzen) else eind
+            onder = [i for i in groep if a - 1e-6 <= timeline.starts[i] < b - 1e-6]
+            if not onder:                             # midden in een zin begonnen
+                onder = [max((i for i in groep if timeline.starts[i] <= a), default=groep[0])]
+            uit.append((onder, a))
+    return uit
+
+
+def plan_plates(cfg: Config, blueprint: Blueprint, timeline: Timeline, seed: int = 0,
+                focus=focus_point) -> list[Plate]:
+    """De prenten met hun tijden, camera en hoe ze binnenkomen."""
+    s = settings(cfg)
+    hoofdstukken = chapter_starts(blueprint, timeline)
+    groepen = _groups(timeline, hoofdstukken, float(s["max_plate_seconds"]))
+    kans = random.Random(seed)
+    ronde = list(CAMERA_ROUND)
+    stap = kans.randrange(len(ronde))
+    einde = timeline.total + 1.0                     # het geluid loopt een seconde door
+
+    platen: list[Plate] = []
+    punten: dict[str, tuple[float, float]] = {}
+    for nummer, (groep, t0) in enumerate(groepen):
+        eerste = groep[0]
+        beeld = str(timeline.scenes[eerste].visual.get("image") or "")
+        t1 = groepen[nummer + 1][1] if nummer + 1 < len(groepen) else einde
+        vorige = platen[-1] if platen else None
+        if vorige is None:
+            soort = "first"
+        elif eerste in hoofdstukken and abs(timeline.starts[eerste] - t0) < 1e-6:
+            soort = "peel"
+        elif beeld == vorige.image:
+            soort = "same"
+        else:
+            soort = "cut"
+        if beeld not in punten:
+            punten[beeld] = focus(beeld) if beeld else (0.5, 0.45)
+        plaat = Plate(image=beeld, t0=t0, t1=t1, enter=soort, focus=punten[beeld],
+                      scenes=list(groep))
+
+        if soort == "same":
+            plaat.seed, plaat.ink = vorige.seed, vorige.ink
+            plaat.r0, plaat.r1 = -10.0, -9.0          # al helemaal gesneden
+        else:
+            plaat.seed, plaat.ink = nummer + 3, nummer + 1
+            if soort == "first":
+                plaat.r0, plaat.r1 = 0.0, float(s["first_reveal"])
+            elif soort == "peel":
+                plaat.r0, plaat.r1 = -10.0, -9.0      # ligt al klaar onder het vel
+            else:
+                voor = float(s["cut_head_start"])
+                plaat.r0, plaat.r1 = -voor, float(s["cut_reveal"])
+                # Snijden kost tijd; bij een heel korte prent moet hij op tijd klaar zijn.
+                plaat.r1 = min(plaat.r1, max(0.6, (t1 - t0) * 0.45))
+
+        # De camera: elk hoofdstuk opent met een beweging naar achteren, daarna wisselend.
+        if soort in ("first", "peel"):
+            plaat.cam = "pull"
+        else:
+            keuze = ronde[stap % len(ronde)]
+            stap += 1
+            if vorige is not None and keuze == vorige.cam:
+                keuze = ronde[stap % len(ronde)]
+                stap += 1
+            plaat.cam = keuze
+        if soort == "cut" and nummer % 3 == 2:
+            plaat.mode = "radial"                    # af en toe vanuit het midden van het beeld
+        platen.append(plaat)
+    return platen
+
+
+@dataclass
+class Text:
+    t0: float
+    t1: float
+    text: str
+
+    def as_json(self) -> dict:
+        return {"t0": round(self.t0, 3), "t1": round(self.t1, 3), "text": self.text}
+
+
+def plan_texts(cfg: Config, blueprint: Blueprint, timeline: Timeline) -> tuple[list[Text], list[Text]]:
+    """De titels (kleinkapitalen) en de ondertitels in de marge."""
+    from .captions import time_chunks
+
+    s = settings(cfg)
+    titels: list[Text] = []
+    for index, title in chapter_starts(blueprint, timeline).items():
+        nummer = len(titels)
+        start = timeline.starts[index]
+        voor = f"{ROMAN[nummer]} · " if nummer < len(ROMAN) else ""
+        titels.append(Text(start, start + float(s["chapter_seconds"]), f"{voor}{title}"))
+    for scene, start, hold in zip(timeline.scenes, timeline.starts, timeline.holds):
+        titel = (scene.visual.get("title") or {}).get("text")
+        if titel:
+            # De naam van het verhaal gaat voor een hoofdstuktitel op dezelfde plek.
+            titels = [t for t in titels if t.t1 <= start or t.t0 >= start + hold]
+            titels.append(Text(start, start + min(hold, float(s["title_seconds"])),
+                               re.sub(r"\s+", " ", str(titel)).strip()))
+    titels.sort(key=lambda t: t.t0)
+
+    onder: list[Text] = []
+    if s.get("captions", True):
+        lead = float(cfg.video.get("lead_in", LEAD_IN))
+        tekens = int(s["caption_chars"])
+        for scene, start in zip(timeline.scenes, timeline.starts):
+            if (scene.visual.get("title") or {}).get("text"):
+                continue                              # de titelzin staat al als titel in beeld
+            for chunk in time_chunks(scene.narration, start + lead, scene.duration,
+                                     max_chars=tekens, words=scene.words):
+                if chunk.end - chunk.start > 0.05:
+                    onder.append(Text(chunk.start, chunk.end, chunk.text))
+    return titels, onder
+
+
+def write_film(cfg: Config, blueprint: Blueprint, timeline: Timeline, werk: Path,
+               seed: int = 0) -> dict:
+    """Schrijft manifest.json en de beelden in de werkmap van de houtsnede."""
+    s = settings(cfg)
+    if werk.exists():
+        shutil.rmtree(werk)
+    (werk / "plates").mkdir(parents=True)
+    platen = plan_plates(cfg, blueprint, timeline, seed)
+    titels, onder = plan_texts(cfg, blueprint, timeline)
+
+    namen: dict[str, str] = {}
+    lijst = []
+    for plaat in platen:
+        if not plaat.image or not Path(plaat.image).exists():
+            raise FileNotFoundError(f"beeld voor de houtsnede ontbreekt: {plaat.image or '(geen)'}")
+        if plaat.image not in namen:
+            naam = f"plates/{len(namen):03d}{Path(plaat.image).suffix.lower() or '.png'}"
+            shutil.copyfile(plaat.image, werk / naam)
+            namen[plaat.image] = naam
+        lijst.append(plaat.as_json(namen[plaat.image]))
+
+    manifest = {
+        "fps": int(s["fps"]),
+        "total": round(platen[-1].t1 if platen else timeline.total + 1.0, 3),
+        "seed": seed % 997 + 1,
+        "sp": 7,
+        "colour": bool(s.get("colour", True)),
+        "plates": lijst,
+        "titles": [t.as_json() for t in titels],
+        "captions": [t.as_json() for t in onder],
+    }
+    (werk / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False),
+                                        encoding="utf-8")
+    return manifest
+
+
+# ---------------------------------------------------------------------------
+#  Renderen
+# ---------------------------------------------------------------------------
+
+
+def find_chrome() -> str | None:
+    """Een Chrome of Chromium om de pagina in te tekenen; None: laat playwright zoeken."""
+    eigen = os.getenv("WOODCUT_CHROME", "").strip()
+    if eigen:
+        return eigen
+    for pad in ("/usr/bin/google-chrome", "/usr/bin/google-chrome-stable",
+                "/usr/bin/chromium", "/usr/bin/chromium-browser"):
+        if Path(pad).exists():
+            return pad
+    return None
+
+
+def available() -> str | None:
+    """Waarom de houtsnede hier niet kan, of None als het kan."""
+    if not shutil.which("node"):
+        return "node is niet geïnstalleerd"
+    if not (WOODCUT_DIR / "node_modules" / "playwright-core").exists():
+        return "woodcut/node_modules ontbreekt (npm ci --prefix woodcut)"
+    return None
+
+
+def build_woodcut_video(cfg: Config, blueprint: Blueprint, timeline: Timeline,
+                        audio_path: Path, out_path: Path, workdir: Path,
+                        seed: int = 0, progress: Progress = _noop) -> Path:
+    reden = available()
+    if reden:
+        raise RuntimeError(f"houtsnede kan niet: {reden}")
+    s = settings(cfg)
+    werk = workdir / "houtsnede"
+    manifest = write_film(cfg, blueprint, timeline, werk, seed)
+    beeldspoor = workdir / "houtsnede-beeld.mp4"
+    beeldspoor.unlink(missing_ok=True)
+    werkers = int(s.get("workers") or 0) or max(1, os.cpu_count() or 2)
+    print(f"  houtsnede: {len(manifest['plates'])} prenten, {len(manifest['captions'])} "
+          f"ondertitels, {manifest['total']:.0f} s, {werkers} werkers")
+
+    from ..media import ffmpeg_bin
+
+    env = dict(os.environ)
+    env["WOODCUT_FFMPEG"] = ffmpeg_bin()
+    chrome = find_chrome()
+    if chrome:
+        env["WOODCUT_CHROME"] = chrome
+    opdracht = ["node", str(RENDER_SCRIPT), str(werk), str(beeldspoor),
+                "--workers", str(werkers), "--fps", str(manifest["fps"])]
+    totaal = max(1, round(manifest["total"] * manifest["fps"]))
+    with subprocess.Popen(opdracht, cwd=WOODCUT_DIR, env=env, stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT, text=True, bufsize=1) as proces:
+        laatste: list[str] = []
+        try:
+            for regel in proces.stdout:                       # type: ignore[union-attr]
+                regel = regel.rstrip()
+                if not regel:
+                    continue
+                print(f"  {regel}", flush=True)
+                laatste = (laatste + [regel])[-12:]
+                gevonden = re.search(r"(\d+)/(\d+) beeldjes", regel)
+                if gevonden:
+                    progress("houtsnede", 0.7 + 0.25 * int(gevonden.group(1)) / totaal)
+            proces.wait(timeout=float(s["timeout_minutes"]) * 60)
+        except subprocess.TimeoutExpired:
+            proces.kill()
+            raise RuntimeError("houtsnede duurde te lang") from None
+    if proces.returncode != 0 or not beeldspoor.exists():
+        raise RuntimeError("houtsnede mislukt:\n" + "\n".join(laatste))
+
+    progress("geluid eronder", 0.97)
+    mux_audio(cfg, beeldspoor, audio_path, out_path)
+    beeldspoor.unlink(missing_ok=True)
+    shutil.rmtree(werk / "plates", ignore_errors=True)
+    progress("klaar", 1.0)
+    return out_path

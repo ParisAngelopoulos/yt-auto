@@ -21,6 +21,11 @@ video:
                                 # vallende sneeuw, drijvende mist) en geanimeerde tekst.
                                 # false = de oude diavoorstelling, sneller te maken
   grain: true                   # heel zachte filmkorrel; voorkomt kleurbanden in luchten
+  style: painted                # painted = geschilderd met bewegende camera (hierboven)
+                                # woodcut = houtsnede: elk beeld wordt in code uitgesneden en
+                                # gedrukt, met de ondertitels in de papieren rand (zie
+                                # 'woodcut' hieronder). Met de hand te proberen: workflow-soort
+                                # video, stijl houtsnede, publish uit.
 
 # ------------------------------------------------------------
 #  SHORTS
@@ -105,6 +110,22 @@ illustrations:
     no watermark
   max_per_video: 60             # bovengrens per lange video (~$0,54)
   max_per_short: 14             # bovengrens per Short (~$0,13)
+
+# ------------------------------------------------------------
+#  HOUTSNEDE (lange video's)
+#  Alleen als video.style woodcut is, of als in de workflow bij
+#  een lange video 'stijl: houtsnede' gekozen is. De beelden
+#  komen van fal zoals altijd, maar in een eigen stijl (houtskool,
+#  hard licht); daarna snijdt en drukt woodcut/ ze in code: geen
+#  extra kosten, wel zo'n 20 tot 30 minuten rekenen op GitHub.
+#  Lukt de houtsnede niet, dan wordt het de gewone video.
+#  Alle instellingen en hun standaard staan in
+#  src/ytauto/video/woodcut.py (WOODCUT) en zijn hier te
+#  overschrijven.
+# ------------------------------------------------------------
+woodcut:
+  captions: true                # ondertitels in de papieren rand, met de zin mee
+  colour: true                  # één kleurplaat (koper), alleen waar vuur of een lamp brandt
 
 # ------------------------------------------------------------
 #  BEWEGEND OPENINGSBEELD
