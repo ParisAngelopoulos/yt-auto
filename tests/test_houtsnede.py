@@ -541,3 +541,14 @@ def test_een_short_wordt_alleen_een_houtsnede_als_hij_zo_gekozen_is(tmp_path, mo
     assert gemaakt == ["motion"] and not gevraagd
     video, _ = montage.assemble(woodcut.woodcut_short_config(_staand()), bp, tmp_path, seed=1)
     assert gevraagd == [1] and video == tmp_path / "hout.mp4"
+
+
+def test_bij_een_korte_pauze_blijft_de_ondertitel_staan(cfg):
+    tl, bp = _film(["a.png", "b.png"])
+    # Een adempauze van 0,3 s midden in de eerste zin.
+    tl.scenes[0].words = [(w, k * 0.3 + (0.3 if k >= 5 else 0), k * 0.3 + 0.25 + (0.3 if k >= 5 else 0))
+                          for k, w in enumerate(tl.scenes[0].narration.split())]
+    _, onder = woodcut.plan_texts(cfg, bp, tl)
+    for voor, na in zip(onder, onder[1:]):
+        gat = na.t0 - voor.t1
+        assert gat == pytest.approx(0) or gat >= woodcut.GAP_HOLD

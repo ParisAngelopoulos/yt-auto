@@ -85,6 +85,7 @@ SHORTEST_AFTER_PEEL = PEEL_SECONDS + 1.2
 # Geen prent staat stil: "drift" schuift langzaam schuin en zoomt een beetje in.
 # Alleen de titelpagina is "locked" (een bladzijde met tekst).
 CAMERA_ROUND = ("push", "pan-l", "push", "pan-r", "drift", "push", "pan-r", "pan-l")
+GAP_HOLD = 0.6                  # seconden: zo'n korte pauze overbrugt de ondertitel
 ROMAN = ("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII")
 
 
@@ -430,6 +431,11 @@ def plan_texts(cfg: Config, blueprint: Blueprint, timeline: Timeline) -> tuple[l
                                      max_chars=tekens, words=scene.words):
                 if chunk.end - chunk.start > 0.05:
                     onder.append(Text(chunk.start, chunk.end, chunk.text))
+        # Bij een korte adempauze blijft de tekst staan tot de volgende: anders
+        # knippert de marge leeg tussen twee stukjes van dezelfde zin.
+        for nu, volgende in zip(onder, onder[1:]):
+            if 0 < volgende.t0 - nu.t1 < GAP_HOLD:
+                nu.t1 = volgende.t0
     return titels, onder
 
 
