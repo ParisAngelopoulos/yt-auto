@@ -1,5 +1,246 @@
 [
   {
+    "idea": "Croesus tests the oracles, from Herodotus' Histories, Book I",
+    "title": "Why Did a King Boil a Tortoise With a Lamb?",
+    "description": "In Book One of his Histories, Herodotus tells how King Croesus of Lydia, the richest man of his age, cooked a very strange meal with his own hands, on a day he chose a hundred days in advance. This Short follows the clues until the reason falls into place. What would you have put in the pot?\n\n#Shorts",
+    "tags": [
+      "shorts",
+      "herodotus",
+      "croesus",
+      "ancient greece",
+      "lydia",
+      "delphi",
+      "oracle",
+      "greek history",
+      "riddle",
+      "folklore shorts"
+    ],
+    "lesson_kind": "greek",
+    "backdrop_top": "#0B1026",
+    "backdrop_bottom": "#2A2B52",
+    "items": [],
+    "beats": [
+      {
+        "mode": "hook",
+        "narration": "Why did the richest king on earth boil a tortoise with a lamb?",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "Croesus, sleeves pushed up, lifting a live tortoise in one hand and looking at it with a sly, delighted grin, a bronze cauldron steaming beside him",
+        "chapter": null
+      },
+      {
+        "mode": "open",
+        "narration": "Herodotus says King Croesus of Lydia did it himself, in a bronze pot.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "close",
+        "focus": 0,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "Croesus alone in a stone kitchen, chopping meat on a wooden board with a short knife, glancing over his shoulder to make sure no one is watching",
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "He chose the day a hundred days before.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 0,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "Croesus on a palace balcony at sunrise above the citadel of Sardis, waving off the messenger and other young men in travel tunics riding out in different directions",
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "That morning, his messengers stood before seven distant oracles.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "the messenger, tired and dusty, climbing the misty stone steps of a columned mountain temple at dawn, looking up in awe",
+        "chapter": null
+      },
+      {
+        "mode": "speech",
+        "narration": "Each asked one question: 'What is King Croesus doing right now?'",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "close",
+        "focus": 1,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": "the messenger kneeling inside the dim temple, hat in his hands, asking his question with an anxious, hopeful face",
+        "chapter": null
+      },
+      {
+        "mode": "turn",
+        "narration": "The answers came home to Sardis, sealed.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "wide",
+        "focus": null,
+        "pace": "normal",
+        "pause": "normal",
+        "picture": "a rider in a dusty wool tunic galloping up to the palace at dusk, a bundle of rolled scrolls tied shut with wax seals in his satchel, Croesus waiting on the terrace",
+        "chapter": null
+      },
+      {
+        "mode": "tell",
+        "narration": "Most were wrong.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "medium",
+        "focus": 0,
+        "pace": "fast",
+        "pause": "normal",
+        "picture": "Croesus seen from the side, frowning and tossing rolled-up scrolls over his shoulder one after another onto the terrace floor",
+        "chapter": null
+      },
+      {
+        "mode": "speech",
+        "narration": "The priestess at Delphi had said: 'I smell tortoise and lamb, boiling in bronze.'",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 1,
+        "shot": "close",
+        "focus": 0,
+        "pace": "slow",
+        "pause": "normal",
+        "picture": "the priestess on her tall bronze tripod in the misty temple, eyes closed, sniffing the air with a knowing little smile, a thin curl of steam drifting toward her",
+        "chapter": null
+      },
+      {
+        "mode": "close",
+        "narration": "It was a test for the gods, and Delphi passed it.",
+        "item": null,
+        "title": null,
+        "subtitle": null,
+        "scene": 2,
+        "shot": "close",
+        "focus": 0,
+        "pace": "slow",
+        "pause": "long",
+        "picture": "Croesus on the terrace at dusk, holding one rolled scroll to his chest, eyes wide with astonishment slowly turning to triumph",
+        "chapter": null
+      }
+    ],
+    "source": "claude",
+    "key": "why-did-a-king-boil-a-tortoise-with-a-lamb-short",
+    "format": "folklore",
+    "shorts": true,
+    "scenes": [
+      {
+        "setting": "hills",
+        "time": "day",
+        "weather": "none",
+        "caption": "Sardis, Lydia",
+        "subjects": [
+          {
+            "draw": "man",
+            "x": 0.5,
+            "scale": 0.24,
+            "depth": 0.9
+          },
+          {
+            "draw": "castle",
+            "x": 0.25,
+            "scale": 0.3,
+            "depth": 0.6
+          }
+        ],
+        "illustration": "Croesus alone in a stone palace kitchen with a hilltop citadel visible through a window, midday sun, a large bronze cauldron steaming over a fire in front of him"
+      },
+      {
+        "setting": "mountains",
+        "time": "dawn",
+        "weather": "mist",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "woman",
+            "x": 0.55,
+            "scale": 0.24,
+            "depth": 0.9
+          },
+          {
+            "draw": "traveller",
+            "x": 0.3,
+            "scale": 0.2,
+            "depth": 0.85
+          }
+        ],
+        "illustration": "a columned stone temple on a misty mountainside at dawn, the messenger climbing the steps toward it, the priestess seated inside on a tall bronze tripod"
+      },
+      {
+        "setting": "hills",
+        "time": "dusk",
+        "weather": "none",
+        "caption": null,
+        "subjects": [
+          {
+            "draw": "man",
+            "x": 0.5,
+            "scale": 0.24,
+            "depth": 0.9
+          },
+          {
+            "draw": "rider",
+            "x": 0.75,
+            "scale": 0.2,
+            "depth": 0.8
+          }
+        ],
+        "illustration": "Croesus on a palace terrace at dusk above the hills of Sardis, a rider arriving below with a leather satchel, warm orange light on the columns"
+      }
+    ],
+    "genre": "folklore",
+    "thumbnail_text": "",
+    "thumbnail_picture": "",
+    "period": "Lydia and archaic Greece around 550 BC, draped wool and linen robes, columned stone temples",
+    "cast": [
+      {
+        "name": "Croesus",
+        "look": "a plump middle-aged king with a curled black beard, thin gold diadem, purple embroidered robe and heavy gold rings"
+      },
+      {
+        "name": "the priestess",
+        "look": "an older woman with a calm lined face, white linen robe, laurel wreath over a pale veil"
+      },
+      {
+        "name": "the messenger",
+        "look": "a lean young man with short dark hair, dusty knee-length wool tunic, leather sandals and a wide-brimmed traveller's hat"
+      }
+    ],
+    "variant": "cartoon",
+    "status": "uploaded",
+    "video_id": "wUKiXSfhA2g",
+    "created_at": "2026-12-15T06:48:55+00:00",
+    "published_at": "2026-12-15T18:00:00+00:00"
+  },
+  {
     "idea": "Morozko (Father Frost), the Russian folk tale published by Alexander Afanasyev: a stepdaughter left to freeze in the winter forest answers Frost politely three times and is rewarded. Her stepsister answers rudely and does not come home. A talking dog announces each outcome.",
     "title": "Morozko: The Girl Who Told Frost She Was Warm",
     "description": "Left to freeze under a fir tree on her stepmother's orders, a girl hears Frost himself climb down through the branches and ask whether she is warm. This is Morozko, a Russian winter folk tale published by Alexander Afanasyev between 1855 and 1863. It is a story of a cruel winter, a father who could not say no, and a dog that would not lie. Its frost spirit is one of the figures behind Ded Moroz, Grandfather Frost. What would you have answered him?",
