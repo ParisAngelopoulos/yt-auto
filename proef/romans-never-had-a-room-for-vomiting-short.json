@@ -1,0 +1,224 @@
+{
+  "idea": "The vomitorium myth: Romans never had a room for vomiting at feasts. A vomitorium was the passage that let crowds into and out of an amphitheatre, as Macrobius explained in the Saturnalia. The 'vomit room' sense is a 20th-century misreading.",
+  "title": "Romans Never Had a Room for Vomiting",
+  "description": "Many people believe Roman feasts had a vomitorium, a room where diners went to throw up and keep eating. In fact the vomitorium was the passage that poured crowds into an amphitheatre's seats, a name explained by the Roman writer Macrobius in his Saturnalia. The 'vomit room' idea is a 20th-century misreading. Which Roman myth did you believe the longest?\n\n#Shorts",
+  "tags": [
+    "shorts",
+    "vomitorium",
+    "ancient rome",
+    "roman myths",
+    "colosseum",
+    "history facts",
+    "myth vs truth",
+    "latin words",
+    "roman feasts",
+    "macrobius"
+  ],
+  "lesson_kind": "facts",
+  "backdrop_top": "#0B1026",
+  "backdrop_bottom": "#2A2B52",
+  "items": [],
+  "beats": [
+    {
+      "mode": "hook",
+      "narration": "Romans had a special room for vomiting at feasts. They never did.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 0,
+      "shot": "wide",
+      "focus": null,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": null,
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "The vomitorium was real, but it was a passage in a Roman amphitheatre.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 1,
+      "shot": "wide",
+      "focus": null,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": null,
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "In the fifth century, the writer Macrobius explained the name: it spewed crowds into their seats.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 2,
+      "shot": "medium",
+      "focus": 0,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": null,
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "At the Colosseum, fifty thousand people poured through them.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 1,
+      "shot": "medium",
+      "focus": 0,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": "the amphitheatre seen from high above on a sunny day, dozens of arched tunnel mouths releasing streams of people in tunics and togas into the tiers",
+      "chapter": null
+    },
+    {
+      "mode": "turn",
+      "narration": "Rich diners did sometimes vomit to eat more; Seneca mocked them.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 0,
+      "shot": "medium",
+      "focus": 0,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": "a heavy Roman diner in a stained white toga leaning back from a crowded banquet table at dusk, a slave in a linen tunic holding out a bronze basin",
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "But no Roman built a room for it.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 0,
+      "shot": "close",
+      "focus": 0,
+      "pace": "slow",
+      "pause": "normal",
+      "picture": null,
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "That idea came from English novelists in the 1920s, who misread the word.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 3,
+      "shot": "medium",
+      "focus": 0,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": null,
+      "chapter": null
+    },
+    {
+      "mode": "close",
+      "narration": "Theatres still call those tunnels vomitories. You have walked out through one.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 1,
+      "shot": "close",
+      "focus": 0,
+      "pace": "slow",
+      "pause": "long",
+      "picture": "a dark arched stone tunnel inside the amphitheatre at dusk, a crowd in tunics and cloaks seen from behind walking out toward the fading light",
+      "chapter": null
+    }
+  ],
+  "source": "claude",
+  "key": "romans-never-had-a-room-for-vomiting-short",
+  "format": "folklore",
+  "shorts": true,
+  "scenes": [
+    {
+      "setting": "village",
+      "time": "dusk",
+      "weather": "none",
+      "caption": "Rome",
+      "subjects": [
+        {
+          "draw": "man",
+          "x": 0.5,
+          "scale": 0.22,
+          "depth": 0.9
+        },
+        {
+          "draw": "woman",
+          "x": 0.28,
+          "scale": 0.18,
+          "depth": 0.82
+        }
+      ],
+      "illustration": "a Roman banquet hall at dusk lit by bronze oil lamps, wealthy diners in white togas reclining on couches around low tables heaped with food, servants in plain linen tunics carrying dishes"
+    },
+    {
+      "setting": "plain",
+      "time": "day",
+      "weather": "none",
+      "caption": null,
+      "subjects": [
+        {
+          "draw": "gate",
+          "x": 0.5,
+          "scale": 0.32,
+          "depth": 0.88
+        },
+        {
+          "draw": "man",
+          "x": 0.68,
+          "scale": 0.17,
+          "depth": 0.85
+        }
+      ],
+      "illustration": "the amphitheatre on a bright day, seen from inside a dark arched stone passage, crowds in tunics and togas pouring out of it into the sunlit tiers of seats"
+    },
+    {
+      "setting": "village",
+      "time": "dusk",
+      "weather": "none",
+      "caption": null,
+      "subjects": [
+        {
+          "draw": "man",
+          "x": 0.5,
+          "scale": 0.24,
+          "depth": 0.9
+        }
+      ],
+      "illustration": "a late Roman scholar in a long wool tunic and cloak writing on a wax tablet by a single oil lamp at night, seen from behind, in a plain room with a stone arch window"
+    },
+    {
+      "setting": "village",
+      "time": "overcast",
+      "weather": "rain",
+      "caption": null,
+      "subjects": [
+        {
+          "draw": "man",
+          "x": 0.5,
+          "scale": 0.22,
+          "depth": 0.88
+        }
+      ],
+      "illustration": "a novelist in a 1920s tweed suit typing at a wooden desk by a rain-streaked window, seen from behind, grey city rooftops and chimneys outside"
+    }
+  ],
+  "genre": "facts",
+  "thumbnail_text": "",
+  "thumbnail_picture": "",
+  "period": "Imperial Rome, 1st to 5th century AD, togas, linen tunics and arched stone buildings",
+  "cast": [
+    {
+      "name": "the amphitheatre",
+      "look": "a vast oval Roman amphitheatre of pale travertine stone, tiers of round arches, dark tunnel mouths leading up into the seating"
+    }
+  ],
+  "variant": "mythe"
+}
