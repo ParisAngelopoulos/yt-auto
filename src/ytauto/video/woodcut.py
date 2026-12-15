@@ -30,7 +30,11 @@ import os
 import random
 import re
 import shutil
+import signal
 import subprocess
+import threading
+import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -67,7 +71,10 @@ WOODCUT: dict = {
     "title_page_seconds": 4.5,      # zo lang hooguit; daarna slaat de bladzijde om
     "chapter_seconds": 2.6,
     "workers": 0,                   # 0 = één per kern
-    "timeout_minutes": 80,
+    # Daarna stopt yt-auto de renderer en wordt het de gewone video. 65 minuten
+    # laat binnen de job van 120 minuten tijd voor die gewone video (~25 min).
+    "timeout_minutes": 65,
+    "stall_minutes": 8,             # zo lang niets gemeld (normaal elke minuut): vastgelopen
 }
 
 # Zo lang duurt het aftrekken van een vel (PEEL in woodcut/page/film.js). Een
@@ -460,6 +467,66 @@ def available() -> str | None:
     return None
 
 
+def _stop(proces: subprocess.Popen, grace: float) -> None:
+    """Eerst netjes: dan sluit Playwright zijn Chrome's en stopt node zelf. Wat
+    er daarna nog van de groep over is (ffmpeg), gaat hard."""
+    try:
+        proces.terminate()
+        proces.wait(timeout=grace)
+    except (subprocess.TimeoutExpired, ProcessLookupError):
+        pass
+    try:
+        os.killpg(proces.pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        pass
+
+
+def run_watched(opdracht: list[str], *, cwd: Path, env: dict, max_seconds: float,
+                quiet_seconds: float, on_line: Callable[[str], None],
+                tick: float = 5.0, grace: float = 30.0) -> tuple[int, list[str]]:
+    """Draai de renderer en geef elke regel uitvoer door. Een waakhond stopt hem
+    zodra hij langer dan max_seconds duurt of quiet_seconds lang niets meldt;
+    dan volgt RuntimeError, en blijft er tijd over voor de gewone video.
+    Anders: de exitcode en de laatste twaalf regels."""
+    proces = subprocess.Popen(opdracht, cwd=cwd, env=env, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, text=True, bufsize=1,
+                              start_new_session=True)
+    begin = laatst = time.monotonic()
+    klaar = threading.Event()
+    reden: list[str] = []
+
+    def waakhond() -> None:
+        while not klaar.wait(tick):
+            nu = time.monotonic()
+            if nu - begin > max_seconds:
+                reden.append(f"duurde langer dan {max_seconds / 60:.0f} min")
+            elif nu - laatst > quiet_seconds:
+                reden.append(f"liep vast: {quiet_seconds / 60:.0f} min niets gemeld")
+            else:
+                continue
+            _stop(proces, grace)
+            return
+
+    threading.Thread(target=waakhond, daemon=True).start()
+    laatste: list[str] = []
+    try:
+        for regel in proces.stdout:                           # type: ignore[union-attr]
+            laatst = time.monotonic()
+            regel = regel.rstrip()
+            if regel:
+                laatste = (laatste + [regel])[-12:]
+                on_line(regel)
+        proces.wait()
+    finally:
+        klaar.set()
+        if proces.poll() is None:                             # bv. Ctrl-C
+            _stop(proces, grace)
+        proces.stdout.close()                                 # type: ignore[union-attr]
+    if reden:
+        raise RuntimeError(f"houtsnede {reden[0]}")
+    return proces.returncode, laatste
+
+
 def build_woodcut_video(cfg: Config, blueprint: Blueprint, timeline: Timeline,
                         audio_path: Path, out_path: Path, workdir: Path,
                         seed: int = 0, progress: Progress = _noop) -> Path:
@@ -485,24 +552,22 @@ def build_woodcut_video(cfg: Config, blueprint: Blueprint, timeline: Timeline,
     opdracht = ["node", str(RENDER_SCRIPT), str(werk), str(beeldspoor),
                 "--workers", str(werkers), "--fps", str(manifest["fps"])]
     totaal = max(1, round(manifest["total"] * manifest["fps"]))
-    with subprocess.Popen(opdracht, cwd=WOODCUT_DIR, env=env, stdout=subprocess.PIPE,
-                          stderr=subprocess.STDOUT, text=True, bufsize=1) as proces:
-        laatste: list[str] = []
-        try:
-            for regel in proces.stdout:                       # type: ignore[union-attr]
-                regel = regel.rstrip()
-                if not regel:
-                    continue
-                print(f"  {regel}", flush=True)
-                laatste = (laatste + [regel])[-12:]
-                gevonden = re.search(r"(\d+)/(\d+) beeldjes", regel)
-                if gevonden:
-                    progress("houtsnede", 0.7 + 0.25 * int(gevonden.group(1)) / totaal)
-            proces.wait(timeout=float(s["timeout_minutes"]) * 60)
-        except subprocess.TimeoutExpired:
-            proces.kill()
-            raise RuntimeError("houtsnede duurde te lang") from None
-    if proces.returncode != 0 or not beeldspoor.exists():
+
+    def gelezen(regel: str) -> None:
+        print(f"  {regel}", flush=True)
+        gevonden = re.search(r"(\d+)/(\d+) beeldjes", regel)
+        if gevonden:
+            progress("houtsnede", 0.7 + 0.25 * int(gevonden.group(1)) / totaal)
+
+    try:
+        code, laatste = run_watched(opdracht, cwd=WOODCUT_DIR, env=env,
+                                    max_seconds=float(s["timeout_minutes"]) * 60,
+                                    quiet_seconds=float(s["stall_minutes"]) * 60, on_line=gelezen)
+    finally:
+        # De stukken van de werkers; render.mjs ruimt ze alleen op als het lukt.
+        for rest in beeldspoor.parent.glob(".houtsnede-*"):
+            shutil.rmtree(rest, ignore_errors=True)
+    if code != 0 or not beeldspoor.exists():
         raise RuntimeError("houtsnede mislukt:\n" + "\n".join(laatste))
 
     progress("geluid eronder", 0.97)

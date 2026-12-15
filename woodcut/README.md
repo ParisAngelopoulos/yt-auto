@@ -32,9 +32,14 @@ Elke werker opent een eigen headless Chrome met `page/`, laat die beeldje
 voor beeldje drukken en geeft de JPEG's aan een eigen ffmpeg; de stukken
 worden daarna zonder opnieuw te coderen aan elkaar geplakt. Zonder GPU (zoals
 op GitHub) tekent WebGL met SwiftShader. Chrome: `WOODCUT_CHROME=/pad`, anders
-zoekt yt-auto `/usr/bin/google-chrome`. Op vier kernen gaat het met zo'n 20
-beeldjes per seconde: een video van elf minuten in een kwartier tot twintig
-minuten, plus het uitsnijden van elke prent.
+zoekt yt-auto `/usr/bin/google-chrome`. Op een snelle machine met vier kernen
+gaat het met zo'n 20 beeldjes per seconde; op GitHub met zo'n 8: een video van
+twaalf minuten (17.339 beeldjes) duurde daar 37 minuten.
+
+yt-auto houdt de renderer in de gaten: meldt hij `stall_minutes` (8) lang niets
+(normaal elke minuut een regel), of duurt hij langer dan `timeout_minutes`
+(65), dan stopt yt-auto hem, met de Chrome's en ffmpeg's die erbij horen, en
+wordt het de gewone video.
 
 Zelf kijken in een browser kan ook: serveer `page/` op `/`, de werkmap op
 `/work/` en `assets/fonts/` op `/fonts/`, en open `/index.html?t=12.5`.

@@ -363,7 +363,10 @@ jobs:
     needs: plan
     if: needs.plan.outputs.soort == 'short' || needs.plan.outputs.soort == 'video'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # Een lange video duurt zo'n 45 minuten, als houtsnede zo'n 50. Loopt de
+    # houtsnede vast, dan stopt yt-auto hem na hooguit 65 minuten en maakt de
+    # gewone video alsnog; daar is deze ruimte voor.
+    timeout-minutes: 120
     # Eén video tegelijk. Op deze job en niet op de hele workflow, zodat een
     # uurcontrole nooit een met de hand gestarte run uit de wachtrij duwt.
     concurrency:

@@ -6,7 +6,10 @@ renderer op een filmpje van twee seconden, als Node en Chrome er zijn.
 """
 
 import json
+import os
 import shutil
+import sys
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -354,6 +357,72 @@ def test_alleen_een_houtsnede_blueprint_wordt_een_houtsnede(tmp_path, monkeypatc
     bp.variant = ""
     montage.assemble(woodcut.woodcut_config(load_config()), bp, tmp_path, seed=1)
     assert gemaakt == ["motion"]
+
+
+# ---------------------------------------------------------------------------
+#  De waakhond om de renderer (met een klein Python-proces als renderer)
+# ---------------------------------------------------------------------------
+
+
+def _bewaakt(tmp_path, code, **kwargs):
+    """Draai `code` als renderer; geeft (uitkomst of fout, gelezen regels, seconden)."""
+    gelezen = []
+    instellingen = dict(max_seconds=60.0, quiet_seconds=60.0, tick=0.05, grace=2.0) | kwargs
+    begin = time.monotonic()
+    try:
+        uitkomst = woodcut.run_watched([sys.executable, "-c", code], cwd=tmp_path,
+                                       env=dict(os.environ), on_line=gelezen.append,
+                                       **instellingen)
+    except RuntimeError as fout:
+        uitkomst = fout
+    return uitkomst, gelezen, time.monotonic() - begin
+
+
+def test_de_renderer_geeft_zijn_regels_en_zijn_exitcode_door(tmp_path):
+    uitkomst, gelezen, _ = _bewaakt(tmp_path, "print('een'); print(); print('twee'); raise SystemExit(3)")
+    assert uitkomst == (3, ["een", "twee"])
+    assert gelezen == ["een", "twee"]
+
+
+def test_een_renderer_die_niets_meer_meldt_wordt_gestopt(tmp_path):
+    uitkomst, gelezen, duur = _bewaakt(
+        tmp_path, "import time; print('begonnen', flush=True); time.sleep(30)", quiet_seconds=0.5)
+    assert isinstance(uitkomst, RuntimeError) and "liep vast" in str(uitkomst)
+    assert gelezen == ["begonnen"]
+    assert duur < 10
+
+
+def test_een_renderer_die_te_lang_doorgaat_wordt_gestopt_ook_als_hij_blijft_melden(tmp_path):
+    uitkomst, gelezen, duur = _bewaakt(
+        tmp_path, "import time\nwhile True:\n    print('bezig', flush=True); time.sleep(0.05)",
+        max_seconds=0.6)
+    assert isinstance(uitkomst, RuntimeError) and "duurde langer" in str(uitkomst)
+    assert len(gelezen) > 3
+    assert duur < 10
+
+
+def test_een_renderer_die_niet_wil_stoppen_gaat_met_zijn_kinderen_hard_weg(tmp_path):
+    # Negeert SIGTERM en heeft een kind dat de uitvoer openhoudt (zoals ffmpeg):
+    # zonder de hele groep te stoppen zou dit 30 s duren.
+    code = ("import signal, subprocess, sys, time\n"
+            "signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+            "subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'])\n"
+            "print('begonnen', flush=True)\n"
+            "time.sleep(30)\n")
+    uitkomst, _, duur = _bewaakt(tmp_path, code, quiet_seconds=0.3, grace=0.3)
+    assert isinstance(uitkomst, RuntimeError)
+    assert duur < 10
+
+
+def test_de_houtsnede_mag_nooit_de_tijd_van_de_gewone_video_opeten():
+    # Lukt de houtsnede niet, dan volgt nog de gewone video (~25 min) en de rest
+    # (~15 min); dat moet binnen de tijd van de job passen.
+    s = woodcut.settings(woodcut.woodcut_config(load_config()))
+    werkstroom = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "publish.yml").read_text()
+    job = werkstroom.split("\n  produce:\n", 1)[1]
+    minuten = int(job.split("timeout-minutes:", 1)[1].split()[0])
+    assert s["timeout_minutes"] + 25 + 15 <= minuten
+    assert s["stall_minutes"] < s["timeout_minutes"]
 
 
 # ---------------------------------------------------------------------------

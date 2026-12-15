@@ -117,8 +117,9 @@ illustrations:
 #  een lange video 'stijl: houtsnede' gekozen is. De beelden
 #  komen van fal zoals altijd, maar in een eigen stijl (houtskool,
 #  hard licht); daarna snijdt en drukt woodcut/ ze in code: geen
-#  extra kosten, wel zo'n 20 tot 30 minuten rekenen op GitHub.
-#  Lukt de houtsnede niet, dan wordt het de gewone video.
+#  extra kosten, wel zo'n 35 tot 45 minuten rekenen op GitHub.
+#  Lukt de houtsnede niet of loopt hij vast, dan wordt het de
+#  gewone video.
 #  Alle instellingen en hun standaard staan in
 #  src/ytauto/video/woodcut.py (WOODCUT) en zijn hier te
 #  overschrijven.
