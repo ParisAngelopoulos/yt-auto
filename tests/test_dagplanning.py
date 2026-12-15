@@ -91,6 +91,16 @@ def test_de_opdrachtregel_print_soort_en_tijd(tmp_path, monkeypatch, capsys):
     assert capsys.readouterr().out.strip() == "niets"
 
 
+def test_staat_de_automatische_productie_uit_dan_maakt_de_dagplanning_niets(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(dp, "ROOT", tmp_path)
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "channel.yaml").write_text(
+        "publish:\n  automatisch: false\n  daily:\n    - {at: '07:00', soort: short}\n", encoding="utf-8")
+    assert dp.main(["--nu", "2026-12-10T19:17:00+00:00"]) == 0
+    uit = capsys.readouterr()
+    assert uit.out.strip() == "niets" and "staat uit" in uit.err
+
+
 def test_de_dagplanning_in_channel_yaml():
     from ytauto.config import load_config
 

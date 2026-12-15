@@ -129,6 +129,11 @@ def main(argv: list[str] | None = None) -> int:
 
     cfg = yaml.safe_load((ROOT / "config" / "channel.yaml").read_text(encoding="utf-8")) or {}
     publish = cfg.get("publish") or {}
+    if publish.get("automatisch", True) is False:
+        print(f"{nu:%Y-%m-%d %H:%M} UTC: de automatische productie staat uit "
+              "(publish.automatisch: false)", file=sys.stderr)
+        print(NIETS)
+        return 0
     slots = parse_slots(publish.get("daily"))
     gevuld, pogingen = read_state(ROOT / "state" / "episodes.db", slots)
     soort, moment, waarom = decide(
