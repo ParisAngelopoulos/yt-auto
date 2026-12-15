@@ -173,6 +173,10 @@ function camera(p, u, dur) {
       cx = PW / 2 + d * (1 - 2 * k); cy = lerp(PH / 2, fy, .3); break;
     }
     case 'locked': z = 1.03; cx = PW / 2; cy = PH / 2; break;
+    case 'drift': {                                            // langzaam schuin, een beetje dichterbij
+      const r = (p.seed ?? 1) % 4, sx = r & 1 ? 1 : -1, sy = r & 2 ? 1 : -1;
+      z = lerp(1.05, 1.1, k); cx = PW / 2 + sx * PW * .035 * (2 * k - 1); cy = lerp(PH / 2, fy, .25) + sy * PH * .03 * (2 * k - 1); break;
+    }
     default: z = lerp(1, 1.1, k); cx = lerp(PW / 2, fx, k); cy = lerp(PH / 2, fy, k);   // push
   }
   const vw = PW / z, vh = PH / z;
@@ -198,7 +202,15 @@ async function compose(i, u) {
     if (f === 0) { jx = 5; jy = -3; } else if (f === 1) { jx = -2; jy = 1; }
   }
   const tx = IMG.x + jx - (cam.cx - PW / cam.z / 2) * k, ty = IMG.y + jy - (cam.cy - PH / cam.z / 2) * k;
-  return { inkSeed: p.ink ?? i + 1, win: WIN, cam: [tx, ty, k] };
+  return { inkSeed: p.ink ?? i + 1, win: WIN, cam: [tx, ty, k], glow: flicker(u, p.seed ?? i) };
+}
+
+// Vuur en lampen leven: de koperplaat flakkert zacht, per prent in een eigen ritme.
+function flicker(u, s) {
+  const a = s * 1.7, b = s * 2.9, c = s * 4.3;
+  const g = .84 + .08 * Math.sin(2 * Math.PI * 1.1 * u + a) + .05 * Math.sin(2 * Math.PI * 2.7 * u + b)
+          + .03 * Math.sin(2 * Math.PI * 6.1 * u + c);
+  return Math.min(1, Math.max(.6, g));
 }
 
 // Tekst in de onderrand: wordt mee gedrukt, als inkt.

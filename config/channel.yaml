@@ -21,11 +21,11 @@ video:
                                 # vallende sneeuw, drijvende mist) en geanimeerde tekst.
                                 # false = de oude diavoorstelling, sneller te maken
   grain: true                   # heel zachte filmkorrel; voorkomt kleurbanden in luchten
-  style: painted                # painted = geschilderd met bewegende camera (hierboven)
-                                # woodcut = houtsnede: elk beeld wordt in code uitgesneden en
-                                # gedrukt, met de ondertitels in de papieren rand (zie
-                                # 'woodcut' hieronder). Met de hand te proberen: workflow-soort
-                                # video, stijl houtsnede, publish uit.
+  style: woodcut                # woodcut = houtsnede (sinds 15-12-2026 de standaard): elk beeld
+                                # wordt in code uitgesneden en gedrukt, met de ondertitels in de
+                                # papieren rand (zie 'woodcut' hieronder). Shorts blijven zoals ze zijn.
+                                # painted = geschilderd met bewegende camera (hierboven); voor één
+                                # video ook te kiezen in de workflow: stijl gewoon.
 
 # ------------------------------------------------------------
 #  SHORTS
@@ -113,8 +113,8 @@ illustrations:
 
 # ------------------------------------------------------------
 #  HOUTSNEDE (lange video's)
-#  Alleen als video.style woodcut is, of als in de workflow bij
-#  een lange video 'stijl: houtsnede' gekozen is. De beelden
+#  Voor lange video's als video.style woodcut is (de standaard),
+#  of als in de workflow 'stijl: houtsnede' gekozen is. De beelden
 #  komen van fal zoals altijd, maar in een eigen stijl (houtskool,
 #  hard licht); daarna snijdt en drukt woodcut/ ze in code: geen
 #  extra kosten, wel zo'n 35 tot 45 minuten rekenen op GitHub.

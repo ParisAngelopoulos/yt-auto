@@ -142,11 +142,12 @@ export function makePress(W, H, PW, PH, o = {}) {
     colour(plaat) { upload(tQ, plaat || leeg); heeftKleur = plaat ? 1 : 0; },   // alfa = dekking, of null
     text(canvas) { upload(tT, canvas || leeg); },                      // W x H, alfa = inkt
     // win: [x, y, b, h] van het venster; cam: [tx, ty, k] (plaatpixel = (px - t) / k)
-    print({ inkSeed = 1, win, cam, textA = 0 }) {
+    print({ inkSeed = 1, win, cam, textA = 0, glow = 1 }) {
       const [n1, n2] = bak(inkSeed);
       gl.useProgram(druk);
       gl.uniform4f(D('win'), ...win); gl.uniform3f(D('cam'), ...cam);
       gl.uniform1f(D('textA'), textA); gl.uniform1f(D('hasQ'), heeftKleur);
+      gl.uniform1f(D('plateAmt'), (o.plateAmt ?? 1) * glow);          // het vuur flakkert
       const bind = (u, t) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); };
       bind(0, n1); bind(1, n2); bind(2, tP); bind(3, tQ); bind(4, tT);
       gl.viewport(0, 0, W, H);
