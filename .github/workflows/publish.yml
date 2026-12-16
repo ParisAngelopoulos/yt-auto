@@ -88,9 +88,9 @@ on:
         options: [automatisch, gewoon, kort, cartoon, jij-kiest, quiz, top3, mythe]
         default: automatisch
       stijl:
-        description: "Beeldstijl (standaard = video.style in channel.yaml; houtsnede = elk beeld in code uitgesneden en gedrukt, ook staand bij een Short; grote-woorden = alleen bij een Short: twee woorden tegelijk, groot in beeld)"
+        description: "Beeldstijl (standaard = video.style in channel.yaml; houtsnede = elk beeld in code uitgesneden en gedrukt, ook staand bij een Short; grote-woorden = alleen bij een Short: twee woorden tegelijk, groot in beeld; strip, papier, echt = alleen bij een Short: ander beeldthema, met grote woorden)"
         type: choice
-        options: [standaard, gewoon, houtsnede, grote-woorden]
+        options: [standaard, gewoon, houtsnede, grote-woorden, strip, papier, echt]
         default: standaard
 
 jobs:
