@@ -30,18 +30,18 @@ PLEK = "in a ruined stone temple courtyard at dusk, light rain, falling cherry b
 SHOTS = [
     ("1-standoff",
      f"Wide shot, {FIGUREN}, standing apart ready to fight, {PLEK}, wind blowing her coat. {STIJL}",
-     "anime fight scene, the two fighters stare each other down, wind whips the crimson coat and hair, "
+     "anime action scene, the two fighters stare each other down, wind whips the crimson coat and hair, "
      "rain and petals blow past, the brawler's gauntlets pulse with blue light, then both dash forward, "
      "slow camera push-in, fluid 2D anime animation"),
     ("2-botsing",
      f"Dynamic close shot, the white-haired swordswoman's katana clashes against the masked brawler's "
      f"glowing blue gauntlet, bright sparks and a shockwave ring, rain droplets frozen in the air, {PLEK}. {STIJL}",
-     "anime fight scene, katana and glowing gauntlet clash again and again, sparks burst, shockwave pushes "
+     "anime action scene, katana and glowing gauntlet clash again and again, sparks burst, shockwave pushes "
      "rain and petals outward, fast impact frames, camera shakes, fluid 2D anime animation"),
     ("3-sprong",
      f"Low angle shot, the white-haired swordswoman in a crimson coat leaps high into the air above the "
      f"masked brawler, katana raised, a bright arc of light trailing the blade, {PLEK}. {STIJL}",
-     "anime fight scene, the swordswoman spins in mid-air and slashes down, a glowing arc of light follows "
+     "anime action scene, the swordswoman spins in mid-air and slashes down, a glowing arc of light follows "
      "the blade, the brawler raises his blue gauntlets to block, energy explodes, camera follows the jump, "
      "fluid 2D anime animation"),
 ]
