@@ -73,36 +73,54 @@ def haal(url: str, pad: Path) -> Path:
     return pad
 
 
+import base64
+
+
+def data_uri(pad: Path) -> str:
+    return "data:image/jpeg;base64," + base64.b64encode(pad.read_bytes()).decode()
+
+
 beelden = []
 for naam, beeld, _ in SHOTS:
-    print("beeld", naam)
-    r = wachtrij("blackforestlabs/flux-3/klein/text-to-image",
-                 {"prompt": beeld, "image_size": {"width": 720, "height": 1280}, "seed": 7,
-                  "num_images": 1, "enable_safety_checker": True, "output_format": "jpeg",
-                  "enable_prompt_expansion": False})
-    beelden.append((naam, r["images"][0]["url"]))
-    haal(r["images"][0]["url"], UIT / f"{naam}.jpg")
+    pad = UIT / f"{naam}.jpg"
+    if not pad.exists():
+        print("beeld", naam)
+        r = wachtrij("blackforestlabs/flux-3/klein/text-to-image",
+                     {"prompt": beeld, "image_size": {"width": 720, "height": 1280}, "seed": 7,
+                      "num_images": 1, "enable_safety_checker": True, "output_format": "jpeg",
+                      "enable_prompt_expansion": False})
+        haal(r["images"][0]["url"], pad)
+    beelden.append((naam, data_uri(pad)))
+
+RUSTIG = "gentle wind moves the hair and the coat, petals drift, slow camera push-in"
+POGINGEN = [
+    ("wan14", "fal-ai/wan/v2.2-a14b/image-to-video",
+     {"resolution": "480p", "num_frames": 81, "frames_per_second": 16, "aspect_ratio": "9:16"}),
+    ("wan5", "fal-ai/wan/v2.2-5b/image-to-video",
+     {"resolution": "720p", "num_frames": 121, "frames_per_second": 24, "aspect_ratio": "9:16"}),
+]
 
 clips = []
 for (naam, _, beweging), (_, url) in zip(SHOTS, beelden):
-    print("wan", naam)
-    try:
-        r = wachtrij("fal-ai/wan/v2.2-a14b/image-to-video",
-                     {"prompt": beweging, "negative_prompt": NEG, "image_url": url,
-                      "resolution": "480p", "num_frames": 81, "frames_per_second": 16,
-                      "aspect_ratio": "9:16", "seed": 7})
-        clips.append(haal(r["video"]["url"], UIT / f"wan-{naam}.mp4"))
-    except SystemExit as fout:
-        print("  mislukt:", str(fout)[:200])
-        print("ltx", naam)
+    for label, model, extra in POGINGEN:
+        print(label, naam)
         try:
-            r = wachtrij("fal-ai/ltxv-13b-098-distilled/image-to-video",
-                         {"prompt": beweging, "negative_prompt": NEG, "image_url": url,
-                          "resolution": "720p", "num_frames": 121, "frame_rate": 24,
-                          "aspect_ratio": "9:16"})
-            clips.append(haal(r["video"]["url"], UIT / f"ltx-{naam}.mp4"))
-        except SystemExit as fout2:
-            print("  ook mislukt:", str(fout2)[:200])
+            r = wachtrij(model, {"prompt": beweging, "negative_prompt": NEG, "image_url": url,
+                                 "seed": 7, **extra})
+            clips.append(haal(r["video"]["url"], UIT / f"{label}-{naam}.mp4"))
+            break
+        except SystemExit as fout:
+            print("  mislukt:", str(fout)[:160])
+    else:
+        if naam.startswith("1"):
+            print("diagnose: rustige opdracht op hetzelfde beeld")
+            try:
+                r = wachtrij(POGINGEN[0][1], {"prompt": RUSTIG, "image_url": url, "seed": 7,
+                                              **POGINGEN[0][2]})
+                haal(r["video"]["url"], UIT / f"diagnose-{naam}.mp4")
+                print("  rustige opdracht ging wel: het ligt aan de woorden")
+            except SystemExit as fout:
+                print("  ook rustig mislukt: het ligt aan het beeld:", str(fout)[:160])
 if not clips:
     raise SystemExit("geen enkel filmpje")
 
