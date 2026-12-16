@@ -1,0 +1,257 @@
+{
+  "idea": "The fork scandal of Maria Argyropoulina in Venice, condemned by Peter Damian, and Thomas Coryat's nickname Furcifer",
+  "title": "What Did a Princess Eat With That Scandalized the Church?",
+  "description": "Around 1004, the Byzantine princess Maria Argyropoulina married into the ruling family of Venice and ate with a small golden fork. The churchman Peter Damian condemned it as sinful luxury, and six centuries later Thomas Coryat was still mocked for bringing a fork home to England. Would you have dared to eat with a fork in 1004?\n\n#Shorts",
+  "tags": [
+    "shorts",
+    "history of the fork",
+    "byzantine princess",
+    "medieval venice",
+    "peter damian",
+    "thomas coryat",
+    "furcifer",
+    "table manners history",
+    "history quiz"
+  ],
+  "lesson_kind": "facts",
+  "backdrop_top": "#0B1026",
+  "backdrop_bottom": "#2A2B52",
+  "items": [],
+  "beats": [
+    {
+      "mode": "hook",
+      "narration": "What did a princess in Venice eat with that scandalized the Church?",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 0,
+      "shot": "wide",
+      "focus": null,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": null,
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "A. Her left hand.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 0,
+      "shot": "medium",
+      "focus": 0,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": "Maria at the banquet table raising her left hand over a platter of roast fowl, candlelight on her silk sleeve",
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "B. Glass drinking cups.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 0,
+      "shot": "close",
+      "focus": 0,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": "a row of fine green glass drinking cups filled with red wine on a banquet table, glinting in candlelight",
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "C. Small golden fork.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 0,
+      "shot": "close",
+      "focus": 0,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": "the golden fork lying beside a silver plate of sliced meat on a linen tablecloth, candlelight on the gold",
+      "chapter": null
+    },
+    {
+      "mode": "speech",
+      "narration": "Lock it in.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 0,
+      "shot": "medium",
+      "focus": 0,
+      "pace": "slow",
+      "pause": "long",
+      "picture": "Maria seated at the long table, her hands hidden in her lap, guests in wool and silk tunics turned toward her",
+      "chapter": null
+    },
+    {
+      "mode": "turn",
+      "narration": "It's C. Around 1004, Maria Argyropoulina, a Byzantine princess, married into Venice's ruling family.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 1,
+      "shot": "wide",
+      "focus": null,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": null,
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "While Venetians ate with their fingers, she lifted food on a little golden fork.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 1,
+      "shot": "close",
+      "focus": 0,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": "Maria lifting a small piece of meat to her mouth with the golden fork, while nobles in silk robes beside her eat with their fingers and stare",
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "The churchman Peter Damian called it sinful vanity. When plague killed her, he called that God's judgment.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 2,
+      "shot": "medium",
+      "focus": 0,
+      "pace": "slow",
+      "pause": "long",
+      "picture": null,
+      "chapter": null
+    },
+    {
+      "mode": "close",
+      "narration": "Six centuries later, Thomas Coryat brought a fork home to England, and friends nicknamed him Furcifer: Latin for fork-bearer, and for scoundrel.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 3,
+      "shot": "medium",
+      "focus": 0,
+      "pace": "slow",
+      "pause": "normal",
+      "picture": "the Jacobean traveller holding up a small fork at a tavern table while men in wool doublets and ruffs point and laugh",
+      "chapter": null
+    }
+  ],
+  "source": "claude",
+  "key": "what-did-a-princess-eat-with-that-scandalized-the-church-short",
+  "format": "folklore",
+  "shorts": true,
+  "scenes": [
+    {
+      "setting": "coast",
+      "time": "dusk",
+      "weather": "none",
+      "caption": "Venice",
+      "subjects": [
+        {
+          "draw": "woman",
+          "x": 0.5,
+          "scale": 0.22,
+          "depth": 0.88
+        },
+        {
+          "draw": "castle",
+          "x": 0.78,
+          "scale": 0.3,
+          "depth": 0.6
+        }
+      ],
+      "illustration": "a candlelit banquet hall in a stone palace by the Venetian lagoon at dusk, Maria seated at a long table laden with bread and roast fowl, guests in wool and silk tunics, water glinting through arched windows"
+    },
+    {
+      "setting": "village",
+      "time": "day",
+      "weather": "none",
+      "caption": null,
+      "subjects": [
+        {
+          "draw": "woman",
+          "x": 0.45,
+          "scale": 0.22,
+          "depth": 0.88
+        },
+        {
+          "draw": "church",
+          "x": 0.75,
+          "scale": 0.3,
+          "depth": 0.6
+        }
+      ],
+      "illustration": "a wedding procession in bright daylight before a stone church beside a Venetian canal, Maria walking in front, nobles in embroidered silk robes and townsfolk in plain wool tunics watching"
+    },
+    {
+      "setting": "village",
+      "time": "overcast",
+      "weather": "mist",
+      "caption": null,
+      "subjects": [
+        {
+          "draw": "monk",
+          "x": 0.5,
+          "scale": 0.24,
+          "depth": 0.9
+        },
+        {
+          "draw": "church",
+          "x": 0.25,
+          "scale": 0.28,
+          "depth": 0.6
+        }
+      ],
+      "illustration": "Peter Damian standing alone in a misty grey monastery courtyard under an overcast sky, a plain stone church behind him, his hands clasped"
+    },
+    {
+      "setting": "village",
+      "time": "day",
+      "weather": "rain",
+      "caption": null,
+      "subjects": [
+        {
+          "draw": "traveller",
+          "x": 0.5,
+          "scale": 0.22,
+          "depth": 0.88
+        },
+        {
+          "draw": "cottage",
+          "x": 0.78,
+          "scale": 0.26,
+          "depth": 0.65
+        }
+      ],
+      "illustration": "a Jacobean English traveller in a doublet, ruff and muddy boots arriving at a timber-framed tavern on a rainy day, men in wool cloaks and tall hats laughing in the doorway"
+    }
+  ],
+  "genre": "facts",
+  "thumbnail_text": "",
+  "thumbnail_picture": "",
+  "period": "Venice around 1004 and Jacobean England, rich silks, stone halls and candlelit tables",
+  "cast": [
+    {
+      "name": "Maria",
+      "look": "a young Byzantine princess of about twenty, dark braided hair, pale oval face, purple silk robes and a pearl diadem"
+    },
+    {
+      "name": "Peter Damian",
+      "look": "a gaunt middle-aged monk with a tonsure, hollow cheeks, deep-set eyes and a rough undyed grey wool habit"
+    },
+    {
+      "name": "the golden fork",
+      "look": "a small delicate two-pronged fork of gleaming gold with a slender handle"
+    }
+  ],
+  "variant": "quiz"
+}
