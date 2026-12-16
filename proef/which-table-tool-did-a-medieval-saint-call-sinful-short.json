@@ -1,0 +1,263 @@
+{
+  "idea": "The fork's scandalous arrival in Europe: a Byzantine princess in Venice around 1004, condemned by Peter Damian, and Thomas Coryat mocked as 'Furcifer' in 1611",
+  "title": "Which Table Tool Did a Medieval Saint Call Sinful?",
+  "description": "Around the year 1004, a Byzantine princess married into Venice and refused to eat with her fingers. The churchman Peter Damian wrote her up as a warning against vanity. Six centuries later, Thomas Coryat's 'Crudities' (1611) shows England was still laughing at the same habit. Would you have mocked the first fork at your table?\n\n#Shorts",
+  "tags": [
+    "shorts",
+    "history of the fork",
+    "byzantine princess",
+    "venice",
+    "peter damian",
+    "thomas coryat",
+    "medieval history",
+    "table manners",
+    "history quiz"
+  ],
+  "lesson_kind": "facts",
+  "backdrop_top": "#0B1026",
+  "backdrop_bottom": "#2A2B52",
+  "items": [],
+  "beats": [
+    {
+      "mode": "hook",
+      "narration": "Which ordinary table tool did a medieval saint call a sinful luxury?",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 1,
+      "shot": "medium",
+      "focus": 0,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": null,
+      "chapter": null
+    },
+    {
+      "mode": "open",
+      "narration": "Around 1004, a Byzantine princess brought one to Venice.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 0,
+      "shot": "wide",
+      "focus": null,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": null,
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "A. Silk table napkins.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 1,
+      "shot": "close",
+      "focus": 0,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": "folded purple silk napkins on a polished wooden banquet table, candlelight glinting on silver plates",
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "B. Glass drinking cups.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 1,
+      "shot": "close",
+      "focus": 0,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": "two delicate green glass drinking cups filled with red wine on a banquet table, candlelight behind them",
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "C. Little two-pronged forks.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 1,
+      "shot": "close",
+      "focus": 0,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": "a small golden two-pronged fork lying beside a silver plate on a banquet table in candlelight",
+      "chapter": null
+    },
+    {
+      "mode": "turn",
+      "narration": "Lock it in.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 1,
+      "shot": "medium",
+      "focus": 0,
+      "pace": "slow",
+      "pause": "long",
+      "picture": "the Byzantine princess seated alone at the head of the long table, hands folded, guests in brocade tunics watching her plate",
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "It's C. She would not touch food with her fingers, and ate from a golden fork.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 1,
+      "shot": "close",
+      "focus": 0,
+      "pace": "normal",
+      "pause": "normal",
+      "picture": "the Byzantine princess lifting a morsel to her lips on a small golden fork, a servant in a plain linen tunic cutting meat beside her",
+      "chapter": null
+    },
+    {
+      "mode": "tell",
+      "narration": "The churchman Peter Damian called it vanity, and her early death God's punishment.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 2,
+      "shot": "medium",
+      "focus": 0,
+      "pace": "slow",
+      "pause": "normal",
+      "picture": null,
+      "chapter": null
+    },
+    {
+      "mode": "close",
+      "narration": "Six centuries later, an Englishman brought forks home from Italy, and friends nicknamed him Furcifer: fork-bearer, and scoundrel.",
+      "item": null,
+      "title": null,
+      "subtitle": null,
+      "scene": 3,
+      "shot": "medium",
+      "focus": 0,
+      "pace": "normal",
+      "pause": "long",
+      "picture": null,
+      "chapter": null
+    }
+  ],
+  "source": "claude",
+  "key": "which-table-tool-did-a-medieval-saint-call-sinful-short",
+  "format": "folklore",
+  "shorts": true,
+  "scenes": [
+    {
+      "setting": "coast",
+      "time": "day",
+      "weather": "none",
+      "caption": "Venice, c. 1004",
+      "subjects": [
+        {
+          "draw": "ship",
+          "x": 0.5,
+          "scale": 0.3,
+          "depth": 0.85
+        },
+        {
+          "draw": "woman",
+          "x": 0.38,
+          "scale": 0.18,
+          "depth": 0.9
+        },
+        {
+          "draw": "tower",
+          "x": 0.8,
+          "scale": 0.26,
+          "depth": 0.6
+        }
+      ],
+      "illustration": "a Byzantine galley with striped sails arriving in the Venetian lagoon on a bright day, the Byzantine princess standing at the rail, stone towers and palaces across the water"
+    },
+    {
+      "setting": "village",
+      "time": "dusk",
+      "weather": "none",
+      "caption": null,
+      "subjects": [
+        {
+          "draw": "woman",
+          "x": 0.5,
+          "scale": 0.24,
+          "depth": 0.9
+        },
+        {
+          "draw": "castle",
+          "x": 0.72,
+          "scale": 0.3,
+          "depth": 0.6
+        }
+      ],
+      "illustration": "a candlelit stone banquet hall in a Venetian palace at dusk, the Byzantine princess seated at a long table with silver platters, guests in brocade tunics watching her"
+    },
+    {
+      "setting": "village",
+      "time": "overcast",
+      "weather": "mist",
+      "caption": null,
+      "subjects": [
+        {
+          "draw": "monk",
+          "x": 0.45,
+          "scale": 0.22,
+          "depth": 0.9
+        },
+        {
+          "draw": "church",
+          "x": 0.72,
+          "scale": 0.32,
+          "depth": 0.65
+        }
+      ],
+      "illustration": "Peter Damian writing by candlelight at a bare wooden desk in a stone cell, seen from behind, a misty grey monastery courtyard visible through a small window"
+    },
+    {
+      "setting": "plain",
+      "time": "day",
+      "weather": "none",
+      "caption": null,
+      "subjects": [
+        {
+          "draw": "traveller",
+          "x": 0.5,
+          "scale": 0.22,
+          "depth": 0.9
+        },
+        {
+          "draw": "cottage",
+          "x": 0.78,
+          "scale": 0.24,
+          "depth": 0.65
+        }
+      ],
+      "illustration": "Thomas Coryat at an English inn table in 1611, holding up a small metal fork, three men in doublets and ruffs laughing at him, timbered walls behind"
+    }
+  ],
+  "genre": "facts",
+  "thumbnail_text": "",
+  "thumbnail_picture": "",
+  "period": "medieval Venice, silk brocade robes, gold embroidery and stone palaces on canals",
+  "cast": [
+    {
+      "name": "the Byzantine princess",
+      "look": "a slender young woman with dark braided hair under a pearl veil, pale face, purple silk brocade robe with gold trim"
+    },
+    {
+      "name": "Peter Damian",
+      "look": "a gaunt Italian churchman of sixty, tonsured grey hair, hollow cheeks, plain undyed wool habit with a rope belt"
+    },
+    {
+      "name": "Thomas Coryat",
+      "look": "an Englishman of thirty-five, thin pointed beard, tall hat, worn doublet and breeches of 1611, dusty travelling cloak"
+    }
+  ],
+  "variant": "quiz"
+}
