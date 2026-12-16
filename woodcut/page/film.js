@@ -232,11 +232,13 @@ function flicker(u, s) {
   return Math.min(1, Math.max(.6, g));
 }
 
-// Tekst in de onderrand: wordt mee gedrukt, als inkt.
-function margin(tekst) {
-  const sleutel = tekst ? `${tekst.sc ? 1 : 0}|${tekst.text}` : '';
+// Tekst in de onderrand: wordt mee gedrukt, als inkt. Met `bord` (de quiz)
+// ligt er ook een kaartje met de antwoorden op het onderste deel van de prent.
+function margin(tekst, bord = null) {
+  const sleutel = (tekst ? `${tekst.sc ? 1 : 0}|${tekst.text}` : '') + (bord ? `|bord${bord.key}` : '');
   if (op.tekst === sleutel) return;
   txt.setTransform(1, 0, 0, 1, 0, 0); txt.clearRect(0, 0, W, H);
+  if (bord) card(bord);
   if (tekst) {
     const { text, sc } = tekst;
     const font = px => sc ? `400 ${px}px "IM Fell English SC"` : `400 ${px}px "IM Fell English"`;
@@ -251,6 +253,68 @@ function margin(tekst) {
     txt.fillText(text, W / 2, y);
   }
   P.text(TXT); op.tekst = sleutel;
+}
+
+// Het kaartje van de quiz: wit papier met een dubbele rand, per regel een
+// letter in kleinkapitalen en het antwoord. Na de onthulling krijgen de
+// verkeerde antwoorden een streep en staat er een kader om het goede.
+function card({ b, n, open }) {
+  const fs = px => `400 ${px}px "IM Fell English"`, sc = px => `400 ${px}px "IM Fell English SC"`;
+  const rand = Math.round(24 * TS), pad = Math.round(26 * TS);
+  const kx = IMG.x + rand, kb = IMG.w - 2 * rand;
+  const px = Math.round(34 * TS), letter = px * 1.5;        // zo groot als de ondertitels bijna
+  const lx = kx + pad, tx = lx + letter, max = kx + kb - pad - tx;
+  txt.font = fs(px); txt.letterSpacing = '0px';
+  // Elk antwoord op hooguit twee regels; het kaartje is meteen zo hoog als het wordt.
+  const delen = b.lines.map(r => {
+    const woorden = r.text.split(/\s+/); const uit = [''];
+    for (const w of woorden) {
+      const proef = uit[uit.length - 1] ? `${uit[uit.length - 1]} ${w}` : w;
+      if (txt.measureText(proef).width <= max || !uit[uit.length - 1]) uit[uit.length - 1] = proef;
+      else uit.push(w);
+    }
+    return uit;
+  });
+  const regel = Math.round(px * 1.2), tussen = Math.round(px * .45);
+  const kh = delen.reduce((h, d) => h + d.length * regel, 0) + tussen * (delen.length - 1) + 2 * pad;
+  const ky = IMG.y + IMG.h - rand - kh;
+  txt.fillStyle = '#fff'; txt.fillRect(kx, ky, kb, kh);
+  txt.strokeStyle = '#000'; txt.lineWidth = Math.max(2, 2 * TS);
+  txt.strokeRect(kx + 3 * TS, ky + 3 * TS, kb - 6 * TS, kh - 6 * TS);
+  txt.lineWidth = Math.max(1, TS);
+  txt.strokeRect(kx + 9 * TS, ky + 9 * TS, kb - 18 * TS, kh - 18 * TS);
+  txt.fillStyle = '#000'; txt.textBaseline = 'middle'; txt.textAlign = 'left';
+  let y = ky + pad;
+  b.lines.forEach((r, i) => {
+    const d = delen[i], hoog = d.length * regel;
+    if (i < n) {
+      txt.font = sc(Math.round(px * 1.1)); txt.fillText(`${r.letter}.`, lx, y + regel / 2);
+      txt.font = fs(px);
+      d.forEach((tekst, k) => txt.fillText(tekst, tx, y + regel * k + regel / 2));
+      if (open) {
+        const w = Math.max(...d.map(t => txt.measureText(t).width));
+        if (r.letter === b.answer) {
+          txt.lineWidth = Math.max(2, 2.5 * TS);
+          txt.strokeRect(lx - px * .3, y - px * .12, tx - lx + w + px * .6, hoog + px * .24);
+        } else {
+          d.forEach((t, k) => {                    // een streep door het verkeerde antwoord
+            const x0 = k ? tx - px * .1 : lx - px * .1;
+            txt.fillRect(x0, y + regel * k + regel / 2 - 1.5 * TS, tx + txt.measureText(t).width + px * .1 - x0, 3 * TS);
+          });
+        }
+      }
+    }
+    y += hoog + tussen;
+  });
+}
+
+function boardAt(t) {
+  for (const b of F.boards || []) if (t >= b.t0 && t < b.t1) {
+    const n = b.lines.filter(r => t >= r.t0).length;
+    const open = b.reveal != null && t >= b.reveal;
+    return { b, n, open, key: `${b.t0}|${n}|${open ? 1 : 0}` };
+  }
+  return null;
 }
 
 // De titelpagina, zoals in een oud volksboek: de naam van het verhaal groot in
@@ -337,7 +401,11 @@ export async function frame(t, type = 'image/jpeg', q = .92) {
   const druk = await compose(i, u);
   let dekking = 1;
   if (p.title) titlePage(p.title, i);
-  else { const tekst = textAt(t); margin(tekst); dekking = tekst ? tekst.a : 0; }
+  else {
+    const tekst = textAt(t), bord = boardAt(t);
+    margin(tekst, bord);
+    dekking = bord ? 1 : tekst ? tekst.a : 0;      // met het kaartje: geen vervagen, anders knippert het
+  }
   const beeld = P.print({ ...druk, textA: dekking });
   if (!vel) return beeld.toDataURL(type, q);
   out.setTransform(1, 0, 0, 1, 0, 0); out.globalAlpha = 1; out.globalCompositeOperation = 'source-over';

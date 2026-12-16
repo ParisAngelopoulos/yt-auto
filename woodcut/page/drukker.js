@@ -58,12 +58,18 @@ void main(){
   vec2 d = (n1.xy - .5) * 4.;
   vec2 q = px + d;
   float m = binnen(q) ? texture(P, (q - cam.xy) / cam.z / PS).r : 1.;   // buiten het venster: papier
-  m = min(m, 1. - texture(T, q / R).a * textA);                          // de tekst is inkt
+  // De teksttextuur: alfa = er staat iets; rood = wit papier (een kaartje op de
+  // prent, zoals bij de quiz), zwart = inkt.
+  vec4 tt = texture(T, q / R);
+  float ta = tt.a * textA;
+  m = mix(m, 1., ta * tt.r);                                              // het kaartje is papier
+  m = min(m, 1. - ta * (1. - tt.r));                                      // de tekst is inkt
   float th = n1.z;
   float ink = 1. - smoothstep(th - .1, th + .1, m);
   vec3 paper = paperC * (n1.w * .2 + .9);
   vec2 qc = px - reg;
   float c = (hasQ > .5 && binnen(qc)) ? texture(Q, (qc - cam.xy) / cam.z / PS).a : 0.;
+  c *= 1. - ta * tt.r;                                                    // geen kleur op het kaartje
   float cm = clamp(c * n2.x * 1.2 * plateAmt, 0., 1.);
   vec3 base = mix(paper, paper * plateC / paperC, cm);
   float dens = clamp(n2.y * inkAmt, 0., 1.);
@@ -140,7 +146,7 @@ export function makePress(W, H, PW, PH, o = {}) {
     canvas: cv,
     plate(mask) { upload(tP, mask); },                                 // snijmasker, PW x PH, wit = gesneden
     colour(plaat) { upload(tQ, plaat || leeg); heeftKleur = plaat ? 1 : 0; },   // alfa = dekking, of null
-    text(canvas) { upload(tT, canvas || leeg); },                      // W x H, alfa = inkt
+    text(canvas) { upload(tT, canvas || leeg); },                      // W x H, alfa = inkt (wit = papier)
     // win: [x, y, b, h] van het venster; cam: [tx, ty, k] (plaatpixel = (px - t) / k)
     print({ inkSeed = 1, win, cam, textA = 0, glow = 1 }) {
       const [n1, n2] = bak(inkSeed);
