@@ -348,6 +348,38 @@ GROTE_WOORDEN = {"caption_chars": 14, "caption_words": 2, "caption_size": 0.105,
                  "caption_y": 0.64}
 
 
+# Beeldthema's voor Shorts (proef, vanaf 16-12-2026): elk beeld moet op een
+# telefoon in één oogopslag te begrijpen zijn: één duidelijk onderwerp, groot
+# in beeld, een rustige achtergrond. Altijd met grote woorden erbij.
+THEMAS: dict[str, tuple[str, str]] = {
+    "strip": ("stripverhaal", (
+        "clean graphic novel illustration, confident black ink outlines, flat "
+        "rich colours with simple shading, one clear subject large in the frame, "
+        "readable expressions and gestures, simple uncluttered background, strong "
+        "contrast between subject and background, full-bleed artwork filling the "
+        "whole frame, no borders, no panels, no speech bubbles, no text, no "
+        "letters, no signature, no watermark")),
+    "papier": ("papieren collage", (
+        "layered cut paper collage illustration, bold simple shapes cut from "
+        "coloured paper with visible paper texture and soft drop shadows, one "
+        "clear subject large in the centre, a few strong colours on a plain "
+        "background, clean and graphic, easy to read at a glance, full-bleed "
+        "artwork filling the whole frame, no borders, no text, no letters, no "
+        "signature, no watermark")),
+    "echt": ("realistisch", (
+        "realistic historical scene like a high-end documentary reconstruction, "
+        "natural light, sharp focus on one clear subject close to the camera, "
+        "shallow depth of field, accurate period clothing and objects, rich but "
+        "natural colours, full-bleed image filling the whole frame, no borders, "
+        "no letterbox bars, no text, no letters, no signature, no watermark")),
+}
+
+
+def _grote_woorden(raw: dict) -> None:
+    raw["video"].update(GROTE_WOORDEN)
+    raw.setdefault("shorts", {}).update({"caption_chars": GROTE_WOORDEN["caption_chars"]})
+
+
 def short_look(staand: Config) -> tuple[Config, str]:
     """De Short-config naar de met de hand gekozen stijl (YTAUTO_STIJL)."""
     import copy
@@ -359,9 +391,15 @@ def short_look(staand: Config) -> tuple[Config, str]:
         return woodcut_short_config(staand), "staande houtsnede"
     if gekozen == "grote-woorden":
         raw = copy.deepcopy(staand.raw)
-        raw["video"].update(GROTE_WOORDEN)
-        raw.setdefault("shorts", {}).update({"caption_chars": GROTE_WOORDEN["caption_chars"]})
+        _grote_woorden(raw)
         return Config(raw=raw, curriculum=staand.curriculum, secrets=staand.secrets), "grote woorden"
+    if gekozen in THEMAS:
+        naam, stijl = THEMAS[gekozen]
+        raw = copy.deepcopy(staand.raw)
+        raw["illustrations"] = {**(raw.get("illustrations") or {}), "style": stijl}
+        _grote_woorden(raw)
+        return (Config(raw=raw, curriculum=staand.curriculum, secrets=staand.secrets),
+                f"{naam}, grote woorden")
     return staand, ""
 
 # Per plek op de dag (twee per dag, zie short_variant): zo komt de cartoon

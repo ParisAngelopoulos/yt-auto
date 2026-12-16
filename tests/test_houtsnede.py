@@ -609,3 +609,14 @@ def test_het_eerste_beeldje_van_een_short_is_niet_zwart(tmp_path):
     tl, bp = _film([_beeld(tmp_path / "a.png")] * 2)
     eerste = woodcut.plan_plates(hout, bp, tl, focus=MIDDEN)[0]
     assert eerste.enter == "first" and eerste.r0 < 0 < eerste.r1
+
+
+def test_een_short_kan_een_ander_beeldthema_krijgen(monkeypatch):
+    staand = _staand()
+    for thema in pipeline.THEMAS:
+        monkeypatch.setenv("YTAUTO_STIJL", thema)
+        anders, naam = pipeline.short_look(staand)
+        assert naam and anders.raw["illustrations"]["style"] == pipeline.THEMAS[thema][1]
+        assert anders.video["caption_words"] == 2
+        assert anders.raw["illustrations"]["model"] == staand.raw["illustrations"]["model"]
+    assert staand.raw["illustrations"]["style"] not in [s for _, s in pipeline.THEMAS.values()]
