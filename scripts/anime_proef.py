@@ -62,7 +62,8 @@ def wachtrij(model: str, body: dict) -> dict:
             raise SystemExit(f"{model} duurde te lang")
         time.sleep(5)
     r = requests.get(o["response_url"], headers=KOP, timeout=120)
-    r.raise_for_status()
+    if r.status_code != 200:
+        raise SystemExit(f"{model} gaf {r.status_code}: {r.text[:800]}")
     print(f"  {model}: {time.time() - begin:.0f} s")
     return r.json()
 
