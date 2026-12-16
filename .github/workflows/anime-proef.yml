@@ -1,0 +1,23 @@
+name: anime-proef
+on:
+  push:
+    branches: [claude/anime-proef]
+    paths: [scripts/anime_proef.py, .github/workflows/anime-proef.yml]
+permissions:
+  contents: write
+jobs:
+  proef:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg && pip install -q requests
+      - run: python scripts/anime_proef.py proef/anime
+        env:
+          FAL_KEY: ${{ secrets.FAL_KEY }}
+      - run: |
+          git config user.name "yt-auto"
+          git config user.email "actions@github.com"
+          git add proef/anime
+          git commit -m "Anime-proef: uitkomst"
+          git push
