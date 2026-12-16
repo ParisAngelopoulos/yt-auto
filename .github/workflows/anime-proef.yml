@@ -15,7 +15,8 @@ jobs:
       - run: python scripts/anime_proef.py proef/anime
         env:
           FAL_KEY: ${{ secrets.FAL_KEY }}
-      - run: |
+      - if: always()
+        run: |
           git config user.name "yt-auto"
           git config user.email "actions@github.com"
           git add proef/anime

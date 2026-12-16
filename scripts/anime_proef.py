@@ -86,17 +86,25 @@ for naam, beeld, _ in SHOTS:
 clips = []
 for (naam, _, beweging), (_, url) in zip(SHOTS, beelden):
     print("wan", naam)
-    r = wachtrij("fal-ai/wan/v2.2-a14b/image-to-video",
-                 {"prompt": beweging, "negative_prompt": NEG, "image_url": url,
-                  "resolution": "480p", "num_frames": 81, "frames_per_second": 16,
-                  "aspect_ratio": "9:16", "seed": 7})
-    clips.append(haal(r["video"]["url"], UIT / f"wan-{naam}.mp4"))
-
-print("ltx vergelijking")
-r = wachtrij("fal-ai/ltxv-13b-098-distilled/image-to-video",
-             {"prompt": SHOTS[1][2], "negative_prompt": NEG, "image_url": beelden[1][1],
-              "resolution": "720p", "num_frames": 121, "frame_rate": 24, "aspect_ratio": "9:16"})
-haal(r["video"]["url"], UIT / "ltx-2-botsing.mp4")
+    try:
+        r = wachtrij("fal-ai/wan/v2.2-a14b/image-to-video",
+                     {"prompt": beweging, "negative_prompt": NEG, "image_url": url,
+                      "resolution": "480p", "num_frames": 81, "frames_per_second": 16,
+                      "aspect_ratio": "9:16", "seed": 7})
+        clips.append(haal(r["video"]["url"], UIT / f"wan-{naam}.mp4"))
+    except SystemExit as fout:
+        print("  mislukt:", str(fout)[:200])
+        print("ltx", naam)
+        try:
+            r = wachtrij("fal-ai/ltxv-13b-098-distilled/image-to-video",
+                         {"prompt": beweging, "negative_prompt": NEG, "image_url": url,
+                          "resolution": "720p", "num_frames": 121, "frame_rate": 24,
+                          "aspect_ratio": "9:16"})
+            clips.append(haal(r["video"]["url"], UIT / f"ltx-{naam}.mp4"))
+        except SystemExit as fout2:
+            print("  ook mislukt:", str(fout2)[:200])
+if not clips:
+    raise SystemExit("geen enkel filmpje")
 
 lijst = UIT / "lijst.txt"
 lijst.write_text("".join(f"file '{c.name}'\n" for c in clips))
